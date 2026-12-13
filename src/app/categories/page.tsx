@@ -29,6 +29,7 @@ import { Category } from '../../types';
 import { toast } from 'sonner';
 import { SingleImageUpload } from '@/components/ui/ImageUpload';
 import { PremiumLoader } from '@/components/ui/PremiumLoader';
+import { AdminPageBanner } from '@/components/layout/AdminPageBanner';
 
 type SortOption = 'name-asc' | 'name-desc' | 'newest' | 'oldest';
 type StatusFilter = 'all' | 'active' | 'inactive';
@@ -248,93 +249,70 @@ export default function AdminCategoriesPage() {
   );
 
   return (
-    <div className="space-y-6 max-w-[1600px] mx-auto pb-12">
-      {/* ========================================================= */}
-      {/* 1. MAJESTIC TOP HEADER                                    */}
-      {/* ========================================================= */}
-      <div className="bg-gradient-to-r from-[#FFFDF9] via-[#FAF4EA] to-[#F5ECE0] border border-[#E8DCC9] rounded-3xl p-6 sm:p-8 shadow-[0_12px_36px_rgba(45,6,30,0.06)] relative overflow-hidden">
-        {/* Subtle royal background ornament */}
-        <div className="absolute -right-12 -bottom-12 w-64 h-64 rounded-full bg-gradient-to-br from-[#760159]/5 to-[#D4AF37]/10 blur-2xl pointer-events-none" />
-
-        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#760159]/10 border border-[#760159]/20 text-[#760159] text-[11px] font-bold tracking-wider uppercase font-mono shadow-xs">
-              <Sparkles className="w-3.5 h-3.5 text-[#D4AF37]" />
-              Storefront Taxonomy &amp; Catalog Hierarchy
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-[#1E0A10] font-serif flex items-center gap-3">
-              Taxonomy &amp; Categories
-              <span className="text-xs font-mono font-bold bg-[#760159] text-[#FFE59E] border border-[#D4AF37]/60 px-3 py-1 rounded-full shadow-xs">
-                {totalCount} Collections
-              </span>
-            </h1>
-            <p className="text-xs sm:text-sm text-[#5C3D1E] max-w-2xl leading-relaxed">
-              Curate customer navigation tiers, configure category cover photography, control storefront visibility, and map collections directly to Nalmara Fashion catalog products.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3">
-            {/* Live Storefront Link */}
+    <div className="space-y-6 pb-8">
+      {/* 1. ROYAL PLUM HEADER BANNER */}
+      <AdminPageBanner
+        badge="Storefront Taxonomy & Catalog Hierarchy"
+        title="Taxonomy &"
+        titleHighlight="Categories"
+        countBadge={`${totalCount} Collections`}
+        subtitle="Curate customer navigation tiers, configure category cover photography, control storefront visibility, and map collections directly to Nalmara Fashion catalog products."
+        actions={
+          <div className="flex flex-wrap items-center gap-2.5">
             <a
               href="https://nalmarafashion.vercel.app/shop"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-[#FAF4EA] border border-[#D4AF37]/50 text-[#760159] text-xs font-bold transition-all shadow-xs hover:shadow-md"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white/10 hover:bg-white/20 border border-[#E2BF71]/70 text-[#FCE8A8] text-xs font-bold transition-all backdrop-blur-sm"
               title="Open Live Shop Catalog in new tab"
             >
-              <Store className="w-4 h-4 text-[#D4AF37]" />
+              <Store className="w-4 h-4 text-[#FCE8A8]" />
               <span>Live Storefront</span>
-              <ExternalLink className="w-3.5 h-3.5 text-[#8C7E72]" />
+              <ExternalLink className="w-3.5 h-3.5" />
             </a>
 
-            {/* Refresh List */}
             <button
               onClick={fetchCategories}
-              className="p-2.5 rounded-xl border border-[#D4AF37]/40 bg-white hover:bg-[#FAF4EA] text-[#5C3D1E] hover:text-[#760159] transition-all shadow-xs"
+              className="p-2.5 rounded-xl border border-[#E2BF71]/65 bg-white/10 hover:bg-white/20 text-[#FCE8A8] transition-all backdrop-blur-sm"
               title="Refresh Collections List"
             >
-              <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin text-[#760159]' : ''}`} />
+              <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
             </button>
 
-            {/* Add New Category Button */}
             <button
               onClick={openCreateModal}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#760159] via-[#54013F] to-[#380725] hover:brightness-110 text-[#FFE59E] border border-[#D4AF37] font-bold text-xs tracking-wider uppercase transition-all shadow-[0_6px_20px_rgba(118,1,89,0.25)] active:scale-95"
+              className="royal-btn-shine flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#FFF6D6] via-[#F3D480] to-[#DFB24D] hover:brightness-105 text-[#3D0231] border border-[#FFFDF9] font-extrabold text-xs tracking-wider uppercase transition-all shadow-[0_6px_20px_rgba(226,191,113,0.35)] active:scale-95"
             >
-              <Plus className="w-4 h-4 text-[#FFE59E]" />
+              <Plus className="w-4 h-4 text-[#3D0231]" />
               <span>Add Category</span>
             </button>
           </div>
-        </div>
-      </div>
+        }
+      />
 
-      {/* ========================================================= */}
-      {/* 2. STATS & HEALTH METRICS TILES                           */}
-      {/* ========================================================= */}
+      {/* 2. STATS & HEALTH METRICS TILES */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        {/* Metric 1: Total */}
-        <div className="bg-white border border-[#E8DCC9] rounded-2xl p-4 sm:p-5 shadow-xs flex items-center gap-4 hover:border-[#D4AF37]/60 transition-colors">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#760159]/15 to-[#FFE59E]/30 flex items-center justify-center shrink-0 border border-[#D4AF37]/30">
-            <FolderTree className="w-6 h-6 text-[#760159]" />
+        <div className="atelier-card-sheen bg-white border-[1.5px] border-[#E2BF71] rounded-[22px] p-4 sm:p-5 shadow-[0_14px_34px_-8px_rgba(128,88,32,0.14)] flex items-center gap-4">
+          <div className="w-12 h-12 rounded-2xl bg-[#FAF3E6] flex items-center justify-center shrink-0 border border-[#E2BF71]">
+            <FolderTree className="w-6 h-6 text-[#720156]" />
           </div>
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-[#6B5A4B]">Total Collections</p>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#6F4B62]">Total Collections</p>
             <div className="flex items-baseline gap-2 mt-0.5">
-              <span className="text-2xl font-black text-[#1E0A10] font-serif">{totalCount}</span>
-              <span className="text-[10px] font-medium text-[#760159]">In Catalog</span>
+              <span className="text-2xl font-bold text-[#4A0D3F] font-serif">{totalCount}</span>
+              <span className="text-[10px] font-semibold text-[#720156]">In Catalog</span>
             </div>
           </div>
         </div>
 
-        {/* Metric 2: Active */}
-        <div className="bg-white border border-[#E8DCC9] rounded-2xl p-4 sm:p-5 shadow-xs flex items-center gap-4 hover:border-emerald-300 transition-colors">
+        <div className="atelier-card-sheen bg-white border-[1.5px] border-[#E2BF71] rounded-[22px] p-4 sm:p-5 shadow-[0_14px_34px_-8px_rgba(128,88,32,0.14)] flex items-center gap-4">
           <div className="w-12 h-12 rounded-2xl bg-emerald-50 flex items-center justify-center shrink-0 border border-emerald-200">
             <CheckCircle2 className="w-6 h-6 text-emerald-600" />
           </div>
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-[#6B5A4B]">Active in Store</p>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#6F4B62]">Active in Store</p>
             <div className="flex items-baseline gap-2 mt-0.5">
-              <span className="text-2xl font-black text-emerald-700 font-serif">{activeCount}</span>
+              <span className="text-2xl font-bold text-emerald-700 font-serif">{activeCount}</span>
               <span className="text-[10px] font-medium text-emerald-600">
                 {totalCount > 0 ? `${Math.round((activeCount / totalCount) * 100)}% live` : '0%'}
               </span>
@@ -342,55 +320,50 @@ export default function AdminCategoriesPage() {
           </div>
         </div>
 
-        {/* Metric 3: Hidden / Drafts */}
-        <div className="bg-white border border-[#E8DCC9] rounded-2xl p-4 sm:p-5 shadow-xs flex items-center gap-4 hover:border-amber-300 transition-colors">
+        <div className="atelier-card-sheen bg-white border-[1.5px] border-[#E2BF71] rounded-[22px] p-4 sm:p-5 shadow-[0_14px_34px_-8px_rgba(128,88,32,0.14)] flex items-center gap-4">
           <div className="w-12 h-12 rounded-2xl bg-amber-50 flex items-center justify-center shrink-0 border border-amber-200">
             <Layers className="w-6 h-6 text-amber-600" />
           </div>
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-[#6B5A4B]">Hidden / Drafts</p>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#6F4B62]">Hidden / Drafts</p>
             <div className="flex items-baseline gap-2 mt-0.5">
-              <span className="text-2xl font-black text-amber-700 font-serif">{inactiveCount}</span>
+              <span className="text-2xl font-bold text-amber-700 font-serif">{inactiveCount}</span>
               <span className="text-[10px] font-medium text-amber-600">Unpublished</span>
             </div>
           </div>
         </div>
 
-        {/* Metric 4: Imagery Health */}
-        <div className="bg-white border border-[#E8DCC9] rounded-2xl p-4 sm:p-5 shadow-xs flex items-center gap-4 hover:border-[#D4AF37]/60 transition-colors">
-          <div className="w-12 h-12 rounded-2xl bg-[#FAF4EA] flex items-center justify-center shrink-0 border border-[#D4AF37]/30">
-            <ImageIcon className="w-6 h-6 text-[#8C5818]" />
+        <div className="atelier-card-sheen bg-white border-[1.5px] border-[#E2BF71] rounded-[22px] p-4 sm:p-5 shadow-[0_14px_34px_-8px_rgba(128,88,32,0.14)] flex items-center gap-4">
+          <div className="w-12 h-12 rounded-2xl bg-[#FAF3E6] flex items-center justify-center shrink-0 border border-[#E2BF71]">
+            <ImageIcon className="w-6 h-6 text-[#9B6D1B]" />
           </div>
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-[#6B5A4B]">Visual Coverage</p>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#6F4B62]">Visual Coverage</p>
             <div className="flex items-baseline gap-2 mt-0.5">
-              <span className="text-2xl font-black text-[#1E0A10] font-serif">
+              <span className="text-2xl font-bold text-[#4A0D3F] font-serif">
                 {totalCount > 0 ? `${Math.round((withImageCount / totalCount) * 100)}%` : '0%'}
               </span>
-              <span className="text-[10px] font-medium text-[#8C5818]">{withImageCount}/{totalCount} with photos</span>
+              <span className="text-[10px] font-medium text-[#9B6D1B]">{withImageCount}/{totalCount} with photos</span>
             </div>
           </div>
         </div>
       </div>
 
-      {/* ========================================================= */}
-      {/* 3. SEARCH, FILTERS & VIEW MODE CONTROLS BAR               */}
-      {/* ========================================================= */}
-      <div className="bg-white border border-[#E8DCC9] rounded-2xl p-4 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
-        {/* Search Input */}
+      {/* 3. SEARCH, FILTERS & VIEW MODE BAR */}
+      <div className="bg-white border-[1.5px] border-[#E2BF71] rounded-[22px] p-4 shadow-[0_14px_34px_-8px_rgba(128,88,32,0.12)] flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="relative flex-1 max-w-md">
-          <Search className="w-4 h-4 text-[#8C7E72] absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-[#720156] absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             placeholder="Search categories by name, slug, or keywords..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full bg-[#FAF8F5] border border-[#E8DCC9] text-[#1E0A10] text-xs rounded-xl pl-10 pr-9 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/50 focus:border-[#D4AF37] transition-all"
+            className="w-full bg-[#FFFDF8] border border-[#DFBE76]/85 text-[#2B1726] text-xs rounded-xl pl-10 pr-9 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#720156]/15 focus:border-[#720156] transition-all"
           />
           {searchQuery && (
             <button
               onClick={() => setSearchQuery('')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8C7E72] hover:text-[#1E0A10]"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6F4B62] hover:text-[#4A0D3F]"
               title="Clear search"
             >
               <X className="w-3.5 h-3.5" />
@@ -398,16 +371,14 @@ export default function AdminCategoriesPage() {
           )}
         </div>
 
-        {/* Filter Pills, Sort & View Switcher */}
         <div className="flex flex-wrap items-center gap-3">
-          {/* Status Tabs */}
-          <div className="flex items-center p-1 bg-[#FAF4EA] border border-[#E8DCC9] rounded-xl text-xs font-semibold">
+          <div className="flex items-center p-1 bg-[#FAF3E6] border border-[#DFBE76] rounded-xl text-xs font-semibold">
             <button
               onClick={() => setStatusFilter('all')}
               className={`px-3 py-1.5 rounded-lg transition-all ${
                 statusFilter === 'all'
-                  ? 'bg-[#760159] text-[#FFE59E] shadow-xs font-bold'
-                  : 'text-[#6B5A4B] hover:text-[#1E0A10]'
+                  ? 'bg-[#720156] text-[#FCE8A8] shadow-xs font-bold'
+                  : 'text-[#5B2E48] hover:text-[#4A0D3F]'
               }`}
             >
               All ({totalCount})
@@ -417,7 +388,7 @@ export default function AdminCategoriesPage() {
               className={`px-3 py-1.5 rounded-lg transition-all ${
                 statusFilter === 'active'
                   ? 'bg-emerald-700 text-white shadow-xs font-bold'
-                  : 'text-[#6B5A4B] hover:text-[#1E0A10]'
+                  : 'text-[#5B2E48] hover:text-[#4A0D3F]'
               }`}
             >
               Active ({activeCount})
@@ -427,20 +398,19 @@ export default function AdminCategoriesPage() {
               className={`px-3 py-1.5 rounded-lg transition-all ${
                 statusFilter === 'inactive'
                   ? 'bg-amber-700 text-white shadow-xs font-bold'
-                  : 'text-[#6B5A4B] hover:text-[#1E0A10]'
+                  : 'text-[#5B2E48] hover:text-[#4A0D3F]'
               }`}
             >
               Hidden ({inactiveCount})
             </button>
           </div>
 
-          {/* Sort Dropdown */}
-          <div className="flex items-center gap-1.5 bg-[#FAF8F5] border border-[#E8DCC9] rounded-xl px-3 py-2 text-xs">
-            <ArrowUpDown className="w-3.5 h-3.5 text-[#8C7E72]" />
+          <div className="flex items-center gap-1.5 bg-[#FFFDF8] border border-[#DFBE76] rounded-xl px-3 py-2 text-xs">
+            <ArrowUpDown className="w-3.5 h-3.5 text-[#720156]" />
             <select
               value={sortOption}
               onChange={(e) => setSortOption(e.target.value as SortOption)}
-              className="bg-transparent text-[#1E0A10] font-medium focus:outline-none cursor-pointer"
+              className="bg-transparent text-[#4A0D3F] font-semibold focus:outline-none cursor-pointer"
             >
               <option value="name-asc">Name (A → Z)</option>
               <option value="name-desc">Name (Z → A)</option>
@@ -449,14 +419,13 @@ export default function AdminCategoriesPage() {
             </select>
           </div>
 
-          {/* View Mode Switcher */}
-          <div className="flex items-center p-1 bg-[#FAF4EA] border border-[#E8DCC9] rounded-xl">
+          <div className="flex items-center p-1 bg-[#FAF3E6] border border-[#DFBE76] rounded-xl">
             <button
               onClick={() => setViewMode('grid')}
               className={`p-1.5 rounded-lg transition-all ${
                 viewMode === 'grid'
-                  ? 'bg-white text-[#760159] shadow-xs'
-                  : 'text-[#8C7E72] hover:text-[#1E0A10]'
+                  ? 'bg-white text-[#720156] shadow-xs'
+                  : 'text-[#6F4B62] hover:text-[#4A0D3F]'
               }`}
               title="Card Grid View"
             >
@@ -466,8 +435,8 @@ export default function AdminCategoriesPage() {
               onClick={() => setViewMode('table')}
               className={`p-1.5 rounded-lg transition-all ${
                 viewMode === 'table'
-                  ? 'bg-white text-[#760159] shadow-xs'
-                  : 'text-[#8C7E72] hover:text-[#1E0A10]'
+                  ? 'bg-white text-[#720156] shadow-xs'
+                  : 'text-[#6F4B62] hover:text-[#4A0D3F]'
               }`}
               title="Table List View"
             >
@@ -477,11 +446,9 @@ export default function AdminCategoriesPage() {
         </div>
       </div>
 
-      {/* ========================================================= */}
-      {/* 4. MAIN CONTENT DISPLAY (GRID OR TABLE)                   */}
-      {/* ========================================================= */}
+      {/* 4. MAIN CONTENT DISPLAY */}
       {isLoading ? (
-        <div className="py-12 bg-white border border-[#E8DCC9] rounded-3xl">
+        <div className="py-12 bg-white border-[1.5px] border-[#E2BF71] rounded-[24px] shadow-[0_14px_34px_-8px_rgba(128,88,32,0.14)]">
           <PremiumLoader
             title="Loading Storefront Collections..."
             subtitle="Fetching catalog hierarchy, cover imagery, and storefront metadata..."
@@ -489,13 +456,13 @@ export default function AdminCategoriesPage() {
           />
         </div>
       ) : filteredCategories.length === 0 ? (
-        <div className="bg-white border border-[#E8DCC9] rounded-3xl p-12 text-center space-y-4">
-          <div className="w-16 h-16 mx-auto rounded-full bg-[#FAF4EA] border border-[#D4AF37]/40 flex items-center justify-center text-[#760159]">
+        <div className="bg-white border-[1.5px] border-[#E2BF71] rounded-[24px] p-12 text-center space-y-4 shadow-[0_14px_34px_-8px_rgba(128,88,32,0.14)]">
+          <div className="w-16 h-16 mx-auto rounded-full bg-[#FAF3E6] border border-[#E2BF71] flex items-center justify-center text-[#720156]">
             <FolderTree className="w-8 h-8" />
           </div>
           <div className="space-y-1">
-            <h3 className="text-base font-bold text-[#1E0A10] font-serif">No categories found</h3>
-            <p className="text-xs text-[#6B5A4B] max-w-sm mx-auto">
+            <h3 className="text-base font-bold text-[#4A0D3F] font-serif">No categories found</h3>
+            <p className="text-xs text-[#6F4B62] max-w-sm mx-auto">
               {searchQuery
                 ? `No collections matched "${searchQuery}". Try a different search term or clear the filter.`
                 : 'No collections currently exist in your catalog. Click "Add Category" above to create your first collection.'}
@@ -504,23 +471,21 @@ export default function AdminCategoriesPage() {
           {searchQuery && (
             <button
               onClick={() => setSearchQuery('')}
-              className="px-4 py-2 rounded-xl bg-[#760159] text-[#FFE59E] text-xs font-bold hover:brightness-110 transition-all shadow-xs"
+              className="px-4 py-2 rounded-full bg-[#720156] text-[#FCE8A8] text-xs font-bold hover:brightness-110 transition-all shadow-xs"
             >
               Clear Search Query
             </button>
           )}
         </div>
       ) : viewMode === 'grid' ? (
-        /* GRID VIEW */
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredCategories.map((cat) => (
             <div
               key={cat._id}
-              className="bg-white border border-[#E8DCC9] hover:border-[#D4AF37] rounded-3xl overflow-hidden shadow-[0_4px_16px_rgba(0,0,0,0.03)] hover:shadow-[0_16px_36px_rgba(118,1,89,0.12)] transition-all duration-300 group flex flex-col justify-between relative"
+              className="atelier-card-sheen bg-white border-[1.5px] border-[#E2BF71] hover:border-[#C8942D] rounded-[24px] overflow-hidden shadow-[0_14px_34px_-8px_rgba(128,88,32,0.14)] hover:shadow-[0_18px_40px_-8px_rgba(114,1,86,0.2)] transition-all duration-300 group flex flex-col justify-between relative hover:-translate-y-1"
             >
               <div>
-                {/* Visual Cover Banner Frame */}
-                <div className="h-48 relative bg-gradient-to-br from-[#2D0A20] via-[#1A0512] to-[#0A0208] overflow-hidden">
+                <div className="h-48 relative bg-gradient-to-br from-[#3D0231] via-[#2B0021] to-[#1A0014] overflow-hidden">
                   {cat.image ? (
                     /* eslint-disable-next-line @next/next/no-img-element */
                     <img
@@ -529,23 +494,19 @@ export default function AdminCategoriesPage() {
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
                     />
                   ) : (
-                    <div className="w-full h-full flex flex-col items-center justify-center text-[#D4AF37]/60 space-y-2">
+                    <div className="w-full h-full flex flex-col items-center justify-center text-[#E2BF71]/60 space-y-2">
                       <FolderTree className="w-12 h-12" />
-                      <span className="text-[10px] uppercase font-mono tracking-wider text-[#FFE59E]/70">No Cover Photo</span>
+                      <span className="text-[10px] uppercase font-mono tracking-wider text-[#FCE8A8]/70">No Cover Photo</span>
                     </div>
                   )}
 
-                  {/* Multi-stop High-Contrast Gradient Scrim */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#16030F] via-[#16030F]/65 to-transparent pointer-events-none" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#2B0021] via-[#2B0021]/60 to-transparent pointer-events-none" />
 
-                  {/* Top Floating Controls */}
                   <div className="absolute top-3.5 inset-x-3.5 flex items-center justify-between z-10">
-                    {/* Slug Monospace Pill */}
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-mono font-medium bg-[#16030F]/80 backdrop-blur-md text-[#FFE59E] border border-[#D4AF37]/40 shadow-xs">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-mono font-medium bg-[#2B0021]/80 backdrop-blur-md text-[#FCE8A8] border border-[#E2BF71]/55 shadow-xs">
                       /{cat.slug}
                     </span>
 
-                    {/* Interactive 1-Click Status Badge */}
                     <button
                       onClick={(e) => handleToggleStatus(cat, e)}
                       disabled={isTogglingStatusId === cat._id}
@@ -565,42 +526,37 @@ export default function AdminCategoriesPage() {
                     </button>
                   </div>
 
-                  {/* Bottom Text Over Image */}
                   <div className="absolute bottom-3.5 left-4 right-4 z-10">
-                    <h3 className="font-serif font-black text-white text-xl leading-tight drop-shadow-md group-hover:text-[#FFE59E] transition-colors">
+                    <h3 className="font-serif font-bold text-white text-xl leading-tight drop-shadow-md group-hover:text-[#FCE8A8] transition-colors">
                       {cat.name}
                     </h3>
                   </div>
                 </div>
 
-                {/* Card Body & Description */}
                 <div className="p-5 space-y-3">
-                  <p className="text-xs text-[#5C3D1E] leading-relaxed line-clamp-3 font-normal min-h-[48px]">
+                  <p className="text-xs text-[#5B2E48] leading-relaxed line-clamp-3 font-normal min-h-[48px]">
                     {cleanDescription(cat.description)}
                   </p>
 
-                  {/* Storefront Path Pill */}
-                  <div className="pt-2 border-t border-[#F2EAE0] flex items-center justify-between text-[11px]">
-                    <span className="text-[#8C7E72] font-medium">Storefront URL:</span>
+                  <div className="pt-2 border-t border-[#EEDDBB]/70 flex items-center justify-between text-[11px]">
+                    <span className="text-[#6F4B62] font-medium">Storefront URL:</span>
                     <a
                       href={`https://nalmarafashion.vercel.app/shop?category=${cat.slug}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="font-mono text-[#760159] hover:text-[#D4AF37] hover:underline flex items-center gap-1 text-[10.5px]"
+                      className="font-mono text-[#720156] hover:text-[#4A0D3F] hover:underline flex items-center gap-1 text-[10.5px]"
                     >
                       <span>/shop?category={cat.slug}</span>
-                      <ExternalLink className="w-3 h-3 text-[#D4AF37]" />
+                      <ExternalLink className="w-3 h-3 text-[#C8942D]" />
                     </a>
                   </div>
                 </div>
               </div>
 
-              {/* Card Footer Actions */}
-              <div className="px-5 py-3.5 bg-[#FAF8F5] border-t border-[#E8DCC9] flex items-center justify-between">
-                {/* ID with Copy Feature */}
+              <div className="px-5 py-3.5 bg-[#FAF3E6]/65 border-t border-[#E2BF71]/45 flex items-center justify-between">
                 <button
                   onClick={(e) => handleCopyId(cat._id, e)}
-                  className="inline-flex items-center gap-1 text-[10px] text-[#8C7E72] hover:text-[#760159] font-mono transition-colors"
+                  className="inline-flex items-center gap-1 text-[10px] text-[#6F4B62] hover:text-[#720156] font-mono transition-colors"
                   title="Click to copy full ID"
                 >
                   <span>ID: {(cat._id || '').slice(-6)}</span>
@@ -611,27 +567,26 @@ export default function AdminCategoriesPage() {
                   )}
                 </button>
 
-                {/* Actions Toolbar */}
                 <div className="flex items-center gap-1.5">
                   <a
                     href={`https://nalmarafashion.vercel.app/shop?category=${cat.slug}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="p-1.5 rounded-lg text-[#6B5A4B] hover:text-[#760159] hover:bg-[#FAF4EA] transition-colors"
+                    className="p-1.5 rounded-lg text-[#5B2E48] hover:text-[#720156] hover:bg-white transition-colors"
                     title="Preview on Live Storefront"
                   >
                     <Eye className="w-4 h-4" />
                   </a>
                   <button
                     onClick={() => openEditModal(cat)}
-                    className="p-1.5 rounded-lg text-[#6B5A4B] hover:text-[#760159] hover:bg-[#FAF4EA] transition-colors"
+                    className="p-1.5 rounded-lg text-[#5B2E48] hover:text-[#720156] hover:bg-white transition-colors"
                     title="Edit Collection Details"
                   >
                     <Edit2 className="w-4 h-4" />
                   </button>
                   <button
                     onClick={() => setDeleteConfirmId(cat._id)}
-                    className="p-1.5 rounded-lg text-[#6B5A4B] hover:text-rose-600 hover:bg-rose-50 transition-colors"
+                    className="p-1.5 rounded-lg text-[#5B2E48] hover:text-rose-600 hover:bg-rose-50 transition-colors"
                     title="Delete Category"
                   >
                     <Trash2 className="w-4 h-4" />
@@ -642,12 +597,11 @@ export default function AdminCategoriesPage() {
           ))}
         </div>
       ) : (
-        /* TABLE LIST VIEW */
-        <div className="bg-white border border-[#E8DCC9] rounded-3xl overflow-hidden shadow-xs">
+        <div className="bg-white border-[1.5px] border-[#E2BF71] rounded-[22px] overflow-hidden shadow-[0_14px_34px_-8px_rgba(128,88,32,0.14)]">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-[#FAF4EA] border-b border-[#E8DCC9] text-[11px] font-bold uppercase tracking-wider text-[#5C3D1E]">
+                <tr className="bg-gradient-to-r from-[#FAF3E6] via-[#FDF7EC] to-[#F6E8CC] border-b border-[#E2BF71]/60 text-[10px] font-bold uppercase tracking-wider text-[#5B2E48]">
                   <th className="py-3.5 px-4">Collection</th>
                   <th className="py-3.5 px-4">Slug Route</th>
                   <th className="py-3.5 px-4 hidden md:table-cell">Description Overview</th>
@@ -655,40 +609,40 @@ export default function AdminCategoriesPage() {
                   <th className="py-3.5 px-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#F2EAE0] text-xs">
+              <tbody className="divide-y divide-[#EEDDBB]/70 text-xs">
                 {filteredCategories.map((cat) => (
-                  <tr key={cat._id} className="hover:bg-[#FAF8F5] transition-colors group">
+                  <tr key={cat._id} className="hover:bg-[#FFF9EE]/80 transition-colors group">
                     <td className="py-3.5 px-4">
                       <div className="flex items-center gap-3">
-                        <div className="w-12 h-12 rounded-xl bg-[#FAF4EA] border border-[#E8DCC9] overflow-hidden shrink-0 relative">
+                        <div className="w-12 h-12 rounded-xl bg-[#FFFDF8] border border-[#DFBE76] overflow-hidden shrink-0 relative">
                           {cat.image ? (
                             /* eslint-disable-next-line @next/next/no-img-element */
                             <img src={cat.image} alt={cat.name} className="w-full h-full object-cover" />
                           ) : (
-                            <FolderTree className="w-5 h-5 text-[#8C7E72] m-auto mt-3.5" />
+                            <FolderTree className="w-5 h-5 text-[#720156] m-auto mt-3.5" />
                           )}
                         </div>
                         <div>
-                          <p className="font-bold text-[#1E0A10] font-serif text-sm group-hover:text-[#760159] transition-colors">
+                          <p className="font-bold text-[#4A0D3F] font-serif text-sm group-hover:text-[#720156] transition-colors">
                             {cat.name}
                           </p>
-                          <span className="text-[10px] text-[#8C7E72] font-mono">
+                          <span className="text-[10px] text-[#6F4B62] font-mono">
                             ID: {(cat._id || '').slice(-6)}
                           </span>
                         </div>
                       </div>
                     </td>
-                    <td className="py-3.5 px-4 font-mono text-[11px] text-[#760159]">
+                    <td className="py-3.5 px-4 font-mono text-[11px] text-[#720156]">
                       /{cat.slug}
                     </td>
-                    <td className="py-3.5 px-4 hidden md:table-cell text-[#5C3D1E] max-w-xs">
+                    <td className="py-3.5 px-4 hidden md:table-cell text-[#5B2E48] max-w-xs">
                       <p className="line-clamp-2">{cleanDescription(cat.description)}</p>
                     </td>
                     <td className="py-3.5 px-4 text-center">
                       <button
                         onClick={() => handleToggleStatus(cat)}
                         disabled={isTogglingStatusId === cat._id}
-                        className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase transition-all shadow-xs cursor-pointer ${
+                        className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase transition-all shadow-2xs cursor-pointer ${
                           cat.isActive !== false
                             ? 'bg-emerald-50 text-emerald-700 border border-emerald-300 hover:bg-emerald-100'
                             : 'bg-zinc-100 text-zinc-600 border border-zinc-300 hover:bg-zinc-200'
@@ -708,21 +662,21 @@ export default function AdminCategoriesPage() {
                           href={`https://nalmarafashion.vercel.app/shop?category=${cat.slug}`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="p-1.5 rounded-lg text-[#6B5A4B] hover:text-[#760159] hover:bg-[#FAF4EA] transition-colors"
+                          className="p-1.5 rounded-lg text-[#5B2E48] hover:text-[#720156] hover:bg-[#FAF3E6] transition-colors"
                           title="Open live category page"
                         >
                           <ExternalLink className="w-4 h-4" />
                         </a>
                         <button
                           onClick={() => openEditModal(cat)}
-                          className="p-1.5 rounded-lg text-[#6B5A4B] hover:text-[#760159] hover:bg-[#FAF4EA] transition-colors"
+                          className="p-1.5 rounded-lg text-[#5B2E48] hover:text-[#720156] hover:bg-[#FAF3E6] transition-colors"
                           title="Edit Category"
                         >
                           <Edit2 className="w-4 h-4" />
                         </button>
                         <button
                           onClick={() => setDeleteConfirmId(cat._id)}
-                          className="p-1.5 rounded-lg text-[#6B5A4B] hover:text-rose-600 hover:bg-rose-50 transition-colors"
+                          className="p-1.5 rounded-lg text-[#5B2E48] hover:text-rose-600 hover:bg-rose-50 transition-colors"
                           title="Delete Category"
                         >
                           <Trash2 className="w-4 h-4" />
@@ -737,35 +691,31 @@ export default function AdminCategoriesPage() {
         </div>
       )}
 
-      {/* ========================================================= */}
-      {/* 5. CREATE / EDIT LUXURY MODAL                             */}
-      {/* ========================================================= */}
+      {/* 5. CREATE / EDIT MODAL */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 bg-[#16030F]/60 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-gradient-to-b from-[#FFFDF9] via-[#FAF4EA] to-[#F5ECE0] border-2 border-[#D4AF37]/60 rounded-3xl max-w-lg w-full p-6 sm:p-8 space-y-6 shadow-[0_24px_64px_rgba(45,6,30,0.35)] relative my-8">
-            {/* Modal Header */}
-            <div className="flex items-center justify-between border-b border-[#E8DCC9] pb-4">
+        <div className="fixed inset-0 z-50 bg-[#2B0021]/60 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-[#FFFDF8] border-[1.5px] border-[#E2BF71] rounded-[24px] max-w-lg w-full overflow-hidden shadow-[0_28px_68px_-14px_rgba(61,2,49,0.35)] relative my-8">
+            <div className="bg-gradient-to-r from-[#3D0231] via-[#580142] to-[#3D0231] px-6 py-4 flex items-center justify-between border-b border-[#E2BF71]/70 text-white">
               <div className="space-y-1">
-                <div className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#760159] font-mono">
-                  <Sparkles className="w-3.5 h-3.5 text-[#D4AF37]" />
+                <div className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#FCE8A8] font-mono">
+                  <Sparkles className="w-3.5 h-3.5 text-[#E2BF71]" />
                   {editingCategory ? 'Modify Existing Collection' : 'Catalog Taxonomy Registry'}
                 </div>
-                <h2 className="text-xl font-bold text-[#1E0A10] font-serif">
+                <h2 className="text-xl font-bold text-white font-serif">
                   {editingCategory ? `Edit: ${editingCategory.name}` : 'Create New Category'}
                 </h2>
               </div>
               <button
                 onClick={() => setIsModalOpen(false)}
-                className="p-1.5 rounded-xl text-[#8C7E72] hover:text-[#1E0A10] hover:bg-[#E8DCC9]/50 transition-colors"
+                className="p-1.5 rounded-xl text-[#FCE8A8] hover:bg-white/10 transition-colors"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-5">
-              {/* Category Name */}
+            <form onSubmit={handleSubmit} className="p-6 sm:p-7 space-y-5">
               <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-[#1E0A10] mb-1.5">
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-[#4A0D3F] mb-1.5">
                   Collection Name *
                 </label>
                 <input
@@ -774,17 +724,16 @@ export default function AdminCategoriesPage() {
                   placeholder="e.g. Sarees, Lehengas, Kidswear, Anarkali Sets"
                   value={name}
                   onChange={(e) => handleNameChange(e.target.value)}
-                  className="w-full bg-white border border-[#E8DCC9] focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/30 rounded-xl px-4 py-2.5 text-xs text-[#1E0A10] font-semibold transition-all"
+                  className="w-full bg-white border border-[#DFBE76] focus:border-[#720156] focus:ring-2 focus:ring-[#720156]/15 rounded-xl px-4 py-2.5 text-xs text-[#2B1726] font-semibold transition-all focus:outline-none"
                 />
               </div>
 
-              {/* URL Slug */}
               <div>
                 <div className="flex items-center justify-between mb-1.5">
-                  <label className="block text-[11px] font-bold uppercase tracking-wider text-[#1E0A10]">
+                  <label className="block text-[11px] font-bold uppercase tracking-wider text-[#4A0D3F]">
                     Storefront URL Slug
                   </label>
-                  <span className="text-[10px] font-mono text-[#8C7E72]">
+                  <span className="text-[10px] font-mono text-[#6F4B62]">
                     /shop?category={slug || '...'}
                   </span>
                 </div>
@@ -796,11 +745,10 @@ export default function AdminCategoriesPage() {
                     setIsSlugManuallyEdited(true);
                     setSlug(e.target.value);
                   }}
-                  className="w-full bg-white border border-[#E8DCC9] focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/30 rounded-xl px-4 py-2.5 text-xs font-mono text-[#760159] transition-all"
+                  className="w-full bg-white border border-[#DFBE76] focus:border-[#720156] focus:ring-2 focus:ring-[#720156]/15 rounded-xl px-4 py-2.5 text-xs font-mono text-[#720156] transition-all focus:outline-none"
                 />
               </div>
 
-              {/* Cover Image Upload Component */}
               <div className="space-y-1.5">
                 <SingleImageUpload
                   value={image}
@@ -810,9 +758,8 @@ export default function AdminCategoriesPage() {
                 />
               </div>
 
-              {/* Category Description */}
               <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-[#1E0A10] mb-1.5">
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-[#4A0D3F] mb-1.5">
                   Collection Description
                 </label>
                 <textarea
@@ -820,15 +767,14 @@ export default function AdminCategoriesPage() {
                   placeholder="Opulent silk handloom sarees, bespoke blouses, and evening drapes designed with pure zari..."
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  className="w-full bg-white border border-[#E8DCC9] focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/30 rounded-xl p-3.5 text-xs text-[#1E0A10] leading-relaxed transition-all"
+                  className="w-full bg-white border border-[#DFBE76] focus:border-[#720156] focus:ring-2 focus:ring-[#720156]/15 rounded-xl p-3.5 text-xs text-[#2B1726] leading-relaxed transition-all focus:outline-none"
                 />
               </div>
 
-              {/* Storefront Active Toggle */}
-              <label className="flex items-center justify-between p-4 bg-white border border-[#E8DCC9] rounded-2xl cursor-pointer hover:border-[#D4AF37] transition-colors">
+              <label className="flex items-center justify-between p-4 bg-[#FAF3E6] border border-[#DFBE76] rounded-2xl cursor-pointer hover:border-[#720156] transition-colors">
                 <div>
-                  <p className="text-xs font-bold text-[#1E0A10]">Active in Storefront Catalog</p>
-                  <p className="text-[11px] text-[#5C3D1E] mt-0.5">
+                  <p className="text-xs font-bold text-[#4A0D3F]">Active in Storefront Catalog</p>
+                  <p className="text-[11px] text-[#5B2E48] mt-0.5">
                     When active, customers can browse and filter products under this collection.
                   </p>
                 </div>
@@ -836,23 +782,22 @@ export default function AdminCategoriesPage() {
                   type="checkbox"
                   checked={isActive}
                   onChange={(e) => setIsActive(e.target.checked)}
-                  className="w-5 h-5 rounded accent-[#760159] cursor-pointer"
+                  className="w-5 h-5 rounded accent-[#720156] cursor-pointer"
                 />
               </label>
 
-              {/* Modal Buttons */}
-              <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#E8DCC9]">
+              <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#EEDDBB]/70">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2.5 rounded-xl text-xs font-bold text-[#5C3D1E] hover:text-[#1E0A10] hover:bg-[#FAF4EA] transition-all"
+                  className="px-4 py-2.5 rounded-xl text-xs font-bold text-[#5B2E48] hover:text-[#4A0D3F] hover:bg-[#FAF3E6] transition-all"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#760159] via-[#54013F] to-[#380725] hover:brightness-110 text-[#FFE59E] border border-[#D4AF37] font-bold text-xs tracking-wider uppercase transition-all shadow-[0_6px_20px_rgba(118,1,89,0.25)] active:scale-95 disabled:opacity-50"
+                  className="royal-btn-shine px-6 py-2.5 rounded-full bg-gradient-to-r from-[#7B0A60] via-[#580344] to-[#3D0231] hover:brightness-110 text-[#FCE8A8] border border-[#E2BF71] font-bold text-xs tracking-wider uppercase transition-all shadow-md active:scale-95 disabled:opacity-50"
                 >
                   {isSubmitting ? 'Saving...' : editingCategory ? 'Save Changes' : 'Create Category'}
                 </button>
@@ -862,32 +807,30 @@ export default function AdminCategoriesPage() {
         </div>
       )}
 
-      {/* ========================================================= */}
-      {/* 6. DELETE CONFIRMATION DIALOG                             */}
-      {/* ========================================================= */}
+      {/* 6. DELETE CONFIRMATION DIALOG */}
       {deleteConfirmId && (
-        <div className="fixed inset-0 z-50 bg-[#16030F]/60 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="bg-white border-2 border-rose-200 rounded-3xl p-6 sm:p-7 max-w-sm w-full space-y-4 shadow-2xl">
+        <div className="fixed inset-0 z-50 bg-[#2B0021]/60 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="bg-[#FFFDF8] border-[1.5px] border-[#E2BF71] rounded-[24px] p-6 sm:p-7 max-w-sm w-full space-y-4 shadow-[0_28px_68px_-14px_rgba(61,2,49,0.35)]">
             <div className="flex items-center gap-3 text-rose-600">
               <div className="w-10 h-10 rounded-2xl bg-rose-50 flex items-center justify-center shrink-0 border border-rose-200">
                 <AlertCircle className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="font-bold text-[#1E0A10] text-sm">Delete Category?</h3>
+                <h3 className="font-serif font-bold text-[#4A0D3F] text-base">Delete Category?</h3>
                 <p className="text-[11px] text-rose-600 font-medium">Irreversible Catalog Action</p>
               </div>
             </div>
-            <p className="text-xs text-[#5C3D1E] leading-relaxed">
+            <p className="text-xs text-[#5B2E48] leading-relaxed">
               Are you sure you want to permanently delete{' '}
-              <strong className="text-[#1E0A10]">
+              <strong className="text-[#4A0D3F]">
                 &quot;{activeCategoryForDeletion?.name || 'this category'}&quot;
               </strong>
               ? Any associated products may need to be reassigned to another collection.
             </p>
-            <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#F2EAE0]">
+            <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#EEDDBB]/70">
               <button
                 onClick={() => setDeleteConfirmId(null)}
-                className="px-3.5 py-2 rounded-xl text-xs font-semibold text-[#6B5A4B] hover:text-[#1E0A10] hover:bg-[#FAF4EA] transition-colors"
+                className="px-3.5 py-2 rounded-xl text-xs font-semibold text-[#5B2E48] hover:text-[#4A0D3F] hover:bg-[#FAF3E6] transition-colors"
               >
                 Keep Category
               </button>

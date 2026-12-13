@@ -26,6 +26,7 @@ import { toast } from 'sonner';
 import { useStitchingStore } from '../../../store/stitchingStore';
 import { StitchingCategory, MeasurementFieldDef } from '../../../types';
 import { formatCurrency } from '../../../lib/utils';
+import { AdminPageBanner } from '../../../components/layout/AdminPageBanner';
 
 export default function StitchingCategoriesPage() {
   const { categories, addCategory, updateCategory, deleteCategory, resetToDefaults } =
@@ -165,75 +166,64 @@ export default function StitchingCategoriesPage() {
   };
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 space-y-7 max-w-[1680px] mx-auto min-h-screen text-[#2A0E1B]">
-      {/* Top Haute Couture Header */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#54013F] via-[#760159] to-[#450035] p-6 sm:p-8 text-[#FFFDF9] border-2 border-[#D4AF37]/70 shadow-2xl">
-        <div className="absolute -top-24 -right-24 w-80 h-80 rounded-full bg-[#FFE59E]/15 blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-24 -left-24 w-80 h-80 rounded-full bg-[#D4AF37]/15 blur-3xl pointer-events-none" />
-
-        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-black/25 border border-[#FFE59E]/50 text-[#FFE59E] text-xs font-serif font-bold tracking-widest uppercase backdrop-blur-md">
-              <Sliders className="w-3.5 h-3.5 text-[#FFE59E]" />
-              <span>Garment Atelier Architecture</span>
-            </div>
-            <h1 className="text-2xl sm:text-4xl font-serif font-bold tracking-tight text-white flex items-center gap-3 drop-shadow-md">
-              Stitching Categories Master
-            </h1>
-            <p className="text-xs sm:text-sm text-[#FFE59E]/90 max-w-2xl font-light leading-relaxed">
-              Configure bespoke garment categories, standard turnaround timelines, baseline atelier stitching pricing, and custom dynamic measurement field templates.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3">
+    <div className="space-y-6 text-[#2B1726]">
+      {/* Royal Plum Velvet Header Banner */}
+      <AdminPageBanner
+        badge="Garment Atelier Architecture"
+        title="Stitching Categories"
+        titleHighlight="Master"
+        countBadge={`${categories.length} Templates`}
+        subtitle="Configure bespoke garment categories, standard turnaround timelines, baseline atelier stitching pricing, and custom dynamic measurement field templates."
+        actions={
+          <div className="flex flex-wrap items-center gap-2.5">
             <Link
               href="/stitching/dispatch"
-              className="px-4 py-2.5 rounded-2xl bg-[#54013F]/60 hover:bg-[#760159] border border-[#FFE59E]/60 text-[#FFE8A3] text-xs font-serif font-bold flex items-center gap-2 backdrop-blur-md transition-all shadow-md hover:scale-[1.02]"
+              className="px-4 py-2.5 rounded-full bg-white/10 hover:bg-white/20 border border-[#E2BF71]/70 text-[#FCE8A8] text-xs font-bold flex items-center gap-2 backdrop-blur-md transition-all"
             >
-              <Package className="w-4 h-4 text-[#FFE59E]" />
+              <Package className="w-4 h-4 text-[#FCE8A8]" />
               <span>Dispatch Details</span>
             </Link>
             <Link
               href="/stitching/measurements"
-              className="px-4 py-2.5 rounded-2xl bg-[#54013F]/60 hover:bg-[#760159] border border-[#FFE59E]/60 text-[#FFE8A3] text-xs font-serif font-bold flex items-center gap-2 backdrop-blur-md transition-all shadow-md hover:scale-[1.02]"
+              className="px-4 py-2.5 rounded-full bg-white/10 hover:bg-white/20 border border-[#E2BF71]/70 text-[#FCE8A8] text-xs font-bold flex items-center gap-2 backdrop-blur-md transition-all"
             >
-              <Ruler className="w-4 h-4 text-[#FFE59E]" />
+              <Ruler className="w-4 h-4 text-[#FCE8A8]" />
               <span>Customer Measurements</span>
             </Link>
             <button
               onClick={openCreateModal}
-              className="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-[#FFF6D6] via-[#FFE59E] to-[#D4AF37] text-[#450035] text-xs font-serif font-black uppercase tracking-wider flex items-center gap-2 shadow-[0_4px_20px_rgba(212,175,55,0.4)] hover:shadow-[0_6px_25px_rgba(212,175,55,0.6)] hover:scale-[1.03] transition-all cursor-pointer border border-[#FFFDF9]"
+              className="royal-btn-shine px-5 py-2.5 rounded-full bg-gradient-to-r from-[#FFF6D6] via-[#F3D480] to-[#DFB24D] text-[#3D0231] text-xs font-extrabold uppercase tracking-wider flex items-center gap-2 shadow-[0_6px_20px_rgba(226,191,113,0.4)] hover:scale-[1.03] transition-all cursor-pointer border border-[#FFFDF9]"
             >
-              <Plus className="w-4 h-4 text-[#450035] stroke-[3]" />
+              <Plus className="w-4 h-4 text-[#3D0231] stroke-[2.5]" />
               <span>New Category</span>
             </button>
           </div>
-        </div>
-      </div>
+        }
+      />
 
       {/* Metrics Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white rounded-2xl p-5 border border-[#E8DCC8] shadow-sm relative overflow-hidden group">
+        <div className="atelier-card-sheen bg-white rounded-[22px] p-5 border-[1.5px] border-[#E2BF71] shadow-[0_14px_34px_-8px_rgba(128,88,32,0.14)] relative overflow-hidden group">
           <div className="flex items-center justify-between">
-            <span className="text-[10.5px] font-serif font-bold uppercase tracking-wider text-[#8C5818]">
+            <span className="text-[10.5px] font-bold uppercase tracking-wider text-[#6F4B62]">
               Total Categories
             </span>
-            <div className="w-9 h-9 rounded-xl bg-[#FAF0DD] border border-[#D4AF37]/50 flex items-center justify-center text-[#8C5818]">
+            <div className="w-9 h-9 rounded-xl bg-[#FAF3E6] border border-[#E2BF71] flex items-center justify-center text-[#720156]">
               <Layers className="w-4 h-4" />
             </div>
           </div>
           <div className="mt-3 flex items-baseline gap-2">
-            <p className="text-3xl font-serif font-black tracking-tight text-[#200414]">
+            <p className="text-3xl font-serif font-bold tracking-tight text-[#4A0D3F]">
               {categories.length}
             </p>
-            <span className="text-xs text-[#6B4B35]">tailoring units</span>
+            <span className="text-xs text-[#6F4B62]">tailoring units</span>
           </div>
-          <p className="mt-2 text-[10.5px] text-[#8C5818]">Blouses, Salwars, Lehengas, Kurtis</p>
+          <p className="mt-2 text-[10.5px] text-[#9B6D1B] font-medium">Blouses, Salwars, Lehengas, Kurtis</p>
         </div>
 
-        <div className="bg-white rounded-2xl p-5 border border-[#E8DCC8] shadow-sm relative overflow-hidden group">
+        <div className="atelier-card-sheen bg-white rounded-[22px] p-5 border-[1.5px] border-[#E2BF71] shadow-[0_14px_34px_-8px_rgba(128,88,32,0.14)] relative overflow-hidden group">
           <div className="flex items-center justify-between">
-            <span className="text-[10.5px] font-serif font-bold uppercase tracking-wider text-emerald-800">
+            <span className="text-[10.5px] font-bold uppercase tracking-wider text-emerald-800">
               Active Booking Services
             </span>
             <div className="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-700">
@@ -241,25 +231,25 @@ export default function StitchingCategoriesPage() {
             </div>
           </div>
           <div className="mt-3 flex items-baseline gap-2">
-            <p className="text-3xl font-serif font-black tracking-tight text-emerald-800">
+            <p className="text-3xl font-serif font-bold tracking-tight text-emerald-700">
               {categories.filter((c) => c.isActive).length}
             </p>
-            <span className="text-xs text-[#6B4B35]">enabled services</span>
+            <span className="text-xs text-[#6F4B62]">enabled services</span>
           </div>
-          <p className="mt-2 text-[10.5px] text-emerald-700">Available in dispatch dropdown</p>
+          <p className="mt-2 text-[10.5px] text-emerald-700 font-medium">Available in dispatch dropdown</p>
         </div>
 
-        <div className="bg-white rounded-2xl p-5 border border-[#E8DCC8] shadow-sm relative overflow-hidden group">
+        <div className="atelier-card-sheen bg-white rounded-[22px] p-5 border-[1.5px] border-[#E2BF71] shadow-[0_14px_34px_-8px_rgba(128,88,32,0.14)] relative overflow-hidden group">
           <div className="flex items-center justify-between">
-            <span className="text-[10.5px] font-serif font-bold uppercase tracking-wider text-[#8C5818]">
+            <span className="text-[10.5px] font-bold uppercase tracking-wider text-[#6F4B62]">
               Avg. Turnaround Speed
             </span>
-            <div className="w-9 h-9 rounded-xl bg-[#FAF0DD] border border-[#D4AF37]/50 flex items-center justify-center text-[#8C5818]">
+            <div className="w-9 h-9 rounded-xl bg-[#FAF3E6] border border-[#E2BF71] flex items-center justify-center text-[#9B6D1B]">
               <Clock className="w-4 h-4" />
             </div>
           </div>
           <div className="mt-3 flex items-baseline gap-2">
-            <p className="text-3xl font-serif font-black tracking-tight text-[#200414]">
+            <p className="text-3xl font-serif font-bold tracking-tight text-[#4A0D3F]">
               {categories.length > 0
                 ? Math.round(
                     categories.reduce((acc, c) => acc + (c.estimatedTurnaroundDays || 3), 0) /
@@ -268,49 +258,49 @@ export default function StitchingCategoriesPage() {
                 : 3}{' '}
               Days
             </p>
-            <span className="text-xs text-[#6B4B35]">workshop average</span>
+            <span className="text-xs text-[#6F4B62]">workshop average</span>
           </div>
-          <p className="mt-2 text-[10.5px] text-[#8C5818]">Auto-sets dispatch target date</p>
+          <p className="mt-2 text-[10.5px] text-[#9B6D1B] font-medium">Auto-sets dispatch target date</p>
         </div>
 
-        <div className="bg-white rounded-2xl p-5 border border-[#E8DCC8] shadow-sm relative overflow-hidden group">
+        <div className="atelier-card-sheen bg-white rounded-[22px] p-5 border-[1.5px] border-[#E2BF71] shadow-[0_14px_34px_-8px_rgba(128,88,32,0.14)] relative overflow-hidden group">
           <div className="flex items-center justify-between">
-            <span className="text-[10.5px] font-serif font-bold uppercase tracking-wider text-[#8C5818]">
+            <span className="text-[10.5px] font-bold uppercase tracking-wider text-[#6F4B62]">
               Configured Specs
             </span>
-            <div className="w-9 h-9 rounded-xl bg-[#FAF0DD] border border-[#D4AF37]/50 flex items-center justify-center text-[#8C5818]">
+            <div className="w-9 h-9 rounded-xl bg-[#FAF3E6] border border-[#E2BF71] flex items-center justify-center text-[#720156]">
               <Ruler className="w-4 h-4" />
             </div>
           </div>
           <div className="mt-3 flex items-baseline gap-2">
-            <p className="text-3xl font-serif font-black tracking-tight text-[#200414]">
+            <p className="text-3xl font-serif font-bold tracking-tight text-[#4A0D3F]">
               {categories.reduce((acc, c) => acc + (c.fields?.length || 0), 0)}
             </p>
-            <span className="text-xs text-[#6B4B35]">measurement parameters</span>
+            <span className="text-xs text-[#6F4B62]">measurement parameters</span>
           </div>
-          <p className="mt-2 text-[10.5px] text-[#8C5818]">Dynamic precision fitting fields</p>
+          <p className="mt-2 text-[10.5px] text-[#9B6D1B] font-medium">Dynamic precision fitting fields</p>
         </div>
       </div>
 
       {/* Search & Actions Bar */}
-      <div className="bg-white rounded-3xl p-4 sm:p-5 border border-[#E8DCC8] shadow-sm flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div className="bg-white rounded-[22px] p-4 sm:p-5 border-[1.5px] border-[#E2BF71] shadow-[0_14px_34px_-8px_rgba(128,88,32,0.12)] flex flex-col sm:flex-row items-center justify-between gap-3">
         <div className="relative w-full sm:w-96">
-          <Search className="w-4 h-4 text-[#8C5818] absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-[#720156] absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search categories by name, slug or description..."
-            className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E8DCC8] text-xs font-medium text-[#200414] placeholder-[#8C5818]/60 focus:outline-none focus:ring-2 focus:ring-[#D4AF37] focus:bg-white transition-all"
+            className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#FFFDF8] border border-[#DFBE76]/85 text-xs font-medium text-[#2B1726] placeholder-[#6F4B62]/65 focus:outline-none focus:ring-2 focus:ring-[#720156]/15 focus:border-[#720156] transition-all"
           />
         </div>
 
         <button
           onClick={resetToDefaults}
           title="Reset to default couture categories"
-          className="text-xs text-[#8C5818] hover:text-[#200414] flex items-center gap-1.5 font-serif font-bold cursor-pointer px-3 py-2 rounded-xl bg-[#FAF0DD] hover:bg-[#FFE59E] border border-[#D4AF37]/50 transition-colors"
+          className="text-xs text-[#4A0D3F] hover:text-[#720156] flex items-center gap-1.5 font-semibold cursor-pointer px-4 py-2.5 rounded-full bg-[#FAF3E6] hover:bg-[#F3E4C8] border border-[#E2BF71] transition-colors"
         >
-          <RotateCcw className="w-3.5 h-3.5" />
+          <RotateCcw className="w-3.5 h-3.5 text-[#720156]" />
           <span>Restore Default Master Categories</span>
         </button>
       </div>

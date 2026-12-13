@@ -2,25 +2,44 @@
 @tailwind components;
 @tailwind utilities;
 
-@layer base {
-  :root {
-    --background: #FDF6EC;
-    --foreground: #23120B;
-    --card: #FFFDF9;
-    --card-foreground: #23120B;
-    --border: #D4AF37;
-    --gold: #B8860B;
-  }
-
-  body {
-    @apply bg-[#FDF6EC] text-[#23120B] antialiased selection:bg-[#760159] selection:text-[#FFE59E];
-    background-image:
-      radial-gradient(circle at 15% 10%, rgba(212, 175, 55, 0.08) 0%, transparent 45%),
-      radial-gradient(circle at 85% 40%, rgba(91, 14, 61, 0.04) 0%, transparent 50%);
+@layer utilities {
+  .font-signature {
+    font-family: var(--font-signature), Georgia, cursive;
+    font-style: normal;
+    font-weight: 400;
+    letter-spacing: 0.01em;
+    text-transform: none;
   }
 }
 
-/* Custom Royal 24K Gold Scrollbar */
+@layer base {
+  :root {
+    --background: #FFFDF8;
+    --foreground: #2B1726;
+    --card: #FFFFFF;
+    --card-foreground: #2B1726;
+    --border: #E2BF71;
+    --gold: #DFBE76;
+    --plum: #4A0D3F;
+    --plum-accent: #720156;
+  }
+
+  html {
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
+  body {
+    @apply text-[#2B1726] antialiased selection:bg-[#720156] selection:text-[#FCE8A8];
+    background-color: #FDF5E6;
+    background-image: radial-gradient(ellipse 80% 70% at 50% 42%, #FFFDF8 0%, #FDF5E6 56%, #F6E6C9 100%);
+    background-attachment: fixed;
+    max-width: 100%;
+    overflow-x: clip;
+  }
+}
+
+/* Custom Royal Plum & 24K Gold Scrollbar */
 ::-webkit-scrollbar {
   width: 7px;
   height: 7px;
@@ -31,12 +50,154 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, #FFE59E 0%, #D4AF37 50%, #8C5818 100%);
+  background: linear-gradient(180deg, #E2BF71 0%, #B8801C 52%, #720156 100%);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #B8860B;
+  background: #720156;
+}
+
+/* ================================================================= */
+/* ROYAL BOUTIQUE MOTION & LUXURY SURFACE EFFECTS                    */
+/* ================================================================= */
+@keyframes atelierTwinkle {
+  0%, 100% {
+    opacity: 0.25;
+    transform: scale(0.75) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.2) rotate(26deg);
+  }
+}
+
+@keyframes atelierAmbientOrb {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translate3d(18px, -14px, 0) scale(1.08);
+    opacity: 0.85;
+  }
+}
+
+@keyframes royalCornerBreathe {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.035);
+  }
+}
+
+@keyframes royalHaloPulse {
+  0%, 100% {
+    opacity: 0.65;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes royalFadeUp {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-royal-corner {
+  animation: royalCornerBreathe 6.8s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-royal-corner-slow {
+  animation: royalCornerBreathe 8.4s ease-in-out infinite;
+  animation-delay: 1.6s;
+  will-change: transform;
+}
+
+.animate-atelier-twinkle {
+  animation: atelierTwinkle 3.2s ease-in-out infinite;
+}
+
+.animate-atelier-orb {
+  animation: atelierAmbientOrb 9s ease-in-out infinite;
+}
+
+.animate-royal-halo {
+  animation: royalHaloPulse 4.2s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.animate-royal-fade-up {
+  animation: royalFadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Liquid Gold Foil Sheen Sweep Across Cards on Hover */
+.atelier-card-sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+.atelier-card-sheen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 24%,
+    rgba(255, 246, 224, 0.5) 46%,
+    rgba(232, 198, 120, 0.24) 52%,
+    transparent 70%
+  );
+  transform: translateX(-135%) skewX(-18deg);
+  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  z-index: 25;
+}
+
+.atelier-card-sheen:hover::after {
+  transform: translateX(145%) skewX(-18deg);
+}
+
+/* Primary Royal CTA Satin Sheen Sweep on Hover */
+.royal-btn-shine {
+  position: relative;
+  overflow: hidden;
+}
+
+.royal-btn-shine::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255, 248, 224, 0.36) 46%,
+    rgba(255, 238, 175, 0.22) 54%,
+    transparent 74%
+  );
+  transform: translateX(-140%) skewX(-18deg);
+  transition: transform 0.78s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.royal-btn-shine:hover::before {
+  transform: translateX(150%) skewX(-18deg);
+}
+
+.gold-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, rgba(226, 191, 113, 0.7) 50%, transparent 100%);
 }
 
 /* Print Optimization for Shipping Labels */

@@ -25,6 +25,7 @@ import { formatDate } from '../../lib/utils';
 import { User } from '../../types';
 import { toast } from 'sonner';
 import { PremiumLoader } from '../../components/ui/PremiumLoader';
+import { AdminPageBanner } from '../../components/layout/AdminPageBanner';
 
 export default function AdminCustomersPage() {
   const [customers, setCustomers] = useState<User[]>([]);
@@ -102,105 +103,83 @@ export default function AdminCustomersPage() {
   }, [customers, searchQuery]);
 
   return (
-    <div className="space-y-6 max-w-[1600px] mx-auto pb-12">
-      {/* ========================================================= */}
-      {/* 1. TOP ROYAL HEADER                                       */}
-      {/* ========================================================= */}
-      <div className="bg-gradient-to-r from-[#FFFDF9] via-[#FAF4EA] to-[#F5ECE0] border border-[#E8DCC9] rounded-3xl p-6 sm:p-8 shadow-[0_12px_36px_rgba(45,6,30,0.06)] relative overflow-hidden">
-        <div className="absolute -right-12 -bottom-12 w-64 h-64 rounded-full bg-gradient-to-br from-[#760159]/5 to-[#D4AF37]/10 blur-2xl pointer-events-none" />
-
-        <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="space-y-1.5">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#760159]/10 border border-[#760159]/20 text-[#760159] text-[11px] font-bold tracking-wider uppercase font-mono shadow-xs">
-              <Sparkles className="w-3.5 h-3.5 text-[#D4AF37]" />
-              Client Registry &amp; Identity Console
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-[#1E0A10] font-serif flex items-center gap-3">
-              Customer Directory
-              <span className="text-xs font-mono font-bold bg-[#760159] text-[#FFE59E] border border-[#D4AF37]/60 px-3 py-1 rounded-full shadow-xs">
-                {customers.length} Profiles
-              </span>
-            </h1>
-            <p className="text-xs sm:text-sm text-[#5C3D1E] max-w-2xl leading-relaxed">
-              Manage registered buyer profiles, view contact phone records, audit email verifications, and safely manage customer data.
-            </p>
-          </div>
-
+    <div className="space-y-6 pb-8">
+      {/* 1. ROYAL PLUM HEADER BANNER */}
+      <AdminPageBanner
+        badge="Client Registry & Identity Console"
+        title="Customer"
+        titleHighlight="Directory"
+        countBadge={`${customers.length} Profiles`}
+        subtitle="Manage registered buyer profiles, view contact phone records, audit email verifications, and safely manage customer data."
+        actions={
           <button
             onClick={fetchCustomers}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[#D4AF37]/40 bg-white hover:bg-[#FAF4EA] text-[#5C3D1E] hover:text-[#760159] transition-all shadow-xs self-start sm:self-auto font-semibold text-xs"
+            className="flex items-center gap-2 px-4 py-2.5 rounded-full border border-[#E2BF71]/75 bg-white/10 hover:bg-white/20 text-[#FCE8A8] transition-all font-semibold text-xs backdrop-blur-sm"
             title="Refresh Directory"
           >
-            <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin text-[#760159]' : ''}`} />
+            <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
             <span>Refresh</span>
           </button>
-        </div>
-      </div>
+        }
+      />
 
-      {/* ========================================================= */}
-      {/* 2. STATS & KPI TILES                                      */}
-      {/* ========================================================= */}
+      {/* 2. STATS & KPI TILES */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        {/* Metric 1 */}
-        <div className="bg-white border border-[#E8DCC9] rounded-2xl p-4 sm:p-5 shadow-xs flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#760159]/15 to-[#FFE59E]/30 flex items-center justify-center shrink-0 border border-[#D4AF37]/30 text-[#760159]">
+        <div className="atelier-card-sheen bg-white border-[1.5px] border-[#E2BF71] rounded-[22px] p-4 sm:p-5 shadow-[0_14px_34px_-8px_rgba(128,88,32,0.14)] flex items-center gap-4">
+          <div className="w-12 h-12 rounded-2xl bg-[#FAF3E6] flex items-center justify-center shrink-0 border border-[#E2BF71] text-[#720156]">
             <Users className="w-6 h-6" />
           </div>
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-[#6B5A4B]">Registered Clients</p>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#6F4B62]">Registered Clients</p>
             <div className="flex items-baseline gap-2 mt-0.5">
-              <span className="text-2xl font-black text-[#1E0A10] font-serif">{customers.length}</span>
-              <span className="text-[10px] font-medium text-[#760159]">Active Accounts</span>
+              <span className="text-2xl font-bold text-[#4A0D3F] font-serif">{customers.length}</span>
+              <span className="text-[10px] font-semibold text-[#720156]">Active Accounts</span>
             </div>
           </div>
         </div>
 
-        {/* Metric 2 */}
-        <div className="bg-white border border-[#E8DCC9] rounded-2xl p-4 sm:p-5 shadow-xs flex items-center gap-4">
+        <div className="atelier-card-sheen bg-white border-[1.5px] border-[#E2BF71] rounded-[22px] p-4 sm:p-5 shadow-[0_14px_34px_-8px_rgba(128,88,32,0.14)] flex items-center gap-4">
           <div className="w-12 h-12 rounded-2xl bg-emerald-50 flex items-center justify-center shrink-0 border border-emerald-200 text-emerald-600">
             <CheckCircle2 className="w-6 h-6" />
           </div>
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-[#6B5A4B]">Email Status</p>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#6F4B62]">Email Status</p>
             <div className="flex items-baseline gap-2 mt-0.5">
-              <span className="text-2xl font-black text-emerald-700 font-serif">100%</span>
-              <span className="text-[10px] font-medium text-emerald-600">Verified Credentials</span>
+              <span className="text-2xl font-bold text-emerald-700 font-serif">100%</span>
+              <span className="text-[10px] font-semibold text-emerald-600">Verified Credentials</span>
             </div>
           </div>
         </div>
 
-        {/* Metric 3 */}
-        <div className="bg-white border border-[#E8DCC9] rounded-2xl p-4 sm:p-5 shadow-xs flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-amber-50 flex items-center justify-center shrink-0 border border-amber-200 text-amber-600">
+        <div className="atelier-card-sheen bg-white border-[1.5px] border-[#E2BF71] rounded-[22px] p-4 sm:p-5 shadow-[0_14px_34px_-8px_rgba(128,88,32,0.14)] flex items-center gap-4">
+          <div className="w-12 h-12 rounded-2xl bg-[#FAF3E6] flex items-center justify-center shrink-0 border border-[#E2BF71] text-[#9B6D1B]">
             <ShieldCheck className="w-6 h-6" />
           </div>
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-[#6B5A4B]">Account Protection</p>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#6F4B62]">Account Protection</p>
             <div className="flex items-baseline gap-2 mt-0.5">
-              <span className="text-2xl font-black text-amber-700 font-serif">Admin</span>
-              <span className="text-[10px] font-medium text-amber-600">Protected Privileges</span>
+              <span className="text-2xl font-bold text-[#4A0D3F] font-serif">Admin</span>
+              <span className="text-[10px] font-semibold text-[#9B6D1B]">Protected Privileges</span>
             </div>
           </div>
         </div>
       </div>
 
-      {/* ========================================================= */}
-      {/* 3. SEARCH BAR                                             */}
-      {/* ========================================================= */}
-      <div className="bg-white border border-[#E8DCC9] rounded-2xl p-4 shadow-xs flex items-center justify-between gap-4">
+      {/* 3. SEARCH BAR */}
+      <div className="bg-white border-[1.5px] border-[#E2BF71] rounded-[22px] p-4 shadow-[0_14px_34px_-8px_rgba(128,88,32,0.12)] flex items-center justify-between gap-4">
         <div className="relative flex-1 max-w-md">
-          <Search className="w-4 h-4 text-[#8C7E72] absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-[#720156] absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             placeholder="Search customers by name, email, or phone..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full bg-[#FAF8F5] border border-[#E8DCC9] text-[#1E0A10] text-xs rounded-xl pl-10 pr-9 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/50 focus:border-[#D4AF37] transition-all"
+            className="w-full bg-[#FFFDF8] border border-[#DFBE76]/85 text-[#2B1726] text-xs rounded-xl pl-10 pr-9 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#720156]/15 focus:border-[#720156] transition-all"
           />
           {searchQuery && (
             <button
               onClick={() => setSearchQuery('')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8C7E72] hover:text-[#1E0A10]"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6F4B62] hover:text-[#4A0D3F]"
               title="Clear search"
             >
               <X className="w-3.5 h-3.5" />
@@ -208,18 +187,16 @@ export default function AdminCustomersPage() {
           )}
         </div>
 
-        <span className="text-xs text-[#8C7E72] font-mono hidden sm:inline-block">
+        <span className="text-xs text-[#6F4B62] font-mono hidden sm:inline-block">
           Showing {filteredCustomers.length} of {customers.length}
         </span>
       </div>
 
-      {/* ========================================================= */}
-      {/* 4. CUSTOMERS TABLE WITH ACTIONS                           */}
-      {/* ========================================================= */}
-      <div className="bg-white border border-[#E8DCC9] rounded-3xl overflow-hidden shadow-xs">
+      {/* 4. CUSTOMERS TABLE */}
+      <div className="bg-white border-[1.5px] border-[#E2BF71] rounded-[22px] overflow-hidden shadow-[0_14px_34px_-8px_rgba(128,88,32,0.14)]">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs text-[#1E0A10] min-w-[750px]">
-            <thead className="bg-[#FAF4EA] text-[#5C3D1E] font-bold border-b border-[#E8DCC9] uppercase tracking-wider text-[10px]">
+          <table className="w-full text-left text-xs text-[#2B1726] min-w-[750px]">
+            <thead className="bg-gradient-to-r from-[#FAF3E6] via-[#FDF7EC] to-[#F6E8CC] text-[#5B2E48] font-bold border-b border-[#E2BF71]/60 uppercase tracking-wider text-[10px]">
               <tr>
                 <th className="py-4 px-5">Customer Profile</th>
                 <th className="py-4 px-5">Contact Info</th>
@@ -229,7 +206,7 @@ export default function AdminCustomersPage() {
                 <th className="py-4 px-5 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#F2EAE0]">
+            <tbody className="divide-y divide-[#EEDDBB]/70">
               {isLoading ? (
                 <tr>
                   <td colSpan={6} className="py-12">
@@ -242,7 +219,7 @@ export default function AdminCustomersPage() {
                 </tr>
               ) : filteredCustomers.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="py-16 text-center text-[#8C7E72] font-serif">
+                  <td colSpan={6} className="py-16 text-center text-[#6F4B62] font-serif">
                     No customer accounts found matching your search.
                   </td>
                 </tr>
@@ -255,21 +232,20 @@ export default function AdminCustomersPage() {
                   return (
                     <tr
                       key={custId}
-                      className="hover:bg-[#FAF8F5] transition-colors group"
+                      className="hover:bg-[#FFF9EE]/80 transition-colors group"
                     >
-                      {/* Name & Initials */}
                       <td className="py-4 px-5">
                         <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-[#760159] to-[#380725] text-[#FFE59E] border border-[#D4AF37]/50 flex items-center justify-center font-bold text-xs shadow-xs shrink-0">
+                          <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-[#720156] to-[#3D0231] text-[#FCE8A8] border border-[#E2BF71] flex items-center justify-center font-bold text-xs shadow-xs shrink-0">
                             {initials}
                           </div>
                           <div>
-                            <p className="font-bold text-[#1E0A10] text-sm font-serif group-hover:text-[#760159] transition-colors">
+                            <p className="font-bold text-[#4A0D3F] text-sm font-serif group-hover:text-[#720156] transition-colors">
                               {fullName}
                             </p>
                             <button
                               onClick={(e) => handleCopyId(custId, e)}
-                              className="inline-flex items-center gap-1 text-[10px] text-[#8C7E72] hover:text-[#760159] font-mono mt-0.5 transition-colors"
+                              className="inline-flex items-center gap-1 text-[10px] text-[#6F4B62] hover:text-[#720156] font-mono mt-0.5 transition-colors"
                               title="Click to copy full ID"
                             >
                               <span>ID: {custId.slice(-8)}</span>
@@ -283,39 +259,35 @@ export default function AdminCustomersPage() {
                         </div>
                       </td>
 
-                      {/* Contact Info */}
                       <td className="py-4 px-5 space-y-1">
-                        <div className="flex items-center gap-1.5 text-[#1E0A10]">
-                          <Mail className="w-3.5 h-3.5 text-[#D4AF37] shrink-0" />
+                        <div className="flex items-center gap-1.5 text-[#2B1726]">
+                          <Mail className="w-3.5 h-3.5 text-[#C8942D] shrink-0" />
                           <span className="font-medium">{cust.email}</span>
                         </div>
                         {cust.phone ? (
-                          <div className="flex items-center gap-1.5 text-[#5C3D1E] font-mono text-[11px]">
-                            <Phone className="w-3.5 h-3.5 text-[#8C7E72] shrink-0" />
+                          <div className="flex items-center gap-1.5 text-[#5B2E48] font-mono text-[11px]">
+                            <Phone className="w-3.5 h-3.5 text-[#720156] shrink-0" />
                             <span>{cust.phone}</span>
                           </div>
                         ) : (
-                          <span className="text-[10px] text-[#8C7E72] italic">No phone attached</span>
+                          <span className="text-[10px] text-[#6F4B62] italic">No phone attached</span>
                         )}
                       </td>
 
-                      {/* Account Type */}
                       <td className="py-4 px-5">
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10.5px] font-semibold bg-[#FAF4EA] text-[#760159] border border-[#D4AF37]/50">
-                          <Shield className="w-3 h-3 text-[#D4AF37]" />
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10.5px] font-semibold bg-[#FAF3E6] text-[#4A0D3F] border border-[#E2BF71]">
+                          <Shield className="w-3 h-3 text-[#C8942D]" />
                           <span className="capitalize">{cust.role || 'Customer'}</span>
                         </span>
                       </td>
 
-                      {/* Joined Date */}
-                      <td className="py-4 px-5 text-[#5C3D1E]">
+                      <td className="py-4 px-5 text-[#5B2E48]">
                         <div className="flex items-center gap-1.5">
-                          <Calendar className="w-3.5 h-3.5 text-[#8C7E72]" />
+                          <Calendar className="w-3.5 h-3.5 text-[#9B6D1B]" />
                           <span>{formatDate(cust.createdAt)}</span>
                         </div>
                       </td>
 
-                      {/* Status */}
                       <td className="py-4 px-5 text-center">
                         <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase bg-emerald-50 text-emerald-700 border border-emerald-300">
                           <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
@@ -323,12 +295,11 @@ export default function AdminCustomersPage() {
                         </span>
                       </td>
 
-                      {/* Actions Column (Delete Option) */}
                       <td className="py-4 px-5 text-right">
                         <div className="flex items-center justify-end gap-2">
                           <button
                             onClick={() => setDeleteConfirmUser(cust)}
-                            className="p-2 rounded-xl text-[#8C7E72] hover:text-rose-600 hover:bg-rose-50 border border-transparent hover:border-rose-200 transition-all shadow-xs active:scale-95"
+                            className="p-2 rounded-xl text-[#6F4B62] hover:text-rose-600 hover:bg-rose-50 border border-transparent hover:border-rose-200 transition-all shadow-2xs active:scale-95"
                             title="Delete Customer Account"
                           >
                             <Trash2 className="w-4 h-4" />
@@ -344,18 +315,16 @@ export default function AdminCustomersPage() {
         </div>
       </div>
 
-      {/* ========================================================= */}
-      {/* 5. DELETE CUSTOMER CONFIRMATION DIALOG                    */}
-      {/* ========================================================= */}
+      {/* 5. DELETE CUSTOMER CONFIRMATION DIALOG */}
       {deleteConfirmUser && (
-        <div className="fixed inset-0 z-50 bg-[#16030F]/60 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="bg-white border-2 border-rose-200 rounded-3xl p-6 sm:p-8 max-w-md w-full space-y-5 shadow-2xl relative">
+        <div className="fixed inset-0 z-50 bg-[#2B0021]/60 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="bg-[#FFFDF8] border-[1.5px] border-[#E2BF71] rounded-[24px] p-6 sm:p-8 max-w-md w-full space-y-5 shadow-[0_28px_68px_-14px_rgba(61,2,49,0.35)] relative">
             <div className="flex items-start gap-4 text-rose-600">
               <div className="w-12 h-12 rounded-2xl bg-rose-50 flex items-center justify-center shrink-0 border border-rose-200 text-rose-600">
                 <AlertCircle className="w-6 h-6" />
               </div>
               <div className="space-y-1">
-                <h3 className="font-bold text-[#1E0A10] text-base font-serif">
+                <h3 className="font-bold text-[#4A0D3F] text-base font-serif">
                   Delete Customer Account?
                 </h3>
                 <p className="text-xs text-rose-600 font-semibold uppercase tracking-wider">
@@ -364,26 +333,26 @@ export default function AdminCustomersPage() {
               </div>
             </div>
 
-            <div className="p-4 rounded-2xl bg-[#FAF8F5] border border-[#E8DCC9] space-y-1.5">
-              <p className="text-xs font-bold text-[#1E0A10]">
+            <div className="p-4 rounded-2xl bg-[#FAF3E6] border border-[#E2BF71] space-y-1.5">
+              <p className="text-xs font-bold text-[#4A0D3F]">
                 {deleteConfirmUser.firstName} {deleteConfirmUser.lastName}
               </p>
-              <p className="text-xs text-[#5C3D1E] font-mono">{deleteConfirmUser.email}</p>
-              <p className="text-[10px] text-[#8C7E72] font-mono">
+              <p className="text-xs text-[#5B2E48] font-mono">{deleteConfirmUser.email}</p>
+              <p className="text-[10px] text-[#6F4B62] font-mono">
                 ID: {((deleteConfirmUser as any)._id || deleteConfirmUser.id)}
               </p>
             </div>
 
-            <p className="text-xs text-[#5C3D1E] leading-relaxed">
+            <p className="text-xs text-[#5B2E48] leading-relaxed">
               Are you sure you want to delete this customer account? This will permanently delete their login credentials, shipping address profile, and account history from MongoDB Atlas.
             </p>
 
-            <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#F2EAE0]">
+            <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#EEDDBB]/70">
               <button
                 type="button"
                 onClick={() => setDeleteConfirmUser(null)}
                 disabled={isDeleting}
-                className="px-4 py-2.5 rounded-xl text-xs font-bold text-[#5C3D1E] hover:text-[#1E0A10] hover:bg-[#FAF4EA] transition-colors"
+                className="px-4 py-2.5 rounded-xl text-xs font-bold text-[#5B2E48] hover:text-[#4A0D3F] hover:bg-[#FAF3E6] transition-colors"
               >
                 Cancel
               </button>

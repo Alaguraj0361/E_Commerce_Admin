@@ -25,6 +25,7 @@ import { Product, Category, ProductVariant, ProductImage } from '../../types';
 import { toast } from 'sonner';
 import { MultiImageUpload } from '@/components/ui/ImageUpload';
 import { PremiumLoader } from '@/components/ui/PremiumLoader';
+import { AdminPageBanner } from '@/components/layout/AdminPageBanner';
 
 const slugify = (text: string): string => {
   return text
@@ -399,48 +400,43 @@ export default function AdminProductsPage() {
   }, [products, searchQuery, selectedCategory]);
 
   return (
-    <div className="space-y-8">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-black tracking-tight text-[#18140B] flex items-center gap-3">
-            Products Catalog
-            <span className="text-xs font-mono font-normal bg-[#F5EFEB] text-[#18140B] border border-[#EAE1D1] text-[#3D342B] px-2 py-0.5 rounded-full">
-              {products.length} Items
-            </span>
-          </h1>
-          <p className="text-xs text-[#6B6055] mt-1">
-            Create, edit, manage product inventory, visual galleries, and multi-SKU variants.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-3">
-          <button
-            onClick={fetchProducts}
-            className="p-2.5 rounded-xl border border-[#EAE1D1] hover:border-[#EAE1D1] bg-white text-[#6B6055] hover:text-[#18140B] transition-colors"
-            title="Refresh List"
-          >
-            <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
-          </button>
-          <button
-            onClick={openCreateModal}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#B8860B] hover:brightness-105 text-[#18140B] shadow-sm font-bold text-xs tracking-wide transition-all shadow-md active:scale-95"
-          >
-            <Plus className="w-4 h-4" /> Add New Product
-          </button>
-        </div>
-      </div>
+    <div className="space-y-6">
+      {/* Banner Header */}
+      <AdminPageBanner
+        badge="Curated Storefront Inventory"
+        title="Products"
+        titleHighlight="Catalog"
+        countBadge={`${products.length} Items`}
+        subtitle="Create, edit, manage product inventory, visual galleries, and multi-SKU variants."
+        actions={
+          <div className="flex items-center gap-2.5">
+            <button
+              onClick={fetchProducts}
+              className="p-2.5 rounded-xl border border-[#E2BF71]/65 bg-white/10 hover:bg-white/20 text-[#FCE8A8] transition-colors backdrop-blur-sm"
+              title="Refresh List"
+            >
+              <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
+            </button>
+            <button
+              onClick={openCreateModal}
+              className="royal-btn-shine flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#FFF6D6] via-[#F3D480] to-[#DFB24D] hover:brightness-105 text-[#3D0231] border border-[#FFFDF9] font-extrabold text-xs uppercase tracking-wider transition-all shadow-[0_6px_18px_rgba(226,191,113,0.35)] active:scale-95"
+            >
+              <Plus className="w-4 h-4" /> Add New Product
+            </button>
+          </div>
+        }
+      />
 
       {/* Filter and Search Bar */}
-      <div className="bg-white border border-[#EAE1D1] p-4 rounded-2xl flex flex-col md:flex-row gap-4 justify-between items-center">
+      <div className="bg-white border-[1.5px] border-[#E2BF71] p-4 rounded-[22px] shadow-[0_14px_34px_-8px_rgba(128,88,32,0.12)] flex flex-col md:flex-row gap-4 justify-between items-center">
         <div className="relative w-full md:w-96">
-          <Search className="w-4 h-4 text-[#8C7E72] absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-[#720156] absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             placeholder="Search by name, SKU, or tags..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full bg-[#FAF8F5] border border-[#EAE1D1] text-[#2D2319] text-xs rounded-xl pl-10 pr-4 py-2.5 focus:outline-none focus:border-[#B8860B]/50 transition-colors"
+            className="w-full bg-[#FFFDF8] border border-[#DFBE76]/85 text-[#2B1726] text-xs rounded-xl pl-10 pr-4 py-2.5 focus:outline-none focus:border-[#720156] focus:ring-2 focus:ring-[#720156]/15 transition-all"
           />
         </div>
 
@@ -448,7 +444,7 @@ export default function AdminProductsPage() {
           <select
             value={selectedCategory}
             onChange={(e) => setSelectedCategory(e.target.value)}
-            className="bg-[#FAF8F5] border border-[#EAE1D1] text-[#3D342B] text-xs rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-[#B8860B]/50 transition-colors"
+            className="bg-[#FFFDF8] border border-[#DFBE76]/85 text-[#4A0D3F] font-semibold text-xs rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-[#720156] transition-colors"
           >
             <option value="all">All Categories</option>
             {categories.map((c) => (
@@ -461,10 +457,10 @@ export default function AdminProductsPage() {
       </div>
 
       {/* Products Table */}
-      <div className="bg-white border border-[#EAE1D1] rounded-2xl overflow-hidden shadow-xl">
+      <div className="bg-white border-[1.5px] border-[#E2BF71] rounded-[22px] overflow-hidden shadow-[0_14px_34px_-8px_rgba(128,88,32,0.14)]">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs text-[#3D342B] min-w-[760px]">
-            <thead className="bg-[#FAF7F2] text-[#6B6055] font-semibold border-b border-[#EAE1D1] uppercase tracking-wider text-[10px]">
+          <table className="w-full text-left text-xs text-[#2B1726] min-w-[760px]">
+            <thead className="bg-gradient-to-r from-[#FAF3E6] via-[#FDF7EC] to-[#F6E8CC] text-[#5B2E48] font-bold border-b border-[#E2BF71]/60 uppercase tracking-wider text-[10px]">
               <tr>
                 <th className="py-3.5 px-4">Item</th>
                 <th className="py-3.5 px-4">Category</th>
@@ -475,7 +471,7 @@ export default function AdminProductsPage() {
                 <th className="py-3.5 px-4 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EAE1D1]">
+            <tbody className="divide-y divide-[#EEDDBB]/70">
               {isLoading ? (
                 <tr>
                   <td colSpan={7} className="py-8">
@@ -488,7 +484,7 @@ export default function AdminProductsPage() {
                 </tr>
               ) : filteredProducts.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-16 text-center text-[#8C7E72] font-serif">
+                  <td colSpan={7} className="py-16 text-center text-[#6F4B62] font-serif">
                     No products found matching criteria.
                   </td>
                 </tr>
@@ -506,12 +502,11 @@ export default function AdminProductsPage() {
                   return (
                     <tr
                       key={product._id}
-                      className="hover:bg-[#FAF7F2]/60 transition-colors group"
+                      className="hover:bg-[#FFF9EE]/80 transition-colors group"
                     >
-                      {/* Product Thumbnail & Name */}
                       <td className="py-3 px-4">
                         <div className="flex items-center gap-3">
-                          <div className="w-12 h-12 rounded-xl bg-[#FAF8F5] border border-[#EAE1D1] relative overflow-hidden flex-shrink-0">
+                          <div className="w-12 h-12 rounded-xl bg-[#FFFDF8] border border-[#DFBE76] relative overflow-hidden flex-shrink-0">
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img
                               src={mainImg}
@@ -520,20 +515,20 @@ export default function AdminProductsPage() {
                             />
                           </div>
                           <div>
-                            <p className="font-bold text-[#18140B] text-xs hover:text-[#B8860B] transition-colors line-clamp-1">
+                            <p className="font-bold text-[#4A0D3F] text-xs hover:text-[#720156] transition-colors line-clamp-1">
                               {product.name}
                             </p>
-                            <span className="text-[10px] font-mono text-[#8C7E72]">
+                            <span className="text-[10px] font-mono text-[#6F4B62]">
                               SKU: {product.sku}
                             </span>
                             <div className="flex gap-1.5 mt-0.5">
                               {product.featured && (
-                                <span className="text-[9px] bg-amber-950/80 text-[#B8860B] border border-amber-800/50 px-1 rounded">
+                                <span className="text-[9px] bg-[#FAF3E6] text-[#9B6D1B] border border-[#DFBE76] px-1.5 py-0.5 rounded-full font-semibold">
                                   Featured
                                 </span>
                               )}
                               {product.bestSeller && (
-                                <span className="text-[9px] bg-emerald-950/80 text-emerald-400 border border-emerald-800/50 px-1 rounded">
+                                <span className="text-[9px] bg-emerald-50 text-emerald-700 border border-emerald-200 px-1.5 py-0.5 rounded-full font-semibold">
                                   Best Seller
                                 </span>
                               )}
@@ -542,24 +537,21 @@ export default function AdminProductsPage() {
                         </div>
                       </td>
 
-                      {/* Category */}
                       <td className="py-3 px-4">
-                        <span className="bg-[#F5EFEB] border border-[#EAE1D1] text-[#3D342B] px-2.5 py-1 rounded-lg text-[11px] font-medium border border-[#EAE1D1]">
+                        <span className="bg-[#FAF3E6] border border-[#DFBE76] text-[#4A0D3F] px-2.5 py-1 rounded-full text-[11px] font-semibold">
                           {catName}
                         </span>
                       </td>
 
-                      {/* Pricing */}
                       <td className="py-3 px-4 font-mono font-semibold">
-                        <div className="text-[#18140B] text-xs">{formatCurrency(product.price)}</div>
-                        {product.compareAtPrice && product.compareAtPrice > product.price && (
-                          <div className="text-[10px] text-[#8C7E72] line-through">
+                        <div className="text-[#4A0D3F] text-xs font-bold">{formatCurrency(product.price)}</div>
+                        {product.compareAtPrice != null && product.compareAtPrice > product.price ? (
+                          <div className="text-[10px] text-[#6F4B62] line-through">
                             {formatCurrency(product.compareAtPrice)}
                           </div>
-                        )}
+                        ) : null}
                       </td>
 
-                      {/* Inventory */}
                       <td className="py-3 px-4">
                         <div className="flex items-center gap-2">
                           <div
@@ -568,16 +560,16 @@ export default function AdminProductsPage() {
                                 ? 'bg-rose-500'
                                 : product.stock <= 5
                                 ? 'bg-amber-400 animate-pulse'
-                                : 'bg-emerald-400'
+                                : 'bg-emerald-500'
                             }`}
                           />
                           <span
                             className={`font-mono text-xs font-semibold ${
                               product.stock === 0
-                                ? 'text-rose-400'
+                                ? 'text-rose-600'
                                 : product.stock <= 5
-                                ? 'text-[#B8860B]'
-                                : 'text-[#2D2319]'
+                                ? 'text-amber-700'
+                                : 'text-[#2B1726]'
                             }`}
                           >
                             {product.stock} units
@@ -585,58 +577,55 @@ export default function AdminProductsPage() {
                         </div>
                       </td>
 
-                      {/* Variants Count */}
                       <td className="py-3 px-4">
                         {product.variants && product.variants.length > 0 ? (
-                          <span className="flex items-center gap-1.5 text-[#6B6055] text-[11px]">
-                            <Layers className="w-3.5 h-3.5 text-[#B8860B]" />
+                          <span className="flex items-center gap-1.5 text-[#5B2E48] text-[11px]">
+                            <Layers className="w-3.5 h-3.5 text-[#720156]" />
                             {product.variants.length} SKUs
                           </span>
                         ) : (
-                          <span className="text-zinc-600 text-[11px]">Single SKU</span>
+                          <span className="text-[#6F4B62] text-[11px]">Single SKU</span>
                         )}
                       </td>
 
-                      {/* Status */}
                       <td className="py-3 px-4">
                         <span
-                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium ${
+                          className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold ${
                             product.isActive
                               ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                              : 'bg-[#F5EFEB] text-[#18140B] border border-[#EAE1D1] text-[#8C7E72] border border-[#EAE1D1]'
+                              : 'bg-[#FAF3E6] text-[#6F4B62] border border-[#DFBE76]'
                           }`}
                         >
                           <span
                             className={`w-1.5 h-1.5 rounded-full ${
-                              product.isActive ? 'bg-emerald-400' : 'bg-zinc-500'
+                              product.isActive ? 'bg-emerald-500' : 'bg-zinc-400'
                             }`}
                           />
                           {product.isActive ? 'Active' : 'Draft'}
                         </span>
                       </td>
 
-                      {/* Actions */}
                       <td className="py-3 px-4 text-right">
                         <div className="flex items-center justify-end gap-1.5">
                           <a
                             href={`${process.env.NEXT_PUBLIC_STOREFRONT_URL || 'http://localhost:3000'}/product/${product.slug}`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="p-1.5 rounded-lg text-[#6B6055] hover:text-[#18140B] hover:bg-[#F5EFEB] transition-colors"
+                            className="p-1.5 rounded-lg text-[#5B2E48] hover:text-[#4A0D3F] hover:bg-[#FAF3E6] transition-colors"
                             title="Preview on Store"
                           >
                             <ExternalLink className="w-3.5 h-3.5" />
                           </a>
                           <button
                             onClick={() => openEditModal(product)}
-                            className="p-1.5 rounded-lg text-[#6B6055] hover:text-[#B8860B] hover:bg-[#F5EFEB] transition-colors"
+                            className="p-1.5 rounded-lg text-[#5B2E48] hover:text-[#720156] hover:bg-[#FAF3E6] transition-colors"
                             title="Edit Product"
                           >
                             <Edit2 className="w-3.5 h-3.5" />
                           </button>
                           <button
                             onClick={() => setDeleteConfirmId(product._id)}
-                            className="p-1.5 rounded-lg text-[#6B6055] hover:text-rose-400 hover:bg-rose-50 transition-colors"
+                            className="p-1.5 rounded-lg text-[#5B2E48] hover:text-rose-600 hover:bg-rose-50 transition-colors"
                             title="Delete Product"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -654,26 +643,26 @@ export default function AdminProductsPage() {
 
       {/* Delete Confirmation Modal */}
       {deleteConfirmId && (
-        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white border border-[#EAE1D1] rounded-2xl p-6 max-w-sm w-full space-y-4 shadow-2xl">
-            <div className="flex items-center gap-3 text-rose-400">
+        <div className="fixed inset-0 z-50 bg-[#2B0021]/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-[#FFFDF8] border-[1.5px] border-[#E2BF71] rounded-[24px] p-6 max-w-sm w-full space-y-4 shadow-[0_28px_68px_-14px_rgba(61,2,49,0.35)]">
+            <div className="flex items-center gap-3 text-rose-600">
               <AlertCircle className="w-6 h-6 flex-shrink-0" />
-              <h3 className="font-bold text-[#18140B] text-sm">Delete Product?</h3>
+              <h3 className="font-serif font-bold text-[#4A0D3F] text-base">Delete Product?</h3>
             </div>
-            <p className="text-xs text-[#6B6055] leading-relaxed">
+            <p className="text-xs text-[#5B2E48] leading-relaxed">
               Are you sure you want to permanently remove this product and all associated variants from
               the database? This action cannot be undone.
             </p>
             <div className="flex items-center justify-end gap-3 pt-2">
               <button
                 onClick={() => setDeleteConfirmId(null)}
-                className="px-3.5 py-2 rounded-xl text-xs font-semibold text-[#6B6055] hover:text-[#18140B] hover:bg-[#F5EFEB] transition-colors"
+                className="px-4 py-2 rounded-xl text-xs font-semibold text-[#5B2E48] hover:text-[#4A0D3F] hover:bg-[#FAF3E6] transition-colors"
               >
                 Cancel
               </button>
               <button
                 onClick={() => handleDeleteProduct(deleteConfirmId)}
-                className="px-4 py-2 rounded-xl text-xs font-bold bg-rose-500 hover:bg-rose-600 text-[#18140B] transition-all shadow-md"
+                className="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white transition-all shadow-md"
               >
                 Delete Product
               </button>
@@ -684,42 +673,42 @@ export default function AdminProductsPage() {
 
       {/* Create / Edit Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white border border-[#EAE1D1] rounded-2xl max-w-4xl w-full p-6 space-y-6 shadow-2xl my-8 max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 bg-[#2B0021]/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-[#FFFDF8] border-[1.5px] border-[#E2BF71] rounded-[24px] max-w-4xl w-full overflow-hidden shadow-[0_28px_68px_-14px_rgba(61,2,49,0.35)] my-8 max-h-[90vh] flex flex-col">
             {/* Modal Header */}
-            <div className="flex items-center justify-between border-b border-[#EAE1D1] pb-4">
+            <div className="bg-gradient-to-r from-[#3D0231] via-[#580142] to-[#3D0231] px-6 py-4 flex items-center justify-between border-b border-[#E2BF71]/70 text-white shrink-0">
               <div>
-                <h2 className="text-lg font-black text-[#18140B]">
+                <h2 className="text-lg font-bold text-white font-serif">
                   {editingProduct ? 'Edit Product Specifications' : 'Create New Product'}
                 </h2>
-                <p className="text-xs text-[#6B6055]">
+                <p className="text-xs text-[#EFE1BD]">
                   Fill in product details, variants, inventory, and visual assets.
                 </p>
               </div>
               <button
                 onClick={() => setIsModalOpen(false)}
-                className="p-2 rounded-lg text-[#6B6055] hover:text-[#18140B] hover:bg-[#F5EFEB] transition-colors"
+                className="p-2 rounded-lg text-[#FCE8A8] hover:bg-white/10 transition-colors"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-6">
+            <form onSubmit={handleSubmit} className="p-6 space-y-6 overflow-y-auto">
               {/* Section 1: Core Details */}
               <div className="space-y-4">
-                <h3 className="text-xs font-bold text-[#B8860B] uppercase tracking-wider flex items-center gap-2">
+                <h3 className="text-xs font-bold text-[#720156] uppercase tracking-wider flex items-center gap-2">
                   <Tag className="w-3.5 h-3.5" /> 1. Core Identification
                 </h3>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-[11px] font-semibold text-[#6B6055] mb-1.5">
+                    <label className="block text-[11px] font-semibold text-[#4A0D3F] mb-1.5">
                       Product Name *
                     </label>
                     <input
                       type="text"
                       required
-                      placeholder="e.g. Master Chronograph Automatic Watch"
+                      placeholder="e.g. Kanchipuram Silk Zari Saree"
                       value={formData.name}
                       onChange={(e) => {
                         const newName = e.target.value;
@@ -729,12 +718,12 @@ export default function AdminProductsPage() {
                           slug: isSlugManuallyEdited ? prev.slug : slugify(newName),
                         }));
                       }}
-                      className="w-full bg-[#FAF8F5] border border-[#EAE1D1] rounded-xl px-3.5 py-2.5 text-xs text-[#18140B] focus:outline-none focus:border-[#B8860B]/50"
+                      className="w-full bg-white border border-[#DFBE76]/85 rounded-xl px-3.5 py-2.5 text-xs text-[#2B1726] focus:outline-none focus:border-[#720156]"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-semibold text-[#6B6055] mb-1.5 flex items-center justify-between">
+                    <label className="block text-[11px] font-semibold text-[#4A0D3F] mb-1.5 flex items-center justify-between">
                       <span>URL Slug *</span>
                       <button
                         type="button"
@@ -742,7 +731,7 @@ export default function AdminProductsPage() {
                           setIsSlugManuallyEdited(false);
                           setFormData((prev) => ({ ...prev, slug: slugify(prev.name) }));
                         }}
-                        className="text-[10px] text-[#B8860B] hover:underline flex items-center gap-1 font-normal cursor-pointer"
+                        className="text-[10px] text-[#720156] hover:underline flex items-center gap-1 font-normal cursor-pointer"
                         title="Sync slug with product name"
                       >
                         <RefreshCw className="w-2.5 h-2.5" />
@@ -752,27 +741,27 @@ export default function AdminProductsPage() {
                     <input
                       type="text"
                       required
-                      placeholder="e.g. master-chronograph-automatic-watch"
+                      placeholder="e.g. kanchipuram-silk-zari-saree"
                       value={formData.slug}
                       onChange={(e) => {
                         setIsSlugManuallyEdited(true);
                         setFormData((prev) => ({ ...prev, slug: slugify(e.target.value) }));
                       }}
-                      className="w-full bg-[#FAF8F5] border border-[#EAE1D1] rounded-xl px-3.5 py-2.5 text-xs font-mono text-[#18140B] focus:outline-none focus:border-[#B8860B]/50"
+                      className="w-full bg-white border border-[#DFBE76]/85 rounded-xl px-3.5 py-2.5 text-xs font-mono text-[#720156] focus:outline-none focus:border-[#720156]"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-[11px] font-semibold text-[#6B6055] mb-1.5">
+                    <label className="block text-[11px] font-semibold text-[#4A0D3F] mb-1.5">
                       Category *
                     </label>
                     <select
                       value={formData.category}
                       onChange={(e) => setFormData({ ...formData, category: e.target.value })}
                       required
-                      className="w-full bg-[#FAF8F5] border border-[#EAE1D1] rounded-xl px-3.5 py-2.5 text-xs text-[#18140B] focus:outline-none focus:border-[#B8860B]/50"
+                      className="w-full bg-white border border-[#DFBE76]/85 rounded-xl px-3.5 py-2.5 text-xs text-[#2B1726] focus:outline-none focus:border-[#720156]"
                     >
                       <option value="">Select Category...</option>
                       {categories.map((c) => (
@@ -784,22 +773,22 @@ export default function AdminProductsPage() {
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-semibold text-[#6B6055] mb-1.5">
+                    <label className="block text-[11px] font-semibold text-[#4A0D3F] mb-1.5">
                       Base SKU
                     </label>
                     <input
                       type="text"
-                      placeholder="e.g. EF-WATCH-001"
+                      placeholder="e.g. NLM-SAREE-001"
                       value={formData.sku}
                       onChange={(e) => setFormData({ ...formData, sku: e.target.value })}
-                      className="w-full bg-[#FAF8F5] border border-[#EAE1D1] rounded-xl px-3.5 py-2.5 text-xs font-mono text-[#18140B] focus:outline-none focus:border-[#B8860B]/50"
+                      className="w-full bg-white border border-[#DFBE76]/85 rounded-xl px-3.5 py-2.5 text-xs font-mono text-[#2B1726] focus:outline-none focus:border-[#720156]"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 gap-4">
                   <div>
-                    <label className="block text-[11px] font-semibold text-[#6B6055] mb-1.5">
+                    <label className="block text-[11px] font-semibold text-[#4A0D3F] mb-1.5">
                       Short Tagline / Overview
                     </label>
                     <input
@@ -807,13 +796,13 @@ export default function AdminProductsPage() {
                       placeholder="Brief one-liner summary"
                       value={formData.shortDescription}
                       onChange={(e) => setFormData({ ...formData, shortDescription: e.target.value })}
-                      className="w-full bg-[#FAF8F5] border border-[#EAE1D1] rounded-xl px-3.5 py-2.5 text-xs text-[#18140B] focus:outline-none focus:border-[#B8860B]/50"
+                      className="w-full bg-white border border-[#DFBE76]/85 rounded-xl px-3.5 py-2.5 text-xs text-[#2B1726] focus:outline-none focus:border-[#720156]"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#6B6055] mb-1.5">
+                  <label className="block text-[11px] font-semibold text-[#4A0D3F] mb-1.5">
                     Full Description
                   </label>
                   <textarea
@@ -821,20 +810,20 @@ export default function AdminProductsPage() {
                     placeholder="Full product editorial story, materials, craft, care instructions..."
                     value={formData.description}
                     onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                    className="w-full bg-[#FAF8F5] border border-[#EAE1D1] rounded-xl p-3 text-xs text-[#18140B] focus:outline-none focus:border-[#B8860B]/50 leading-relaxed"
+                    className="w-full bg-white border border-[#DFBE76]/85 rounded-xl p-3 text-xs text-[#2B1726] focus:outline-none focus:border-[#720156] leading-relaxed"
                   />
                 </div>
               </div>
 
               {/* Section 2: Pricing & Stock */}
-              <div className="space-y-4 pt-4 border-t border-[#EAE1D1]">
-                <h3 className="text-xs font-bold text-[#B8860B] uppercase tracking-wider flex items-center gap-2">
-                  <IndianRupee className="w-3.5 h-3.5" /> 2. Pricing & Base Inventory
+              <div className="space-y-4 pt-4 border-t border-[#EEDDBB]/70">
+                <h3 className="text-xs font-bold text-[#720156] uppercase tracking-wider flex items-center gap-2">
+                  <IndianRupee className="w-3.5 h-3.5" /> 2. Pricing &amp; Base Inventory
                 </h3>
 
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                   <div>
-                    <label className="block text-[11px] font-semibold text-[#6B6055] mb-1.5">
+                    <label className="block text-[11px] font-semibold text-[#4A0D3F] mb-1.5">
                       Selling Price (₹) *
                     </label>
                     <input
@@ -844,12 +833,12 @@ export default function AdminProductsPage() {
                       required
                       value={formData.price}
                       onChange={(e) => setFormData({ ...formData, price: parseFloat(e.target.value) || 0 })}
-                      className="w-full bg-[#FAF8F5] border border-[#EAE1D1] rounded-xl px-3.5 py-2.5 text-xs font-mono text-[#18140B] focus:outline-none focus:border-[#B8860B]/50"
+                      className="w-full bg-white border border-[#DFBE76]/85 rounded-xl px-3.5 py-2.5 text-xs font-mono text-[#2B1726] focus:outline-none focus:border-[#720156]"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-semibold text-[#6B6055] mb-1.5">
+                    <label className="block text-[11px] font-semibold text-[#4A0D3F] mb-1.5">
                       Compare at Price (₹)
                     </label>
                     <input
@@ -858,12 +847,12 @@ export default function AdminProductsPage() {
                       min="0"
                       value={formData.compareAtPrice}
                       onChange={(e) => setFormData({ ...formData, compareAtPrice: parseFloat(e.target.value) || 0 })}
-                      className="w-full bg-[#FAF8F5] border border-[#EAE1D1] rounded-xl px-3.5 py-2.5 text-xs font-mono text-[#18140B] focus:outline-none focus:border-[#B8860B]/50"
+                      className="w-full bg-white border border-[#DFBE76]/85 rounded-xl px-3.5 py-2.5 text-xs font-mono text-[#2B1726] focus:outline-none focus:border-[#720156]"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-semibold text-[#6B6055] mb-1.5">
+                    <label className="block text-[11px] font-semibold text-[#4A0D3F] mb-1.5">
                       Base Stock (Units) *
                     </label>
                     <input
@@ -872,12 +861,12 @@ export default function AdminProductsPage() {
                       required
                       value={formData.stock}
                       onChange={(e) => setFormData({ ...formData, stock: parseInt(e.target.value, 10) || 0 })}
-                      className="w-full bg-[#FAF8F5] border border-[#EAE1D1] rounded-xl px-3.5 py-2.5 text-xs font-mono text-[#18140B] focus:outline-none focus:border-[#B8860B]/50"
+                      className="w-full bg-white border border-[#DFBE76]/85 rounded-xl px-3.5 py-2.5 text-xs font-mono text-[#2B1726] focus:outline-none focus:border-[#720156]"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-semibold text-[#6B6055] mb-1.5">
+                    <label className="block text-[11px] font-semibold text-[#4A0D3F] mb-1.5">
                       Low Stock Alert
                     </label>
                     <input
@@ -885,14 +874,14 @@ export default function AdminProductsPage() {
                       min="1"
                       value={formData.lowStockThreshold}
                       onChange={(e) => setFormData({ ...formData, lowStockThreshold: parseInt(e.target.value, 10) || 3 })}
-                      className="w-full bg-[#FAF8F5] border border-[#EAE1D1] rounded-xl px-3.5 py-2.5 text-xs font-mono text-[#18140B] focus:outline-none focus:border-[#B8860B]/50"
+                      className="w-full bg-white border border-[#DFBE76]/85 rounded-xl px-3.5 py-2.5 text-xs font-mono text-[#2B1726] focus:outline-none focus:border-[#720156]"
                     />
                   </div>
                 </div>
               </div>
 
               {/* Section 3: Gallery Management */}
-              <div className="pt-4 border-t border-[#EAE1D1]">
+              <div className="pt-4 border-t border-[#EEDDBB]/70">
                 <MultiImageUpload
                   images={formData.images}
                   onChange={(images) => setFormData((prev) => ({ ...prev, images }))}
@@ -903,13 +892,13 @@ export default function AdminProductsPage() {
               </div>
 
               {/* Section 4: Variant Builder */}
-              <div id="variant-builder-section" className="space-y-4 pt-4 border-t border-[#EAE1D1]">
+              <div id="variant-builder-section" className="space-y-4 pt-4 border-t border-[#EEDDBB]/70">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-xs font-bold text-[#B8860B] uppercase tracking-wider flex items-center gap-2">
+                  <h3 className="text-xs font-bold text-[#720156] uppercase tracking-wider flex items-center gap-2">
                     <Layers className="w-3.5 h-3.5" /> 4. Multi-SKU Variant Builder
                   </h3>
                   {editingVariantIndex !== null && (
-                    <span className="text-[11px] font-semibold text-[#B8860B] bg-[#FFF8EB] border border-[#B8860B]/30 px-2.5 py-0.5 rounded-full flex items-center gap-1.5 animate-pulse">
+                    <span className="text-[11px] font-semibold text-[#720156] bg-[#FAF3E6] border border-[#E2BF71] px-2.5 py-0.5 rounded-full flex items-center gap-1.5 animate-pulse">
                       <Edit2 className="w-2.5 h-2.5" /> Editing Variant #{editingVariantIndex + 1}
                     </span>
                   )}
@@ -919,18 +908,18 @@ export default function AdminProductsPage() {
                 <div
                   className={`p-4 rounded-xl space-y-3 transition-all ${
                     editingVariantIndex !== null
-                      ? 'bg-[#FFFBF2] border-2 border-[#B8860B] shadow-sm'
-                      : 'bg-[#FAF7F2] border border-[#EAE1D1]'
+                      ? 'bg-[#FAF3E6] border-2 border-[#720156] shadow-sm'
+                      : 'bg-[#FAF3E6]/65 border border-[#DFBE76]'
                   }`}
                 >
                   <div className="flex items-center justify-between">
-                    <p className="text-[11px] text-[#6B6055] font-semibold flex items-center gap-2">
+                    <p className="text-[11px] text-[#4A0D3F] font-semibold flex items-center gap-2">
                       {editingVariantIndex !== null ? (
                         <>
-                          <span className="w-2 h-2 rounded-full bg-[#B8860B]" />
+                          <span className="w-2 h-2 rounded-full bg-[#720156]" />
                           <span>
                             Editing Variant #{editingVariantIndex + 1}:{' '}
-                            <span className="text-[#18140B] font-bold">
+                            <span className="text-[#4A0D3F] font-bold">
                               {formData.variants[editingVariantIndex]?.attributes?.color ||
                                 formData.variants[editingVariantIndex]?.attributes?.size ||
                                 'Variant'}
@@ -938,7 +927,7 @@ export default function AdminProductsPage() {
                           </span>
                         </>
                       ) : (
-                        <span>Add Size, Color & Stock Variant:</span>
+                        <span>Add Size, Color &amp; Stock Variant:</span>
                       )}
                     </p>
 
@@ -946,7 +935,7 @@ export default function AdminProductsPage() {
                       <button
                         type="button"
                         onClick={handleCancelVariantEdit}
-                        className="text-[11px] text-[#8C7E72] hover:text-[#18140B] font-medium flex items-center gap-1 hover:underline cursor-pointer"
+                        className="text-[11px] text-[#6F4B62] hover:text-[#4A0D3F] font-medium flex items-center gap-1 hover:underline cursor-pointer"
                       >
                         <X className="w-3 h-3" /> Cancel Editing
                       </button>
@@ -955,58 +944,58 @@ export default function AdminProductsPage() {
 
                   <div className="grid grid-cols-2 sm:grid-cols-6 gap-2.5">
                     <div>
-                      <label className="text-[10px] text-[#8C7E72] block mb-1">Size (optional)</label>
+                      <label className="text-[10px] text-[#5B2E48] block mb-1">Size (optional)</label>
                       <input
                         type="text"
                         placeholder="S, M, L, Free Size..."
                         value={variantSize}
                         onChange={(e) => setVariantSize(e.target.value)}
-                        className="w-full bg-white border border-[#EAE1D1] text-xs text-[#18140B] rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-[#B8860B]"
+                        className="w-full bg-white border border-[#DFBE76] text-xs text-[#2B1726] rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-[#720156]"
                       />
                     </div>
                     <div>
-                      <label className="text-[10px] text-[#8C7E72] block mb-1">Color Name *</label>
+                      <label className="text-[10px] text-[#5B2E48] block mb-1">Color Name *</label>
                       <input
                         type="text"
                         placeholder="e.g. Peacock Green"
                         value={variantColor}
                         onChange={(e) => setVariantColor(e.target.value)}
-                        className="w-full bg-white border border-[#EAE1D1] text-xs text-[#18140B] rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-[#B8860B]"
+                        className="w-full bg-white border border-[#DFBE76] text-xs text-[#2B1726] rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-[#720156]"
                       />
                     </div>
                     <div>
-                      <label className="text-[10px] text-[#8C7E72] block mb-1">Color Swatch</label>
+                      <label className="text-[10px] text-[#5B2E48] block mb-1">Color Swatch</label>
                       <div className="flex items-center gap-1.5">
                         <input
                           type="color"
                           value={variantColorHex}
                           onChange={(e) => setVariantColorHex(e.target.value)}
-                          className="w-8 h-8 bg-white border border-[#EAE1D1] rounded-lg cursor-pointer p-0.5 flex-shrink-0"
+                          className="w-8 h-8 bg-white border border-[#DFBE76] rounded-lg cursor-pointer p-0.5 flex-shrink-0"
                           title="Pick Color"
                         />
-                        <span className="text-[10px] font-mono text-[#6B6055] uppercase truncate">
+                        <span className="text-[10px] font-mono text-[#5B2E48] uppercase truncate">
                           {variantColorHex}
                         </span>
                       </div>
                     </div>
                     <div>
-                      <label className="text-[10px] text-[#8C7E72] block mb-1">Price (₹)</label>
+                      <label className="text-[10px] text-[#5B2E48] block mb-1">Price (₹)</label>
                       <input
                         type="number"
                         placeholder={`0 = ₹${formData.price || 0}`}
                         value={variantPrice || ''}
                         onChange={(e) => setVariantPrice(parseFloat(e.target.value) || 0)}
-                        className="w-full bg-white border border-[#EAE1D1] text-xs font-mono text-[#18140B] rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-[#B8860B]"
+                        className="w-full bg-white border border-[#DFBE76] text-xs font-mono text-[#2B1726] rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-[#720156]"
                       />
                     </div>
                     <div>
-                      <label className="text-[10px] text-[#8C7E72] block mb-1">Stock (Units)</label>
+                      <label className="text-[10px] text-[#5B2E48] block mb-1">Stock (Units)</label>
                       <input
                         type="number"
                         min="0"
                         value={variantStock}
                         onChange={(e) => setVariantStock(parseInt(e.target.value, 10) || 0)}
-                        className="w-full bg-white border border-[#EAE1D1] text-xs font-mono text-[#18140B] rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-[#B8860B]"
+                        className="w-full bg-white border border-[#DFBE76] text-xs font-mono text-[#2B1726] rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-[#720156]"
                       />
                     </div>
                     <div className="flex items-end gap-1.5">
@@ -1015,7 +1004,7 @@ export default function AdminProductsPage() {
                           <button
                             type="button"
                             onClick={handleSaveVariantEdit}
-                            className="flex-1 bg-[#B8860B] hover:bg-[#9E7309] text-white font-bold text-xs py-2 rounded-lg transition-all shadow-sm flex items-center justify-center gap-1 cursor-pointer"
+                            className="flex-1 bg-[#720156] hover:bg-[#580142] text-[#FCE8A8] font-bold text-xs py-2 rounded-lg transition-all shadow-sm flex items-center justify-center gap-1 cursor-pointer"
                             title="Save changes to this variant"
                           >
                             <Check className="w-3.5 h-3.5" /> Save
@@ -1023,7 +1012,7 @@ export default function AdminProductsPage() {
                           <button
                             type="button"
                             onClick={handleCancelVariantEdit}
-                            className="px-2.5 py-2 bg-white border border-[#EAE1D1] hover:bg-[#F5EFEB] text-[#6B6055] text-xs rounded-lg transition-colors cursor-pointer"
+                            className="px-2.5 py-2 bg-white border border-[#DFBE76] hover:bg-[#FAF3E6] text-[#5B2E48] text-xs rounded-lg transition-colors cursor-pointer"
                             title="Cancel editing"
                           >
                             <X className="w-3.5 h-3.5" />
@@ -1033,7 +1022,7 @@ export default function AdminProductsPage() {
                         <button
                           type="button"
                           onClick={handleAddVariant}
-                          className="w-full bg-[#18140B] text-white hover:bg-[#B8860B] font-bold text-xs py-2 rounded-lg transition-colors cursor-pointer flex items-center justify-center gap-1 shadow-sm"
+                          className="w-full bg-gradient-to-r from-[#580142] to-[#3D0231] text-[#FCE8A8] border border-[#E2BF71] hover:brightness-110 font-bold text-xs py-2 rounded-lg transition-colors cursor-pointer flex items-center justify-center gap-1 shadow-xs"
                         >
                           <Plus className="w-3.5 h-3.5" /> Add Variant
                         </button>
@@ -1041,10 +1030,9 @@ export default function AdminProductsPage() {
                     </div>
                   </div>
 
-                  {/* SKU input (expanded when editing or optional) */}
                   {(editingVariantIndex !== null || variantSku) && (
-                    <div className="pt-2 border-t border-[#EAE1D1]/60 flex items-center gap-3">
-                      <label className="text-[10px] font-semibold text-[#8C7E72] whitespace-nowrap">
+                    <div className="pt-2 border-t border-[#DFBE76]/60 flex items-center gap-3">
+                      <label className="text-[10px] font-semibold text-[#5B2E48] whitespace-nowrap">
                         Variant SKU:
                       </label>
                       <input
@@ -1052,23 +1040,22 @@ export default function AdminProductsPage() {
                         placeholder="Leave blank to auto-generate SKU"
                         value={variantSku}
                         onChange={(e) => setVariantSku(e.target.value)}
-                        className="bg-white border border-[#EAE1D1] text-xs font-mono text-[#18140B] rounded-lg px-2.5 py-1 w-full max-w-sm focus:outline-none focus:border-[#B8860B]"
+                        className="bg-white border border-[#DFBE76] text-xs font-mono text-[#2B1726] rounded-lg px-2.5 py-1 w-full max-w-sm focus:outline-none focus:border-[#720156]"
                       />
-                      <span className="text-[10px] text-[#8C7E72]">
+                      <span className="text-[10px] text-[#6F4B62]">
                         (Auto-generated if blank)
                       </span>
                     </div>
                   )}
                 </div>
 
-                {/* Existing variants cards */}
                 {formData.variants.length > 0 && (
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
-                      <p className="text-[11px] font-semibold text-[#6B6055]">
+                      <p className="text-[11px] font-semibold text-[#4A0D3F]">
                         Active Variants ({formData.variants.length}):
                       </p>
-                      <span className="text-[10px] text-[#8C7E72]">
+                      <span className="text-[10px] text-[#6F4B62]">
                         Click the edit icon on any variant to modify its attributes
                       </span>
                     </div>
@@ -1085,8 +1072,8 @@ export default function AdminProductsPage() {
                             key={i}
                             className={`flex items-center justify-between p-3 rounded-xl border transition-all ${
                               isEditing
-                                ? 'bg-[#FFF9EE] border-[#B8860B] shadow-md ring-2 ring-[#B8860B]/30'
-                                : 'bg-[#FAF8F5] border-[#EAE1D1] hover:border-[#B8860B]/40 hover:bg-white'
+                                ? 'bg-[#FAF3E6] border-[#720156] shadow-md ring-2 ring-[#E2BF71]/40'
+                                : 'bg-white border-[#DFBE76] hover:border-[#720156]/60'
                             }`}
                           >
                             <div className="flex items-center gap-2.5 min-w-0">
@@ -1097,26 +1084,26 @@ export default function AdminProductsPage() {
                               />
                               <div className="min-w-0">
                                 <div className="flex items-center gap-1.5">
-                                  <span className="font-bold text-xs text-[#18140B] truncate">
+                                  <span className="font-bold text-xs text-[#4A0D3F] truncate">
                                     {label}
                                   </span>
                                   {isEditing && (
-                                    <span className="text-[9px] font-bold bg-[#B8860B] text-white px-1.5 py-0.5 rounded-full uppercase tracking-wider">
+                                    <span className="text-[9px] font-bold bg-[#720156] text-[#FCE8A8] px-1.5 py-0.5 rounded-full uppercase tracking-wider">
                                       Editing
                                     </span>
                                   )}
                                 </div>
-                                <div className="flex items-center gap-2 text-[10px] text-[#8C7E72] mt-0.5">
-                                  <span className="font-mono text-[#B8860B] font-semibold">
+                                <div className="flex items-center gap-2 text-[10px] text-[#6F4B62] mt-0.5">
+                                  <span className="font-mono text-[#720156] font-semibold">
                                     {formatCurrency(v.price || formData.price)}
                                   </span>
                                   <span>•</span>
-                                  <span className={v.stock <= 3 ? 'text-amber-600 font-semibold' : ''}>
+                                  <span className={v.stock <= 3 ? 'text-amber-700 font-semibold' : ''}>
                                     {v.stock} in stock
                                   </span>
                                 </div>
                                 {v.sku && (
-                                  <p className="text-[9px] font-mono text-[#8C7E72] truncate max-w-[150px] mt-0.5">
+                                  <p className="text-[9px] font-mono text-[#6F4B62] truncate max-w-[150px] mt-0.5">
                                     {v.sku}
                                   </p>
                                 )}
@@ -1129,8 +1116,8 @@ export default function AdminProductsPage() {
                                 onClick={() => handleStartEditVariant(i)}
                                 className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
                                   isEditing
-                                    ? 'bg-[#B8860B] text-white shadow-sm'
-                                    : 'text-[#6B6055] hover:text-[#B8860B] hover:bg-[#F5EFEB]'
+                                    ? 'bg-[#720156] text-[#FCE8A8] shadow-sm'
+                                    : 'text-[#5B2E48] hover:text-[#720156] hover:bg-[#FAF3E6]'
                                 }`}
                                 title="Edit Variant"
                               >
@@ -1139,7 +1126,7 @@ export default function AdminProductsPage() {
                               <button
                                 type="button"
                                 onClick={() => handleRemoveVariant(i)}
-                                className="p-1.5 rounded-lg text-[#6B6055] hover:text-rose-500 hover:bg-rose-50 transition-colors cursor-pointer"
+                                className="p-1.5 rounded-lg text-[#5B2E48] hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
                                 title="Delete Variant"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
@@ -1154,93 +1141,93 @@ export default function AdminProductsPage() {
               </div>
 
               {/* Section 5: Flags & Tags */}
-              <div className="space-y-4 pt-4 border-t border-[#EAE1D1]">
-                <h3 className="text-xs font-bold text-[#B8860B] uppercase tracking-wider flex items-center gap-2">
-                  <Sparkles className="w-3.5 h-3.5" /> 5. Discovery Badges & Tags
+              <div className="space-y-4 pt-4 border-t border-[#EEDDBB]/70">
+                <h3 className="text-xs font-bold text-[#720156] uppercase tracking-wider flex items-center gap-2">
+                  <Sparkles className="w-3.5 h-3.5" /> 5. Discovery Badges &amp; Tags
                 </h3>
 
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-                  <label className="flex items-center gap-2.5 bg-[#FAF8F5] border border-[#EAE1D1] p-3 rounded-xl cursor-pointer hover:border-[#B8860B]/50 transition-colors">
+                  <label className="flex items-center gap-2.5 bg-white border border-[#DFBE76] p-3 rounded-xl cursor-pointer hover:border-[#720156] transition-colors">
                     <input
                       type="checkbox"
                       checked={formData.isActive}
                       onChange={(e) => setFormData({ ...formData, isActive: e.target.checked })}
-                      className="rounded accent-[#B8860B] w-4 h-4"
+                      className="rounded accent-[#720156] w-4 h-4"
                     />
-                    <span className="text-xs font-semibold text-[#18140B]">Live in Catalog</span>
+                    <span className="text-xs font-semibold text-[#4A0D3F]">Live in Catalog</span>
                   </label>
 
-                  <label className="flex items-center gap-2.5 bg-[#FAF8F5] border border-[#EAE1D1] p-3 rounded-xl cursor-pointer hover:border-[#B8860B]/50 transition-colors">
+                  <label className="flex items-center gap-2.5 bg-white border border-[#DFBE76] p-3 rounded-xl cursor-pointer hover:border-[#720156] transition-colors">
                     <input
                       type="checkbox"
                       checked={formData.featured}
                       onChange={(e) => setFormData({ ...formData, featured: e.target.checked })}
-                      className="rounded accent-[#B8860B] w-4 h-4"
+                      className="rounded accent-[#720156] w-4 h-4"
                     />
-                    <span className="text-xs font-semibold text-[#18140B]">Featured Home</span>
+                    <span className="text-xs font-semibold text-[#4A0D3F]">Featured Home</span>
                   </label>
 
-                  <label className="flex items-center gap-2.5 bg-[#FAF8F5] border border-[#EAE1D1] p-3 rounded-xl cursor-pointer hover:border-[#B8860B]/50 transition-colors">
+                  <label className="flex items-center gap-2.5 bg-white border border-[#DFBE76] p-3 rounded-xl cursor-pointer hover:border-[#720156] transition-colors">
                     <input
                       type="checkbox"
                       checked={formData.bestSeller}
                       onChange={(e) => setFormData({ ...formData, bestSeller: e.target.checked })}
-                      className="rounded accent-[#B8860B] w-4 h-4"
+                      className="rounded accent-[#720156] w-4 h-4"
                     />
-                    <span className="text-xs font-semibold text-[#18140B]">Best Seller</span>
+                    <span className="text-xs font-semibold text-[#4A0D3F]">Best Seller</span>
                   </label>
 
-                  <label className="flex items-center gap-2.5 bg-[#FAF8F5] border border-[#EAE1D1] p-3 rounded-xl cursor-pointer hover:border-[#B8860B]/50 transition-colors">
+                  <label className="flex items-center gap-2.5 bg-white border border-[#DFBE76] p-3 rounded-xl cursor-pointer hover:border-[#720156] transition-colors">
                     <input
                       type="checkbox"
                       checked={formData.newArrival}
                       onChange={(e) => setFormData({ ...formData, newArrival: e.target.checked })}
-                      className="rounded accent-[#B8860B] w-4 h-4"
+                      className="rounded accent-[#720156] w-4 h-4"
                     />
-                    <span className="text-xs font-semibold text-[#18140B]">New Arrival</span>
+                    <span className="text-xs font-semibold text-[#4A0D3F]">New Arrival</span>
                   </label>
 
-                  <label className="flex items-center gap-2.5 bg-[#FAF8F5] border border-[#EAE1D1] p-3 rounded-xl cursor-pointer hover:border-[#B8860B]/50 transition-colors col-span-2 sm:col-span-1">
+                  <label className="flex items-center gap-2.5 bg-white border border-[#DFBE76] p-3 rounded-xl cursor-pointer hover:border-[#720156] transition-colors col-span-2 sm:col-span-1">
                     <input
                       type="checkbox"
                       checked={formData.hasBespokeTailoring}
                       onChange={(e) => setFormData({ ...formData, hasBespokeTailoring: e.target.checked })}
-                      className="rounded accent-[#B8860B] w-4 h-4"
+                      className="rounded accent-[#720156] w-4 h-4"
                     />
                     <div>
-                      <span className="text-xs font-semibold text-[#18140B] block">Bespoke Tailoring</span>
-                      <span className="text-[10px] text-[#8C7E72] block">Enable custom stitching</span>
+                      <span className="text-xs font-semibold text-[#4A0D3F] block">Bespoke Tailoring</span>
+                      <span className="text-[10px] text-[#6F4B62] block">Enable custom stitching</span>
                     </div>
                   </label>
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#6B6055] mb-1.5">
+                  <label className="block text-[11px] font-semibold text-[#4A0D3F] mb-1.5">
                     Search Tags (comma-separated)
                   </label>
                   <input
                     type="text"
-                    placeholder="leather, mechanical, gold, luxury, minimalist"
+                    placeholder="kanchipuram, silk, gold, bridal, luxury"
                     value={tagsInput}
                     onChange={(e) => setTagsInput(e.target.value)}
-                    className="w-full bg-[#FAF8F5] border border-[#EAE1D1] rounded-xl px-3.5 py-2.5 text-xs text-[#18140B] focus:outline-none focus:border-[#B8860B]/50"
+                    className="w-full bg-white border border-[#DFBE76]/85 rounded-xl px-3.5 py-2.5 text-xs text-[#2B1726] focus:outline-none focus:border-[#720156]"
                   />
                 </div>
               </div>
 
               {/* Submit Buttons */}
-              <div className="flex items-center justify-end gap-3 pt-6 border-t border-[#EAE1D1]">
+              <div className="flex items-center justify-end gap-3 pt-6 border-t border-[#EEDDBB]/70">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2.5 rounded-xl text-xs font-semibold text-[#6B6055] hover:text-[#18140B] hover:bg-[#F5EFEB] transition-colors"
+                  className="px-4 py-2.5 rounded-xl text-xs font-semibold text-[#5B2E48] hover:text-[#4A0D3F] hover:bg-[#FAF3E6] transition-colors"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#B8860B] hover:brightness-105 text-[#18140B] shadow-sm font-bold text-xs transition-all shadow-lg active:scale-95 disabled:opacity-50"
+                  className="royal-btn-shine px-6 py-2.5 rounded-full bg-gradient-to-r from-[#7B0A60] via-[#580344] to-[#3D0231] hover:brightness-110 text-[#FCE8A8] border border-[#E2BF71] font-bold text-xs tracking-wide transition-all shadow-md active:scale-95 disabled:opacity-50"
                 >
                   {isSubmitting ? 'Saving to Database...' : editingProduct ? 'Save Changes' : 'Publish Product'}
                 </button>

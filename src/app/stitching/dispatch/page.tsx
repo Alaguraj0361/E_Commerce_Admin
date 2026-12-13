@@ -46,6 +46,7 @@ import { useStitchingStore } from '../../../store/stitchingStore';
 import { StitchingDispatchOrder, StitchingCategory } from '../../../types';
 import { formatCurrency } from '../../../lib/utils';
 import { PremiumLoader } from '../../../components/ui/PremiumLoader';
+import { AdminPageBanner } from '../../../components/layout/AdminPageBanner';
 
 const STATUS_PIPELINE: StitchingDispatchOrder['status'][] = [
   'Order Confirmed',
@@ -473,29 +474,16 @@ function DispatchContent() {
   };
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 space-y-7 max-w-[1680px] mx-auto min-h-screen text-[#2A0E1B]">
-      {/* Top Haute Couture Header */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#54013F] via-[#760159] to-[#450035] p-6 sm:p-8 text-[#FFFDF9] border-2 border-[#D4AF37]/70 shadow-2xl">
-        {/* Decorative Golden Ambient Glows */}
-        <div className="absolute -top-24 -right-24 w-80 h-80 rounded-full bg-[#FFE59E]/15 blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-24 -left-24 w-80 h-80 rounded-full bg-[#D4AF37]/15 blur-3xl pointer-events-none" />
-
-        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-black/25 border border-[#FFE59E]/50 text-[#FFE59E] text-xs font-serif font-bold tracking-widest uppercase backdrop-blur-md">
-              <Sparkles className="w-3.5 h-3.5 text-[#FFE59E]" />
-              <span>Nalmara Haute Couture Atelier</span>
-            </div>
-            <h1 className="text-2xl sm:text-4xl font-serif font-bold tracking-tight text-white flex items-center gap-3 drop-shadow-md">
-              Stitching Product Dispatch Details
-            </h1>
-            <p className="text-xs sm:text-sm text-[#FFE59E]/90 max-w-2xl font-light leading-relaxed">
-              Track custom tailoring orders, client measurements, artisan tailor allocations, priority deadlines, and courier dispatch logistics.
-            </p>
-          </div>
-
-          {/* Action Hub */}
-          <div className="flex flex-wrap items-center gap-3">
+    <div className="space-y-6 text-[#2B1726]">
+      {/* Royal Plum Velvet Header Banner */}
+      <AdminPageBanner
+        badge="Nalmara Haute Couture Atelier"
+        title="Stitching Product"
+        titleHighlight="Dispatch Details"
+        countBadge={`${dispatchOrders.length} Jobs`}
+        subtitle="Track custom tailoring orders, client measurements, artisan tailor allocations, priority deadlines, and courier dispatch logistics."
+        actions={
+          <div className="flex flex-wrap items-center gap-2.5">
             <button
               type="button"
               onClick={() => {
@@ -504,51 +492,51 @@ function DispatchContent() {
                 fetchCategories();
                 toast.success('Live stitching database refreshed');
               }}
-              className="px-4 py-2.5 rounded-2xl bg-[#54013F]/60 hover:bg-[#760159] border border-[#FFE59E]/60 text-[#FFE8A3] text-xs font-serif font-bold flex items-center gap-2 backdrop-blur-md transition-all shadow-md hover:scale-[1.02] cursor-pointer"
+              className="px-4 py-2.5 rounded-full bg-white/10 hover:bg-white/20 border border-[#E2BF71]/70 text-[#FCE8A8] text-xs font-bold flex items-center gap-2 backdrop-blur-md transition-all cursor-pointer"
             >
-              <RotateCcw className={`w-4 h-4 text-[#FFE59E] ${isLoading ? 'animate-spin' : ''}`} />
+              <RotateCcw className={`w-4 h-4 text-[#FCE8A8] ${isLoading ? 'animate-spin' : ''}`} />
               <span>Refresh</span>
             </button>
             <Link
               href="/stitching/measurements"
-              className="px-4 py-2.5 rounded-2xl bg-[#54013F]/60 hover:bg-[#760159] border border-[#FFE59E]/60 text-[#FFE8A3] text-xs font-serif font-bold flex items-center gap-2 backdrop-blur-md transition-all shadow-md hover:scale-[1.02]"
+              className="px-4 py-2.5 rounded-full bg-white/10 hover:bg-white/20 border border-[#E2BF71]/70 text-[#FCE8A8] text-xs font-bold flex items-center gap-2 backdrop-blur-md transition-all"
             >
-              <Ruler className="w-4 h-4 text-[#FFE59E]" />
-              <span>Customer Measurements</span>
+              <Ruler className="w-4 h-4 text-[#FCE8A8]" />
+              <span>Measurements</span>
             </Link>
             <Link
               href="/stitching/categories"
-              className="px-4 py-2.5 rounded-2xl bg-[#54013F]/60 hover:bg-[#760159] border border-[#FFE59E]/60 text-[#FFE8A3] text-xs font-serif font-bold flex items-center gap-2 backdrop-blur-md transition-all shadow-md hover:scale-[1.02]"
+              className="px-4 py-2.5 rounded-full bg-white/10 hover:bg-white/20 border border-[#E2BF71]/70 text-[#FCE8A8] text-xs font-bold flex items-center gap-2 backdrop-blur-md transition-all"
             >
-              <Sliders className="w-4 h-4 text-[#FFE59E]" />
+              <Sliders className="w-4 h-4 text-[#FCE8A8]" />
               <span>Category Master</span>
             </Link>
             <button
               onClick={openCreateModal}
-              className="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-[#FFF6D6] via-[#FFE59E] to-[#D4AF37] text-[#450035] text-xs font-serif font-black uppercase tracking-wider flex items-center gap-2 shadow-[0_4px_20px_rgba(212,175,55,0.4)] hover:shadow-[0_6px_25px_rgba(212,175,55,0.6)] hover:scale-[1.03] transition-all cursor-pointer border border-[#FFFDF9]"
+              className="royal-btn-shine px-5 py-2.5 rounded-full bg-gradient-to-r from-[#FFF6D6] via-[#F3D480] to-[#DFB24D] text-[#3D0231] text-xs font-extrabold uppercase tracking-wider flex items-center gap-2 shadow-[0_6px_20px_rgba(226,191,113,0.4)] hover:scale-[1.03] transition-all cursor-pointer border border-[#FFFDF9]"
             >
-              <Plus className="w-4 h-4 text-[#450035] stroke-[3]" />
+              <Plus className="w-4 h-4 text-[#3D0231] stroke-[2.5]" />
               <span>New Stitching Order</span>
             </button>
           </div>
-        </div>
-      </div>
+        }
+      />
 
-      {/* Metrics Strip - Redesigned as Luxury Architectural Tiles */}
+      {/* Metrics Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Tile 1 */}
         <div
           onClick={() => setStatusFilter('active')}
-          className={`cursor-pointer rounded-2xl p-5 border transition-all duration-200 relative overflow-hidden group shadow-sm ${
+          className={`cursor-pointer rounded-[22px] p-5 border-[1.5px] transition-all duration-200 relative overflow-hidden group shadow-[0_14px_34px_-8px_rgba(128,88,32,0.14)] ${
             statusFilter === 'active'
-              ? 'bg-gradient-to-br from-[#54013F] via-[#760159] to-[#3B012C] text-white border-[#D4AF37] ring-2 ring-[#D4AF37]'
-              : 'bg-white hover:bg-[#FFFDF9] border-[#E8DCC8] hover:border-[#D4AF37] text-[#280619]'
+              ? 'bg-gradient-to-br from-[#3D0231] via-[#580142] to-[#2B0021] text-white border-[#E2BF71] ring-2 ring-[#E2BF71]/60'
+              : 'atelier-card-sheen bg-white hover:bg-[#FFFDF9] border-[#E2BF71] text-[#4A0D3F]'
           }`}
         >
           <div className="flex items-center justify-between">
             <span
-              className={`text-[10.5px] font-serif font-bold uppercase tracking-wider ${
-                statusFilter === 'active' ? 'text-[#FFE59E]' : 'text-[#8C5818]'
+              className={`text-[10.5px] font-bold uppercase tracking-wider ${
+                statusFilter === 'active' ? 'text-[#FCE8A8]' : 'text-[#6F4B62]'
               }`}
             >
               Active Stitching Jobs
@@ -556,20 +544,20 @@ function DispatchContent() {
             <div
               className={`w-9 h-9 rounded-xl flex items-center justify-center transition-transform group-hover:scale-110 ${
                 statusFilter === 'active'
-                  ? 'bg-[#FFE59E]/20 text-[#FFE59E]'
-                  : 'bg-[#FAF0DD] text-[#8C5818] border border-[#D4AF37]/50'
+                  ? 'bg-white/15 text-[#FCE8A8]'
+                  : 'bg-[#FAF3E6] text-[#720156] border border-[#E2BF71]'
               }`}
             >
               <Scissors className="w-4 h-4" />
             </div>
           </div>
           <div className="mt-3 flex items-baseline gap-2">
-            <p className="text-3xl font-serif font-black tracking-tight">
+            <p className="text-3xl font-serif font-bold tracking-tight">
               {dispatchOrders.filter((o) => o.status !== 'Delivered' && o.status !== 'Dispatched').length}
             </p>
             <span
               className={`text-xs ${
-                statusFilter === 'active' ? 'text-[#FFE59E]/70' : 'text-[#6B4B35]'
+                statusFilter === 'active' ? 'text-[#FCE8A8]/75' : 'text-[#6F4B62]'
               }`}
             >
               orders in production
@@ -577,8 +565,8 @@ function DispatchContent() {
           </div>
           <div className="mt-2 flex items-center gap-1.5 text-[10.5px]">
             <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
-            <span className={statusFilter === 'active' ? 'text-[#FFE59E]/90' : 'text-[#8C5818]'}>
-              Cutting, Aari & Tailoring Stages
+            <span className={statusFilter === 'active' ? 'text-[#FCE8A8]/90' : 'text-[#9B6D1B]'}>
+              Cutting, Aari &amp; Tailoring Stages
             </span>
           </div>
         </div>
@@ -586,16 +574,16 @@ function DispatchContent() {
         {/* Tile 2 */}
         <div
           onClick={() => setStatusFilter('ready')}
-          className={`cursor-pointer rounded-2xl p-5 border transition-all duration-200 relative overflow-hidden group shadow-sm ${
+          className={`cursor-pointer rounded-[22px] p-5 border-[1.5px] transition-all duration-200 relative overflow-hidden group shadow-[0_14px_34px_-8px_rgba(128,88,32,0.14)] ${
             statusFilter === 'ready'
-              ? 'bg-gradient-to-br from-amber-900 via-[#760159] to-[#3B012C] text-white border-[#D4AF37] ring-2 ring-[#D4AF37]'
-              : 'bg-white hover:bg-[#FFFDF9] border-[#E8DCC8] hover:border-[#D4AF37] text-[#280619]'
+              ? 'bg-gradient-to-br from-[#3D0231] via-[#580142] to-[#2B0021] text-white border-[#E2BF71] ring-2 ring-[#E2BF71]/60'
+              : 'atelier-card-sheen bg-white hover:bg-[#FFFDF9] border-[#E2BF71] text-[#4A0D3F]'
           }`}
         >
           <div className="flex items-center justify-between">
             <span
-              className={`text-[10.5px] font-serif font-bold uppercase tracking-wider ${
-                statusFilter === 'ready' ? 'text-[#FFE59E]' : 'text-amber-800'
+              className={`text-[10.5px] font-bold uppercase tracking-wider ${
+                statusFilter === 'ready' ? 'text-[#FCE8A8]' : 'text-amber-800'
               }`}
             >
               Ready for Dispatch
@@ -603,7 +591,7 @@ function DispatchContent() {
             <div
               className={`w-9 h-9 rounded-xl flex items-center justify-center transition-transform group-hover:scale-110 ${
                 statusFilter === 'ready'
-                  ? 'bg-amber-400/20 text-[#FFE59E]'
+                  ? 'bg-amber-400/20 text-[#FCE8A8]'
                   : 'bg-amber-50 text-amber-800 border border-amber-300'
               }`}
             >
@@ -611,35 +599,35 @@ function DispatchContent() {
             </div>
           </div>
           <div className="mt-3 flex items-baseline gap-2">
-            <p className="text-3xl font-serif font-black tracking-tight text-amber-800">
+            <p className={`text-3xl font-serif font-bold tracking-tight ${statusFilter === 'ready' ? 'text-white' : 'text-amber-800'}`}>
               {dispatchOrders.filter((o) => o.status === 'Ready for Dispatch').length}
             </p>
             <span
               className={`text-xs ${
-                statusFilter === 'ready' ? 'text-[#FFE59E]/70' : 'text-[#6B4B35]'
+                statusFilter === 'ready' ? 'text-[#FCE8A8]/75' : 'text-[#6F4B62]'
               }`}
             >
               orders packed
             </span>
           </div>
-          <div className="mt-2 flex items-center gap-1.5 text-[10.5px] text-amber-800">
-            <Sparkles className="w-3 h-3 text-[#D4AF37]" />
-            <span>Ironed, QA Verified & Boxed</span>
+          <div className={`mt-2 flex items-center gap-1.5 text-[10.5px] ${statusFilter === 'ready' ? 'text-[#FCE8A8]/90' : 'text-amber-800'}`}>
+            <Sparkles className="w-3 h-3 text-[#E2BF71]" />
+            <span>Ironed, QA Verified &amp; Boxed</span>
           </div>
         </div>
 
         {/* Tile 3 */}
         <div
           onClick={() => setPriorityFilter(priorityFilter === 'Urgent Wedding VIP' ? 'all' : 'Urgent Wedding VIP')}
-          className={`cursor-pointer rounded-2xl p-5 border transition-all duration-200 relative overflow-hidden group shadow-sm ${
+          className={`cursor-pointer rounded-[22px] p-5 border-[1.5px] transition-all duration-200 relative overflow-hidden group shadow-[0_14px_34px_-8px_rgba(128,88,32,0.14)] ${
             priorityFilter === 'Urgent Wedding VIP'
-              ? 'bg-gradient-to-br from-rose-950 via-[#760159] to-[#3B012C] text-white border-rose-400 ring-2 ring-rose-400'
-              : 'bg-white hover:bg-rose-50/40 border-[#E8DCC8] hover:border-rose-300 text-[#280619]'
+              ? 'bg-gradient-to-br from-rose-950 via-[#580142] to-[#2B0021] text-white border-rose-400 ring-2 ring-rose-400'
+              : 'atelier-card-sheen bg-white hover:bg-rose-50/40 border-[#E2BF71] hover:border-rose-300 text-[#4A0D3F]'
           }`}
         >
           <div className="flex items-center justify-between">
             <span
-              className={`text-[10.5px] font-serif font-bold uppercase tracking-wider ${
+              className={`text-[10.5px] font-bold uppercase tracking-wider ${
                 priorityFilter === 'Urgent Wedding VIP' ? 'text-rose-200' : 'text-rose-800'
               }`}
             >
@@ -656,19 +644,19 @@ function DispatchContent() {
             </div>
           </div>
           <div className="mt-3 flex items-baseline gap-2">
-            <p className="text-3xl font-serif font-black tracking-tight text-rose-800">
+            <p className={`text-3xl font-serif font-bold tracking-tight ${priorityFilter === 'Urgent Wedding VIP' ? 'text-white' : 'text-rose-800'}`}>
               {dispatchOrders.filter((o) => o.priority === 'Urgent Wedding VIP').length}
             </p>
             <span
               className={`text-xs ${
-                priorityFilter === 'Urgent Wedding VIP' ? 'text-rose-200' : 'text-[#6B4B35]'
+                priorityFilter === 'Urgent Wedding VIP' ? 'text-rose-200' : 'text-[#6F4B62]'
               }`}
             >
               high-priority clients
             </span>
           </div>
-          <div className="mt-2 flex items-center gap-1.5 text-[10.5px] text-rose-700">
-            <AlertTriangle className="w-3 h-3 text-rose-600" />
+          <div className={`mt-2 flex items-center gap-1.5 text-[10.5px] ${priorityFilter === 'Urgent Wedding VIP' ? 'text-rose-200' : 'text-rose-700'}`}>
+            <AlertTriangle className="w-3 h-3" />
             <span>Requires Express Workshop Attention</span>
           </div>
         </div>
@@ -676,19 +664,19 @@ function DispatchContent() {
         {/* Tile 4 */}
         <div
           onClick={() => setStatusFilter('dispatched')}
-          className={`cursor-pointer rounded-2xl p-5 border transition-all duration-200 relative overflow-hidden group shadow-sm ${
+          className={`cursor-pointer rounded-[22px] p-5 border-[1.5px] transition-all duration-200 relative overflow-hidden group shadow-[0_14px_34px_-8px_rgba(128,88,32,0.14)] ${
             statusFilter === 'dispatched'
               ? 'bg-gradient-to-br from-emerald-950 to-[#133020] text-white border-emerald-400 ring-2 ring-emerald-400'
-              : 'bg-white hover:bg-emerald-50/40 border-[#E8DCC8] hover:border-emerald-300 text-[#280619]'
+              : 'atelier-card-sheen bg-white hover:bg-emerald-50/40 border-[#E2BF71] hover:border-emerald-300 text-[#4A0D3F]'
           }`}
         >
           <div className="flex items-center justify-between">
             <span
-              className={`text-[10.5px] font-serif font-bold uppercase tracking-wider ${
+              className={`text-[10.5px] font-bold uppercase tracking-wider ${
                 statusFilter === 'dispatched' ? 'text-emerald-200' : 'text-emerald-800'
               }`}
             >
-              Total Dispatched & Done
+              Total Dispatched &amp; Done
             </span>
             <div
               className={`w-9 h-9 rounded-xl flex items-center justify-center transition-transform group-hover:scale-110 ${
@@ -701,28 +689,28 @@ function DispatchContent() {
             </div>
           </div>
           <div className="mt-3 flex items-baseline gap-2">
-            <p className="text-3xl font-serif font-black tracking-tight text-emerald-800">
+            <p className={`text-3xl font-serif font-bold tracking-tight ${statusFilter === 'dispatched' ? 'text-white' : 'text-emerald-800'}`}>
               {dispatchOrders.filter((o) => o.status === 'Dispatched' || o.status === 'Delivered').length}
             </p>
             <span
               className={`text-xs ${
-                statusFilter === 'dispatched' ? 'text-emerald-200' : 'text-[#6B4B35]'
+                statusFilter === 'dispatched' ? 'text-emerald-200' : 'text-[#6F4B62]'
               }`}
             >
               orders on the way / delivered
             </span>
           </div>
-          <div className="mt-2 flex items-center gap-1.5 text-[10.5px] text-emerald-700">
-            <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+          <div className={`mt-2 flex items-center gap-1.5 text-[10.5px] ${statusFilter === 'dispatched' ? 'text-emerald-200' : 'text-emerald-700'}`}>
+            <CheckCircle2 className="w-3 h-3" />
             <span>Assigned to Courier Logistics</span>
           </div>
         </div>
       </div>
 
       {/* Filter and Quick Tabs Toolbar */}
-      <div className="bg-white rounded-3xl p-4 sm:p-5 border border-[#E8DCC8] shadow-sm space-y-4">
+      <div className="bg-white rounded-[22px] p-4 sm:p-5 border-[1.5px] border-[#E2BF71] shadow-[0_14px_34px_-8px_rgba(128,88,32,0.12)] space-y-4">
         {/* Quick Filter Status Tabs */}
-        <div className="flex items-center justify-between flex-wrap gap-2 pb-3 border-b border-[#E8DCC8]/70">
+        <div className="flex items-center justify-between flex-wrap gap-2 pb-3 border-b border-[#E2BF71]/40">
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 w-full sm:w-auto">
             <button
               onClick={() => setStatusFilter('all')}
@@ -864,21 +852,21 @@ function DispatchContent() {
         </div>
       </div>
 
-      {/* Main Dispatch Details Table - Ultra Premium Haute Couture Design */}
-      <div className="bg-white rounded-3xl border border-[#E8DCC8] shadow-[0_12px_45px_-10px_rgba(40,6,25,0.08)] overflow-hidden">
+      {/* Main Dispatch Details Table */}
+      <div className="bg-white rounded-[22px] border-[1.5px] border-[#E2BF71] shadow-[0_14px_34px_-8px_rgba(128,88,32,0.14)] overflow-hidden">
         {/* Table Sub-Header Bar */}
-        <div className="px-6 py-4 bg-gradient-to-r from-[#FAF8F5] to-white border-b border-[#E8DCC8] flex items-center justify-between flex-wrap gap-3">
+        <div className="px-6 py-4 bg-gradient-to-r from-[#FAF3E6] to-white border-b border-[#E2BF71]/55 flex items-center justify-between flex-wrap gap-3">
           <div className="flex items-center gap-2.5">
-            <div className="w-2.5 h-2.5 rounded-full bg-[#D4AF37] shadow-xs" />
-            <h2 className="font-serif font-bold text-sm text-[#200414] tracking-wide">
-              Live Workshop & Dispatch Manifest
+            <div className="w-2.5 h-2.5 rounded-full bg-[#E2BF71] shadow-xs" />
+            <h2 className="font-serif font-bold text-sm text-[#4A0D3F] tracking-wide">
+              Live Workshop &amp; Dispatch Manifest
             </h2>
-            <span className="text-[11px] font-mono text-[#8C5818] bg-[#FAF0DD] px-2 py-0.5 rounded-md border border-[#D4AF37]/40">
+            <span className="text-[11px] font-mono text-[#720156] bg-white px-2.5 py-0.5 rounded-full border border-[#E2BF71]">
               {filteredOrders.length} records active
             </span>
           </div>
 
-          <div className="flex items-center gap-3 text-xs text-[#8C5818]">
+          <div className="flex items-center gap-3 text-xs text-[#6F4B62]">
             <span className="hidden sm:inline-flex items-center gap-1 font-serif text-[11px]">
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-700" /> Auto-saved to Atelier Storage
             </span>
@@ -889,7 +877,7 @@ function DispatchContent() {
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs min-w-[1280px]">
             <thead>
-              <tr className="bg-gradient-to-r from-[#54013F] via-[#760159] to-[#54013F] text-[#FFE8A3] border-b-2 border-[#D4AF37] font-serif uppercase tracking-[0.14em] text-[11px] shadow-sm">
+              <tr className="bg-gradient-to-r from-[#3D0231] via-[#580142] to-[#3D0231] text-[#FCE8A8] border-b-2 border-[#E2BF71] font-serif uppercase tracking-[0.14em] text-[11px] shadow-sm">
                 <th className="py-4 px-5 font-bold w-[160px]">
                   <div className="flex items-center gap-1.5">
                     <span>Job # / Date</span>

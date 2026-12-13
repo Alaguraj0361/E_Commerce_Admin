@@ -21,17 +21,42 @@ import {
 } from 'lucide-react';
 import { useAdminAuthStore } from '../../store/adminAuthStore';
 
-const navigation = [
-  { name: 'Dashboard', href: '/', icon: LayoutDashboard },
-  { name: 'Products Catalog', href: '/products', icon: ShoppingBag },
-  { name: 'Categories', href: '/categories', icon: FolderTree },
-  { name: 'Orders & Dispatch', href: '/orders', icon: Package },
-  { name: 'Stitching & Dispatch', href: '/stitching/dispatch', icon: Scissors, badge: 'Atelier' },
-  { name: 'Customer Measurements', href: '/stitching/measurements', icon: Ruler },
-  { name: 'Stitching Categories', href: '/stitching/categories', icon: Sliders },
-  { name: 'Promotions & Coupons', href: '/coupons', icon: Tag },
-  { name: 'Customer Database', href: '/customers', icon: Users },
-  { name: 'Review Moderation', href: '/reviews', icon: MessageSquareQuote },
+interface NavItem {
+  name: string;
+  href: string;
+  icon: React.ComponentType<{ className?: string }>;
+  badge?: string;
+}
+
+const navGroups: { label: string; items: NavItem[] }[] = [
+  {
+    label: 'Overview',
+    items: [{ name: 'Dashboard', href: '/', icon: LayoutDashboard }],
+  },
+  {
+    label: 'Storefront',
+    items: [
+      { name: 'Products Catalog', href: '/products', icon: ShoppingBag },
+      { name: 'Categories', href: '/categories', icon: FolderTree },
+      { name: 'Orders & Dispatch', href: '/orders', icon: Package },
+    ],
+  },
+  {
+    label: 'Bespoke Atelier',
+    items: [
+      { name: 'Stitching & Dispatch', href: '/stitching/dispatch', icon: Scissors, badge: 'Atelier' },
+      { name: 'Customer Measurements', href: '/stitching/measurements', icon: Ruler },
+      { name: 'Stitching Categories', href: '/stitching/categories', icon: Sliders },
+    ],
+  },
+  {
+    label: 'Growth & Care',
+    items: [
+      { name: 'Promotions & Coupons', href: '/coupons', icon: Tag },
+      { name: 'Customer Database', href: '/customers', icon: Users },
+      { name: 'Review Moderation', href: '/reviews', icon: MessageSquareQuote },
+    ],
+  },
 ];
 
 interface AdminSidebarProps {
@@ -58,122 +83,148 @@ export const AdminSidebar = ({ isOpen = false, onClose }: AdminSidebarProps) => 
 
   return (
     <aside
-      className={`fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] bg-gradient-to-b from-[#4A0037] via-[#65014C] to-[#2E0022] border-r-2 border-[#D4AF37]/80 flex flex-col justify-between h-screen transition-transform duration-300 ease-in-out shadow-2xl lg:static lg:w-64 lg:h-screen lg:sticky lg:top-0 lg:flex-shrink-0 ${
+      className={`fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] border-r-[1.5px] border-[#E2BF71]/65 flex flex-col justify-between h-screen transition-transform duration-300 ease-in-out shadow-[8px_0_32px_rgba(43,0,33,0.28)] lg:static lg:w-[272px] lg:h-screen lg:sticky lg:top-0 lg:flex-shrink-0 ${
         isOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
       }`}
+      style={{
+        background: 'linear-gradient(180deg, #3D0231 0%, #52043E 52%, #2A0020 100%)',
+      }}
     >
-      <div className="p-5 sm:p-6 space-y-6 sm:space-y-8 overflow-y-auto">
-        {/* Brand Header with Mobile Close Button */}
-        <div className="flex items-center justify-between pb-4 border-b border-[#D4AF37]/30">
-          <Link href="/" onClick={handleLinkClick} className="flex items-center gap-3 group">
-            <div className="w-11 h-11 relative rounded-full overflow-hidden border-2 border-[#D4AF37] bg-[#16020D] flex-shrink-0 shadow-[0_4px_14px_rgba(212,175,55,0.3)] group-hover:scale-105 transition-transform duration-200">
-              <Image
-                src="/images/nalmara-logo.jpg"
-                alt="NALMARA"
-                width={44}
-                height={44}
-                priority
-                unoptimized
-                className="w-full h-full object-cover scale-[1.35]"
-              />
-            </div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5">
-                <span className="text-sm font-black uppercase tracking-wider text-[#FFFDF9] font-serif truncate">
-                  NALMARA
-                </span>
-                <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-gradient-to-r from-[#FFF6D6] to-[#D4AF37] text-[#4A0037] font-mono tracking-wider">
-                  ROYAL
-                </span>
+      <div className="p-5 space-y-5 overflow-y-auto flex-1">
+        {/* Brand Crest Header */}
+        <div className="space-y-3">
+          <div className="flex items-center justify-between">
+            <Link href="/" onClick={handleLinkClick} className="flex items-center gap-3 group min-w-0">
+              <div className="w-11 h-11 relative rounded-full p-[2px] bg-gradient-to-br from-[#FFF4C4] via-[#E2BF71] to-[#B8801C] flex-shrink-0 shadow-[0_6px_18px_rgba(226,191,113,0.3)] group-hover:scale-105 transition-transform duration-200">
+                <div className="w-full h-full rounded-full overflow-hidden bg-[#1D0117]">
+                  <Image
+                    src="/images/nalmara_logo.png"
+                    alt="NALMARA"
+                    width={44}
+                    height={44}
+                    priority
+                    unoptimized
+                    className="w-full h-full object-cover"
+                  />
+                </div>
               </div>
-              <p className="text-[10px] text-[#FFE59E]/80 font-medium tracking-wide">
-                Operations Console
-              </p>
-            </div>
-          </Link>
+              <div className="min-w-0">
+                <div className="flex items-center gap-1.5">
+                  <span className="text-lg font-bold tracking-tight text-white font-serif truncate">
+                    Nalmara<sup className="text-[9px] font-sans ml-0.5 text-[#FCE8A8]">™</sup>
+                  </span>
+                </div>
+                <p className="text-[9.5px] text-[#FCE8A8] font-sans font-bold tracking-[0.26em] uppercase">
+                  Admin Atelier
+                </p>
+              </div>
+            </Link>
 
-          <button
-            onClick={onClose}
-            className="p-2 rounded-xl text-[#FFE59E] hover:bg-[#760159]/60 lg:hidden transition-colors"
-            title="Close navigation menu"
-            aria-label="Close navigation"
-          >
-            <X className="w-5 h-5" />
-          </button>
+            <button
+              onClick={onClose}
+              className="p-2 rounded-xl text-[#FCE8A8] hover:bg-white/10 lg:hidden transition-colors"
+              title="Close navigation menu"
+              aria-label="Close navigation"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+
+          {/* 24K Gold Hairline + Lotus Crest Divider */}
+          <div className="flex items-center gap-2 pt-1">
+            <span className="h-[1px] flex-1 bg-gradient-to-r from-transparent to-[#E2BF71]/60" />
+            <svg viewBox="0 0 40 26" fill="none" className="w-6 h-4 shrink-0" aria-hidden="true">
+              <path d="M20 2C22.8 8.2 22.8 14.5 20 19.5C17.2 14.5 17.2 8.2 20 2Z" fill="#F6D782" />
+              <path d="M18.2 19C12.2 14.6 9.5 8.8 11.4 5.2C14.8 7.5 17.2 12.6 18.2 19Z" fill="#E5B64C" />
+              <path d="M21.8 19C27.8 14.6 30.5 8.8 28.6 5.2C25.2 7.5 22.8 12.6 21.8 19Z" fill="#E5B64C" />
+            </svg>
+            <span className="h-[1px] flex-1 bg-gradient-to-l from-transparent to-[#E2BF71]/60" />
+          </div>
         </div>
 
-        {/* Navigation */}
-        <nav className="space-y-1.5 text-xs">
-          {navigation.map((item) => {
-            const isActive = pathname === item.href;
-            const Icon = item.icon;
-            return (
-              <Link
-                key={item.name}
-                href={item.href}
-                onClick={handleLinkClick}
-                className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition-all ${
-                  isActive
-                    ? 'bg-gradient-to-r from-[#FFF6D6] via-[#FFE59E] to-[#D4AF37] text-[#4A0037] font-bold shadow-[0_6px_16px_rgba(212,175,55,0.35)] border border-[#FFFDF9]'
-                    : 'text-[#FAF0DD]/85 hover:text-[#FFE59E] hover:bg-[#760159]/50 border border-transparent hover:border-[#D4AF37]/40'
-                }`}
-              >
-                <div className="flex items-center justify-between w-full">
-                  <div className="flex items-center gap-3">
-                    <Icon className={`w-4 h-4 ${isActive ? 'text-[#4A0037]' : 'text-[#D4AF37]'}`} />
-                    <span>{item.name}</span>
-                  </div>
-                  {(item as any).badge && (
-                    <span
-                      className={`text-[9px] font-bold px-1.5 py-0.5 rounded font-mono ${
+        {/* Grouped Navigation */}
+        <nav className="space-y-4 text-xs">
+          {navGroups.map((group) => (
+            <div key={group.label} className="space-y-1.5">
+              <p className="px-3 text-[9.5px] font-sans font-bold uppercase tracking-[0.22em] text-[#DFBE76]/75">
+                {group.label}
+              </p>
+              <div className="space-y-1">
+                {group.items.map((item) => {
+                  const isActive = pathname === item.href;
+                  const Icon = item.icon;
+                  return (
+                    <Link
+                      key={item.name}
+                      href={item.href}
+                      onClick={handleLinkClick}
+                      className={`flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl transition-all duration-200 ${
                         isActive
-                          ? 'bg-[#4A0037] text-[#FFE59E]'
-                          : 'bg-[#FFE59E]/20 text-[#FFE59E] border border-[#D4AF37]/40'
+                          ? 'bg-gradient-to-r from-[#FFF6D6] via-[#F3D480] to-[#DFB24D] text-[#3D0231] font-bold shadow-[0_8px_22px_rgba(226,191,113,0.32)] border border-[#FFFDF9]'
+                          : 'text-[#F3E4D2]/90 font-medium hover:bg-white/10 hover:text-[#FCE8A8] border border-transparent hover:border-[#E2BF71]/35'
                       }`}
                     >
-                      {(item as any).badge}
-                    </span>
-                  )}
-                </div>
-              </Link>
-            );
-          })}
+                      <span className="flex items-center gap-3 min-w-0">
+                        <Icon
+                          className={`w-4 h-4 shrink-0 ${
+                            isActive ? 'text-[#3D0231]' : 'text-[#E2BF71]'
+                          }`}
+                        />
+                        <span className="truncate">{item.name}</span>
+                      </span>
+                      {item.badge && (
+                        <span
+                          className={`text-[9px] font-bold px-1.5 py-0.5 rounded-full shrink-0 tracking-wide uppercase ${
+                            isActive
+                              ? 'bg-[#3D0231] text-[#FCE8A8]'
+                              : 'bg-white/10 text-[#FCE8A8] border border-[#E2BF71]/45'
+                          }`}
+                        >
+                          {item.badge}
+                        </span>
+                      )}
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
         </nav>
       </div>
 
       {/* Footer Area */}
-      <div className="p-5 border-t border-[#D4AF37]/35 space-y-4 bg-[#2E0022]/90">
+      <div className="p-4 sm:p-5 border-t border-[#E2BF71]/30 space-y-3 bg-[#24001B]/85 backdrop-blur-sm">
         <a
           href={storefrontUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#760159] hover:bg-[#8E016B] border border-[#D4AF37]/70 text-[11px] font-semibold text-[#FFE59E] transition-colors shadow-xs"
+          className="royal-btn-shine flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-[#E2BF71]/60 text-[11px] font-semibold text-[#FCE8A8] transition-colors shadow-xs"
         >
           <span className="flex items-center gap-2">
-            <ExternalLink className="w-3.5 h-3.5 text-[#FFE59E]" /> Live Storefront
+            <ExternalLink className="w-3.5 h-3.5 text-[#FCE8A8]" /> Live Storefront
           </span>
-          <span className="text-[9.5px] bg-[#3B002B] text-[#FFE59E] px-1.5 py-0.5 rounded font-mono border border-[#D4AF37]/40">
+          <span className="text-[9.5px] bg-[#3D0231] text-[#FCE8A8] px-2 py-0.5 rounded-full font-bold tracking-wider border border-[#E2BF71]/50">
             OPEN
           </span>
         </a>
 
         {user && (
-          <div className="flex items-center justify-between pt-2">
+          <div className="flex items-center justify-between pt-1">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-8 h-8 rounded-full bg-gradient-to-b from-[#FFE59E] to-[#D4AF37] text-[#4A0037] flex items-center justify-center font-bold text-xs flex-shrink-0 border border-[#FFFDF9] shadow-xs">
+              <div className="w-8 h-8 rounded-full bg-gradient-to-b from-[#FFF6D6] via-[#F3D480] to-[#DFB24D] text-[#3D0231] flex items-center justify-center font-bold text-xs flex-shrink-0 border border-[#FFFDF9] shadow-xs">
                 {user.firstName?.[0] || 'A'}
               </div>
               <div className="min-w-0">
-                <p className="text-xs font-semibold text-[#FFFDF9] truncate">
+                <p className="text-xs font-semibold text-white truncate">
                   {user.firstName || 'Admin'} {user.lastName || ''}
                 </p>
-                <p className="text-[10px] text-[#FAF0DD]/70 truncate">{user.email}</p>
+                <p className="text-[10px] text-[#EFE1BD]/75 truncate">{user.email}</p>
               </div>
             </div>
 
             <button
               onClick={handleLogout}
-              className="p-1.5 rounded-lg text-[#FFE59E]/80 hover:text-rose-400 hover:bg-rose-950/50 transition-colors cursor-pointer"
+              className="p-2 rounded-lg text-[#FCE8A8]/85 hover:text-rose-300 hover:bg-rose-950/60 transition-colors cursor-pointer"
               title="Sign Out"
             >
               <LogOut className="w-4 h-4" />

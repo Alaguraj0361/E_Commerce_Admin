@@ -7,7 +7,7 @@ export const ToastProvider = () => {
     <SonnerToaster
       position="top-right"
       toastOptions={{
-        className: 'border border-zinc-800 bg-zinc-900 text-zinc-100 shadow-2xl rounded-2xl p-4 text-xs font-sans',
+        className: 'border-[1.5px] border-[#E2BF71] bg-[#FFFDF8] text-[#3A1432] shadow-[0_14px_34px_-8px_rgba(74,2,56,0.22)] rounded-2xl p-4 text-xs font-sans font-medium',
       }}
       richColors
       closeButton
