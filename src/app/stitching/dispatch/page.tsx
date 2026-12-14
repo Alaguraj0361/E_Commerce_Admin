@@ -384,8 +384,8 @@ function DispatchContent() {
         );
       default:
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold text-zinc-700 bg-zinc-100 border border-zinc-200">
-            <Check className="w-2.5 h-2.5 text-zinc-500" />
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold text-[#5B4152] bg-[#FAF3E6] border border-[#E2BF71]/75">
+            <Check className="w-2.5 h-2.5 text-[#6F4B62]" />
             <span>Standard</span>
           </span>
         );
@@ -402,19 +402,19 @@ function DispatchContent() {
         };
       case 'Dispatched':
         return {
-          bg: 'bg-blue-50 text-blue-900 border-blue-300',
-          dot: 'bg-blue-600',
+          bg: 'bg-[#FAF3E6] text-[#4A0D3F] border-[#E2BF71]',
+          dot: 'bg-[#C8942D]',
         };
       case 'Ready for Dispatch':
         return {
-          bg: 'bg-amber-50 text-amber-950 border-[#D4AF37] font-bold shadow-xs',
+          bg: 'bg-amber-50 text-amber-950 border-[#E2BF71] font-bold shadow-xs',
           dot: 'bg-amber-500 animate-ping',
         };
       case 'Stitching In Progress':
       case 'Embroidery / Aari':
         return {
-          bg: 'bg-purple-50 text-purple-900 border-purple-300',
-          dot: 'bg-purple-600',
+          bg: 'bg-[#FDF4FA] text-[#4A0D3F] border-[#E2BF71]',
+          dot: 'bg-[#720156]',
         };
       case 'Pattern Cutting':
       case 'Fabric Received':
@@ -424,8 +424,8 @@ function DispatchContent() {
         };
       default:
         return {
-          bg: 'bg-zinc-50 text-zinc-800 border-zinc-200',
-          dot: 'bg-zinc-400',
+          bg: 'bg-[#FAF3E6] text-[#5B4152] border-[#E2BF71]/75',
+          dot: 'bg-[#C8942D]',
         };
     }
   };
@@ -461,14 +461,14 @@ function DispatchContent() {
     }
     if (diffDays === 1) {
       return (
-        <span className="inline-flex items-center gap-1 text-[10.5px] font-bold text-blue-900 bg-blue-50 px-2 py-0.5 rounded-md border border-blue-300">
-          <Clock className="w-3 h-3 text-blue-700" /> Due Tomorrow
+        <span className="inline-flex items-center gap-1 text-[10.5px] font-bold text-[#4A0D3F] bg-[#FAF3E6] px-2 py-0.5 rounded-md border border-[#E2BF71]">
+          <Clock className="w-3 h-3 text-[#9B6D1B]" /> Due Tomorrow
         </span>
       );
     }
     return (
-      <span className="text-[11px] font-medium text-[#8C5818] flex items-center gap-1">
-        <Clock className="w-3 h-3 text-[#D4AF37]" /> in {diffDays} days
+      <span className="text-[11px] font-medium text-[#8A6020] flex items-center gap-1">
+        <Clock className="w-3 h-3 text-[#E2BF71]" /> in {diffDays} days
       </span>
     );
   };
@@ -716,8 +716,8 @@ function DispatchContent() {
               onClick={() => setStatusFilter('all')}
               className={`px-3.5 py-1.5 rounded-xl text-xs font-serif font-bold transition-all ${
                 statusFilter === 'all'
-                  ? 'bg-gradient-to-r from-[#760159] to-[#9E0277] text-[#FFE8A3] shadow-md border border-[#D4AF37]/50'
-                  : 'bg-[#FAF8F5] text-[#6B4B35] hover:bg-[#FAF0DD] border border-[#E8DCC8]'
+                  ? 'bg-gradient-to-r from-[#720156] to-[#9E0277] text-[#FCE8A8] shadow-md border border-[#E2BF71]/50'
+                  : 'bg-[#FAF8F5] text-[#5B4152] hover:bg-[#FAF0DD] border border-[#E8DCC8]'
               }`}
             >
               All Orders ({dispatchOrders.length})
@@ -726,8 +726,8 @@ function DispatchContent() {
               onClick={() => setStatusFilter('active')}
               className={`px-3.5 py-1.5 rounded-xl text-xs font-serif font-bold transition-all ${
                 statusFilter === 'active'
-                  ? 'bg-gradient-to-r from-[#760159] to-[#9E0277] text-[#FFE8A3] shadow-md border border-[#D4AF37]/50'
-                  : 'bg-[#FAF8F5] text-[#6B4B35] hover:bg-[#FAF0DD] border border-[#E8DCC8]'
+                  ? 'bg-gradient-to-r from-[#720156] to-[#9E0277] text-[#FCE8A8] shadow-md border border-[#E2BF71]/50'
+                  : 'bg-[#FAF8F5] text-[#5B4152] hover:bg-[#FAF0DD] border border-[#E8DCC8]'
               }`}
             >
               In Production ({dispatchOrders.filter((o) => o.status !== 'Delivered' && o.status !== 'Dispatched').length})
@@ -736,8 +736,8 @@ function DispatchContent() {
               onClick={() => setStatusFilter('ready')}
               className={`px-3.5 py-1.5 rounded-xl text-xs font-serif font-bold transition-all ${
                 statusFilter === 'ready'
-                  ? 'bg-gradient-to-r from-amber-800 to-[#760159] text-[#FFE8A3] shadow-md border border-[#D4AF37]/50'
-                  : 'bg-[#FAF8F5] text-[#6B4B35] hover:bg-[#FAF0DD] border border-[#E8DCC8]'
+                  ? 'bg-gradient-to-r from-amber-800 to-[#720156] text-[#FCE8A8] shadow-md border border-[#E2BF71]/50'
+                  : 'bg-[#FAF8F5] text-[#5B4152] hover:bg-[#FAF0DD] border border-[#E8DCC8]'
               }`}
             >
               Ready for Dispatch ({dispatchOrders.filter((o) => o.status === 'Ready for Dispatch').length})
@@ -747,14 +747,14 @@ function DispatchContent() {
               className={`px-3.5 py-1.5 rounded-xl text-xs font-serif font-bold transition-all ${
                 statusFilter === 'dispatched'
                   ? 'bg-emerald-900 text-white shadow-xs'
-                  : 'bg-[#FAF8F5] text-[#6B4B35] hover:bg-[#FAF0DD] border border-[#E8DCC8]'
+                  : 'bg-[#FAF8F5] text-[#5B4152] hover:bg-[#FAF0DD] border border-[#E8DCC8]'
               }`}
             >
               Dispatched / Delivered
             </button>
           </div>
 
-          <div className="text-xs font-serif text-[#8C5818]">
+          <div className="text-xs font-serif text-[#8A6020]">
             Showing <strong>{filteredOrders.length}</strong> of {dispatchOrders.length} dispatch records
           </div>
         </div>
@@ -763,18 +763,18 @@ function DispatchContent() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           {/* Search Box */}
           <div className="relative">
-            <Search className="w-4 h-4 text-[#8C5818] absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-[#8A6020] absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search by job #, client, phone, tailor, AWB..."
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E8DCC8] text-xs font-medium text-[#200414] placeholder-[#8C5818]/60 focus:outline-none focus:ring-2 focus:ring-[#D4AF37] focus:bg-white transition-all"
+              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E8DCC8] text-xs font-medium text-[#2B1726] placeholder-[#8A6020]/60 focus:outline-none focus:ring-2 focus:ring-[#E2BF71] focus:bg-white transition-all"
             />
             {searchQuery && (
               <button
                 onClick={() => setSearchQuery('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-700"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#9B6D1B] hover:text-[#4A0D3F]"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -786,7 +786,7 @@ function DispatchContent() {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E8DCC8] text-xs font-serif font-bold text-[#200414] focus:outline-none focus:ring-2 focus:ring-[#D4AF37] cursor-pointer appearance-none"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E8DCC8] text-xs font-serif font-bold text-[#2B1726] focus:outline-none focus:ring-2 focus:ring-[#E2BF71] cursor-pointer appearance-none"
             >
               <option value="all">Status: All Pipelines ({dispatchOrders.length})</option>
               <option value="active">Status: In Production (Active)</option>
@@ -798,7 +798,7 @@ function DispatchContent() {
                 </option>
               ))}
             </select>
-            <ChevronDown className="w-4 h-4 text-[#8C5818] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <ChevronDown className="w-4 h-4 text-[#8A6020] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           </div>
 
           {/* Category Filter */}
@@ -806,7 +806,7 @@ function DispatchContent() {
             <select
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E8DCC8] text-xs font-serif font-bold text-[#200414] focus:outline-none focus:ring-2 focus:ring-[#D4AF37] cursor-pointer appearance-none"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E8DCC8] text-xs font-serif font-bold text-[#2B1726] focus:outline-none focus:ring-2 focus:ring-[#E2BF71] cursor-pointer appearance-none"
             >
               <option value="">Garment: All Categories ({categories.length})</option>
               {categories.map((c) => (
@@ -815,7 +815,7 @@ function DispatchContent() {
                 </option>
               ))}
             </select>
-            <ChevronDown className="w-4 h-4 text-[#8C5818] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <ChevronDown className="w-4 h-4 text-[#8A6020] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           </div>
 
           {/* Priority Filter */}
@@ -824,14 +824,14 @@ function DispatchContent() {
               <select
                 value={priorityFilter}
                 onChange={(e) => setPriorityFilter(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E8DCC8] text-xs font-serif font-bold text-[#200414] focus:outline-none focus:ring-2 focus:ring-[#D4AF37] cursor-pointer appearance-none"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E8DCC8] text-xs font-serif font-bold text-[#2B1726] focus:outline-none focus:ring-2 focus:ring-[#E2BF71] cursor-pointer appearance-none"
               >
                 <option value="all">Priority: All Tiers</option>
                 <option value="Normal">Normal Queue</option>
                 <option value="Express (48h)">Express (48h)</option>
                 <option value="Urgent Wedding VIP">Urgent Wedding VIP</option>
               </select>
-              <ChevronDown className="w-4 h-4 text-[#8C5818] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <ChevronDown className="w-4 h-4 text-[#8A6020] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             </div>
 
             {(searchQuery || statusFilter !== 'all' || categoryFilter || priorityFilter !== 'all') && (
@@ -842,7 +842,7 @@ function DispatchContent() {
                   setCategoryFilter('');
                   setPriorityFilter('all');
                 }}
-                className="p-2.5 rounded-xl bg-[#FAF0DD] hover:bg-[#FFE59E] text-[#8C5818] hover:text-[#200414] transition-colors border border-[#D4AF37]/50"
+                className="p-2.5 rounded-xl bg-[#FAF0DD] hover:bg-[#FFE59E] text-[#8A6020] hover:text-[#2B1726] transition-colors border border-[#E2BF71]/50"
                 title="Reset all filters"
               >
                 <RotateCcw className="w-4 h-4" />
@@ -885,37 +885,37 @@ function DispatchContent() {
                 </th>
                 <th className="py-4 px-5 font-bold w-[240px]">
                   <div className="flex items-center gap-1.5">
-                    <User className="w-3.5 h-3.5 text-[#FFE8A3]" />
+                    <User className="w-3.5 h-3.5 text-[#FCE8A8]" />
                     <span>Customer Info</span>
                   </div>
                 </th>
                 <th className="py-4 px-5 font-bold w-[200px]">
                   <div className="flex items-center gap-1.5">
-                    <Scissors className="w-3.5 h-3.5 text-[#FFE8A3]" />
+                    <Scissors className="w-3.5 h-3.5 text-[#FCE8A8]" />
                     <span>Category (Master)</span>
                   </div>
                 </th>
                 <th className="py-4 px-5 font-bold w-[240px]">
                   <div className="flex items-center gap-1.5">
-                    <Ruler className="w-3.5 h-3.5 text-[#FFE8A3]" />
+                    <Ruler className="w-3.5 h-3.5 text-[#FCE8A8]" />
                     <span>Client Measurement</span>
                   </div>
                 </th>
                 <th className="py-4 px-5 font-bold w-[170px]">
                   <div className="flex items-center gap-1.5">
-                    <Calendar className="w-3.5 h-3.5 text-[#FFE8A3]" />
+                    <Calendar className="w-3.5 h-3.5 text-[#FCE8A8]" />
                     <span>Est. Dispatch Date</span>
                   </div>
                 </th>
                 <th className="py-4 px-5 font-bold w-[200px]">
                   <div className="flex items-center gap-1.5">
-                    <Truck className="w-3.5 h-3.5 text-[#FFE8A3]" />
+                    <Truck className="w-3.5 h-3.5 text-[#FCE8A8]" />
                     <span>Workflow Status</span>
                   </div>
                 </th>
                 <th className="py-4 px-5 font-bold w-[180px]">
                   <div className="flex items-center gap-1.5">
-                    <IndianRupee className="w-3.5 h-3.5 text-[#FFE8A3]" />
+                    <IndianRupee className="w-3.5 h-3.5 text-[#FCE8A8]" />
                     <span>Tailor & Billing</span>
                   </div>
                 </th>
@@ -940,27 +940,27 @@ function DispatchContent() {
                       idx % 2 === 0 ? 'bg-white' : 'bg-[#FAF8F5]/60'
                     } ${
                       isSelected
-                        ? 'bg-[#FFF6D6]/60 ring-2 ring-[#D4AF37]'
+                        ? 'bg-[#FFF6D6]/60 ring-2 ring-[#E2BF71]'
                         : 'hover:bg-[#FFF9EE] hover:shadow-xs'
                     }`}
                   >
                     {/* Column 1: Job # & Date */}
                     <td className="py-4 px-5 align-top">
                       <div className="flex items-center gap-1.5">
-                        <span className="font-mono font-black text-xs text-[#760159] bg-[#FAF0DD] px-2.5 py-1 rounded-lg border border-[#D4AF37]/80 shadow-2xs">
+                        <span className="font-mono font-black text-xs text-[#720156] bg-[#FAF0DD] px-2.5 py-1 rounded-lg border border-[#E2BF71]/80 shadow-2xs">
                           {order.stitchingOrderNumber}
                         </span>
                         <button
                           onClick={() => copyToClipboard(order.stitchingOrderNumber, 'Job #')}
-                          className="text-zinc-400 hover:text-[#760159] p-1 rounded transition-colors"
+                          className="text-[#9B6D1B] hover:text-[#720156] p-1 rounded transition-colors"
                           title="Copy Job #"
                         >
                           <Copy className="w-3 h-3" />
                         </button>
                       </div>
 
-                      <div className="flex items-center gap-1.5 text-[11px] text-[#8C5818] mt-2 font-medium">
-                        <Calendar className="w-3 h-3 text-[#D4AF37]" />
+                      <div className="flex items-center gap-1.5 text-[11px] text-[#8A6020] mt-2 font-medium">
+                        <Calendar className="w-3 h-3 text-[#E2BF71]" />
                         <span>Booked: {order.date}</span>
                       </div>
 
@@ -971,17 +971,17 @@ function DispatchContent() {
                     <td className="py-4 px-5 align-top">
                       <div className="flex items-start gap-3">
                         {/* Monogram Avatar */}
-                        <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#760159] via-[#9E0277] to-[#54013F] text-[#FFE8A3] border-2 border-[#D4AF37] flex items-center justify-center font-serif font-black text-xs shadow-sm shrink-0 mt-0.5">
+                        <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#720156] via-[#9E0277] to-[#4A0D3F] text-[#FCE8A8] border-2 border-[#E2BF71] flex items-center justify-center font-serif font-black text-xs shadow-sm shrink-0 mt-0.5">
                           {getInitials(order.customerName)}
                         </div>
 
                         <div className="space-y-1">
-                          <h4 className="font-serif font-bold text-sm text-[#200414] leading-snug">
+                          <h4 className="font-serif font-bold text-sm text-[#2B1726] leading-snug">
                             {order.customerName}
                           </h4>
 
                           <div className="flex items-center gap-2 text-xs">
-                            <span className="font-medium text-[#5C3D1E]">{order.customerPhone}</span>
+                            <span className="font-medium text-[#5B4152]">{order.customerPhone}</span>
                             <a
                               href={`https://wa.me/${order.customerPhone.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(
                                 `Namaste ${order.customerName}, this is Nalmara Fashion Atelier regarding your ${order.categoryName} order (${order.stitchingOrderNumber}). Current status: ${order.status}. Estimated dispatch date: ${order.estimatedDispatchDate}.`
@@ -997,10 +997,10 @@ function DispatchContent() {
 
                           {order.customerAddress && (
                             <p
-                              className="text-[10.5px] text-[#8C5818] flex items-center gap-1 max-w-[200px] truncate"
+                              className="text-[10.5px] text-[#8A6020] flex items-center gap-1 max-w-[200px] truncate"
                               title={order.customerAddress}
                             >
-                              <MapPin className="w-3 h-3 text-[#D4AF37] shrink-0" />
+                              <MapPin className="w-3 h-3 text-[#E2BF71] shrink-0" />
                               <span className="truncate">{order.customerAddress}</span>
                             </p>
                           )}
@@ -1014,19 +1014,19 @@ function DispatchContent() {
                         <Link
                           href={`/stitching/categories`}
                           title="Open Category Master to inspect standard turnaround & templates"
-                          className="inline-flex items-center gap-1.5 font-serif font-bold text-xs text-[#760159] hover:text-[#54013F] bg-[#FAF0DD] hover:bg-[#FFE59E] px-3 py-1 rounded-full border border-[#D4AF37]/70 group transition-all shadow-2xs"
+                          className="inline-flex items-center gap-1.5 font-serif font-bold text-xs text-[#720156] hover:text-[#4A0D3F] bg-[#FAF0DD] hover:bg-[#FFE59E] px-3 py-1 rounded-full border border-[#E2BF71]/70 group transition-all shadow-2xs"
                         >
-                          <Scissors className="w-3 h-3 text-[#760159]" />
+                          <Scissors className="w-3 h-3 text-[#720156]" />
                           <span>{order.categoryName}</span>
-                          <ArrowUpRight className="w-3 h-3 text-[#760159] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                          <ArrowUpRight className="w-3 h-3 text-[#720156] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                         </Link>
 
-                        <div className="text-[10.5px] text-[#6B4B35]">
-                          Fabric: <strong className="text-[#200414]">{order.fabricProvidedBy || 'Customer'}</strong>
+                        <div className="text-[10.5px] text-[#5B4152]">
+                          Fabric: <strong className="text-[#2B1726]">{order.fabricProvidedBy || 'Customer'}</strong>
                         </div>
 
                         {order.liningType && (
-                          <div className="text-[10px] text-[#8C5818] truncate max-w-[180px]" title={order.liningType}>
+                          <div className="text-[10px] text-[#8A6020] truncate max-w-[180px]" title={order.liningType}>
                             Lining: {order.liningType}
                           </div>
                         )}
@@ -1038,39 +1038,39 @@ function DispatchContent() {
                       {order.measurementCode || order.measurementId ? (
                         <Link
                           href={`/stitching/measurements?id=${order.measurementId || order.measurementCode}`}
-                          className="block p-3 rounded-2xl bg-gradient-to-br from-[#FFFDF9] via-[#FAF3E5] to-[#FAF0DD] border-2 border-[#D4AF37]/80 hover:border-[#760159] hover:shadow-[0_8px_20px_rgba(118,1,89,0.18)] transition-all group relative overflow-hidden"
+                          className="block p-3 rounded-2xl bg-gradient-to-br from-[#FFFDF9] via-[#FAF3E5] to-[#FAF0DD] border-2 border-[#E2BF71]/80 hover:border-[#720156] hover:shadow-[0_8px_20px_rgba(118,1,89,0.18)] transition-all group relative overflow-hidden"
                           title="Click to view customer's exact measurement values on Measurements page"
                         >
                           <div className="flex items-center justify-between">
-                            <span className="font-mono font-bold text-xs text-[#760159] group-hover:text-[#54013F] flex items-center gap-1.5">
-                              <Ruler className="w-3.5 h-3.5 text-[#D4AF37]" />
+                            <span className="font-mono font-bold text-xs text-[#720156] group-hover:text-[#4A0D3F] flex items-center gap-1.5">
+                              <Ruler className="w-3.5 h-3.5 text-[#E2BF71]" />
                               <span>{order.measurementCode || 'Inspect Card'}</span>
                             </span>
-                            <span className="text-[10px] font-bold text-[#760159] group-hover:text-[#54013F] flex items-center gap-1 bg-[#FFFDF9] px-2 py-0.5 rounded-full border border-[#D4AF37]/50 shadow-2xs">
+                            <span className="text-[10px] font-bold text-[#720156] group-hover:text-[#4A0D3F] flex items-center gap-1 bg-[#FFFDF9] px-2 py-0.5 rounded-full border border-[#E2BF71]/50 shadow-2xs">
                               <span>Open</span>
-                              <ArrowRight className="w-3 h-3 text-[#760159] group-hover:translate-x-1 transition-transform" />
+                              <ArrowRight className="w-3 h-3 text-[#720156] group-hover:translate-x-1 transition-transform" />
                             </span>
                           </div>
 
                           {order.measurementSummary ? (
-                            <p className="text-[10.5px] text-[#200414] font-semibold mt-1.5 truncate">
+                            <p className="text-[10.5px] text-[#2B1726] font-semibold mt-1.5 truncate">
                               {order.measurementSummary}
                             </p>
                           ) : (
-                            <p className="text-[10px] text-[#6B4B35] mt-1 font-medium">Custom fitted specs</p>
+                            <p className="text-[10px] text-[#5B4152] mt-1 font-medium">Custom fitted specs</p>
                           )}
 
-                          <div className="mt-1.5 pt-1.5 border-t border-[#D4AF37]/30 flex items-center justify-between text-[9px] text-[#760159] font-semibold">
+                          <div className="mt-1.5 pt-1.5 border-t border-[#E2BF71]/30 flex items-center justify-between text-[9px] text-[#720156] font-semibold">
                             <span>Tailor Workshop Record</span>
-                            <span className="underline group-hover:text-[#54013F]">View Sheet ➔</span>
+                            <span className="underline group-hover:text-[#4A0D3F]">View Sheet ➔</span>
                           </div>
                         </Link>
                       ) : (
-                        <div className="p-3 rounded-2xl bg-zinc-50 border border-dashed border-zinc-300 text-center">
-                          <span className="text-[11px] text-zinc-500 font-medium block">No measurement linked</span>
+                        <div className="p-3 rounded-2xl bg-[#FAF3E6]/70 border border-dashed border-[#E2BF71] text-center">
+                          <span className="text-[11px] text-[#6F4B62] font-medium block">No measurement linked</span>
                           <Link
                             href={`/stitching/measurements`}
-                            className="inline-flex items-center gap-1 text-[10.5px] text-[#760159] font-bold hover:underline mt-1"
+                            className="inline-flex items-center gap-1 text-[10.5px] text-[#720156] font-bold hover:underline mt-1"
                           >
                             <Plus className="w-3 h-3" />
                             <span>Link Measurement</span>
@@ -1082,8 +1082,8 @@ function DispatchContent() {
                     {/* Column 5: Est. Dispatch Date */}
                     <td className="py-4 px-5 align-top">
                       <div className="space-y-1.5">
-                        <div className="flex items-center gap-1.5 font-bold text-xs text-[#200414]">
-                          <Clock className="w-3.5 h-3.5 text-[#D4AF37]" />
+                        <div className="flex items-center gap-1.5 font-bold text-xs text-[#2B1726]">
+                          <Clock className="w-3.5 h-3.5 text-[#E2BF71]" />
                           <span>{order.estimatedDispatchDate}</span>
                         </div>
 
@@ -1107,7 +1107,7 @@ function DispatchContent() {
                             className={`w-full text-xs font-serif font-bold pl-7 pr-7 py-1.5 rounded-full border cursor-pointer focus:outline-none appearance-none transition-all ${statusInfo.bg}`}
                           >
                             {STATUS_PIPELINE.map((st) => (
-                              <option key={st} value={st} className="bg-white text-[#200414]">
+                              <option key={st} value={st} className="bg-white text-[#2B1726]">
                                 {st}
                               </option>
                             ))}
@@ -1119,12 +1119,12 @@ function DispatchContent() {
                         </div>
 
                         {order.trackingNumber && (
-                          <div className="flex items-center gap-1 text-[10.5px] font-mono text-[#5C3D1E] bg-[#FAF8F5] px-2 py-0.5 rounded border border-[#E8DCC8]">
-                            <Truck className="w-3 h-3 text-[#D4AF37] shrink-0" />
+                          <div className="flex items-center gap-1 text-[10.5px] font-mono text-[#5B4152] bg-[#FAF8F5] px-2 py-0.5 rounded border border-[#E8DCC8]">
+                            <Truck className="w-3 h-3 text-[#E2BF71] shrink-0" />
                             <span className="truncate">{order.trackingNumber}</span>
                             <button
                               onClick={() => copyToClipboard(order.trackingNumber!, 'AWB Tracking')}
-                              className="text-zinc-400 hover:text-[#8C5818] ml-auto p-0.5"
+                              className="text-[#9B6D1B] hover:text-[#8A6020] ml-auto p-0.5"
                               title="Copy Tracking #"
                             >
                               <Copy className="w-2.5 h-2.5" />
@@ -1137,13 +1137,13 @@ function DispatchContent() {
                     {/* Column 7: Tailor & Billing */}
                     <td className="py-4 px-5 align-top">
                       <div className="space-y-1">
-                        <div className="text-xs font-serif font-bold text-[#200414] flex items-center gap-1">
-                          <Scissors className="w-3 h-3 text-[#D4AF37]" />
+                        <div className="text-xs font-serif font-bold text-[#2B1726] flex items-center gap-1">
+                          <Scissors className="w-3 h-3 text-[#E2BF71]" />
                           <span>{order.assignedTailor || 'Unassigned'}</span>
                         </div>
 
-                        <div className="text-xs font-semibold text-[#5C3D1E]">
-                          Total: <strong className="text-[#200414]">{formatCurrency(order.stitchingCharge)}</strong>
+                        <div className="text-xs font-semibold text-[#5B4152]">
+                          Total: <strong className="text-[#2B1726]">{formatCurrency(order.stitchingCharge)}</strong>
                         </div>
 
                         <div>
@@ -1166,14 +1166,14 @@ function DispatchContent() {
                         <button
                           onClick={() => setViewingOrder(order)}
                           title="View Atelier Job Card"
-                          className="p-2 rounded-xl text-[#8C5818] hover:bg-[#FFE59E]/50 hover:text-[#200414] transition-colors"
+                          className="p-2 rounded-xl text-[#8A6020] hover:bg-[#FFE59E]/50 hover:text-[#2B1726] transition-colors"
                         >
                           <Eye className="w-4 h-4" />
                         </button>
                         <button
                           onClick={() => openEditModal(order)}
                           title="Edit Stitching Details"
-                          className="p-2 rounded-xl text-[#8C5818] hover:bg-[#FFE59E]/50 hover:text-[#200414] transition-colors"
+                          className="p-2 rounded-xl text-[#8A6020] hover:bg-[#FFE59E]/50 hover:text-[#2B1726] transition-colors"
                         >
                           <Edit2 className="w-4 h-4" />
                         </button>
@@ -1196,17 +1196,17 @@ function DispatchContent() {
         {/* Empty state */}
         {filteredOrders.length === 0 && (
           <div className="text-center py-20 p-8 space-y-3">
-            <div className="w-16 h-16 rounded-full bg-[#FAF0DD] border border-[#D4AF37]/50 flex items-center justify-center mx-auto text-[#D4AF37]">
+            <div className="w-16 h-16 rounded-full bg-[#FAF0DD] border border-[#E2BF71]/50 flex items-center justify-center mx-auto text-[#E2BF71]">
               <Package className="w-8 h-8 opacity-80" />
             </div>
-            <h3 className="font-serif font-bold text-lg text-[#200414]">No stitching orders matched</h3>
-            <p className="text-xs text-[#5C3D1E] max-w-sm mx-auto leading-relaxed">
+            <h3 className="font-serif font-bold text-lg text-[#2B1726]">No stitching orders matched</h3>
+            <p className="text-xs text-[#5B4152] max-w-sm mx-auto leading-relaxed">
               No active records matched your filter criteria. Try resetting filters or book a new stitching order.
             </p>
             <div className="pt-2">
               <button
                 onClick={openCreateModal}
-                className="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-[#FFF6D6] via-[#FFE59E] to-[#D4AF37] text-[#200414] text-xs font-serif font-black uppercase tracking-wider shadow-md hover:scale-105 transition-all"
+                className="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-[#FFF6D6] via-[#FFE59E] to-[#E2BF71] text-[#2B1726] text-xs font-serif font-black uppercase tracking-wider shadow-md hover:scale-105 transition-all"
               >
                 + Book New Stitching Order
               </button>
@@ -1218,11 +1218,11 @@ function DispatchContent() {
       {/* View Order Detail / Atelier Job Sheet Modal */}
       {viewingOrder && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-y-auto">
-          <div className="bg-[#FFFDF9] rounded-3xl border-2 border-[#D4AF37] max-w-2xl w-full my-8 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
-            <div className="p-6 bg-gradient-to-r from-[#54013F] via-[#760159] to-[#450035] text-[#FFFDF9] flex items-center justify-between border-b-2 border-[#D4AF37]">
+          <div className="bg-[#FFFDF9] rounded-3xl border-2 border-[#E2BF71] max-w-2xl w-full my-8 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+            <div className="p-6 bg-gradient-to-r from-[#4A0D3F] via-[#720156] to-[#3D0231] text-[#FFFDF9] flex items-center justify-between border-b-2 border-[#E2BF71]">
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-mono font-bold bg-[#FFE59E] text-[#54013F] px-2.5 py-0.5 rounded-md">
+                  <span className="text-xs font-mono font-bold bg-[#FFE59E] text-[#4A0D3F] px-2.5 py-0.5 rounded-md">
                     {viewingOrder.stitchingOrderNumber}
                   </span>
                   <span className="text-xs text-[#FFE59E]/80">Booked on {viewingOrder.date}</span>
@@ -1241,18 +1241,18 @@ function DispatchContent() {
 
             <div className="p-6 space-y-5 text-xs overflow-y-auto flex-1">
               {/* Status Banner */}
-              <div className="p-4 rounded-2xl bg-[#FAF0DD]/70 border border-[#D4AF37]/50 flex flex-wrap items-center justify-between gap-3">
+              <div className="p-4 rounded-2xl bg-[#FAF0DD]/70 border border-[#E2BF71]/50 flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <span className="text-[10px] uppercase font-serif font-bold text-[#8C5818]">Current Progress Stage</span>
-                  <p className="font-serif font-black text-lg text-[#200414] mt-0.5">
+                  <span className="text-[10px] uppercase font-serif font-bold text-[#8A6020]">Current Progress Stage</span>
+                  <p className="font-serif font-black text-lg text-[#2B1726] mt-0.5">
                     {viewingOrder.status}
                   </p>
-                  <p className="text-[11px] text-[#5C3D1E]">
+                  <p className="text-[11px] text-[#5B4152]">
                     Est. Dispatch Deadline: <strong>{viewingOrder.estimatedDispatchDate}</strong>
                   </p>
                 </div>
                 <div className="text-right">
-                  <span className="text-[10px] uppercase font-serif font-bold text-[#8C5818]">Priority Tier</span>
+                  <span className="text-[10px] uppercase font-serif font-bold text-[#8A6020]">Priority Tier</span>
                   <div className="mt-1">{renderPriorityBadge(viewingOrder.priority)}</div>
                 </div>
               </div>
@@ -1260,50 +1260,50 @@ function DispatchContent() {
               {/* Customer & Tailor Grid */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="bg-white p-4 rounded-2xl border border-[#E8DCC8] shadow-2xs">
-                  <span className="text-[10px] uppercase font-serif font-bold text-[#8C5818] block mb-1">
+                  <span className="text-[10px] uppercase font-serif font-bold text-[#8A6020] block mb-1">
                     Customer Information
                   </span>
-                  <p className="font-bold text-sm text-[#200414]">{viewingOrder.customerName}</p>
-                  <p className="text-xs text-[#5C3D1E] mt-0.5">Phone: {viewingOrder.customerPhone}</p>
+                  <p className="font-bold text-sm text-[#2B1726]">{viewingOrder.customerName}</p>
+                  <p className="text-xs text-[#5B4152] mt-0.5">Phone: {viewingOrder.customerPhone}</p>
                   {viewingOrder.customerAddress && (
-                    <p className="text-[11px] text-[#8C5818] mt-1">{viewingOrder.customerAddress}</p>
+                    <p className="text-[11px] text-[#8A6020] mt-1">{viewingOrder.customerAddress}</p>
                   )}
                 </div>
 
                 <div className="bg-white p-4 rounded-2xl border border-[#E8DCC8] shadow-2xs">
-                  <span className="text-[10px] uppercase font-serif font-bold text-[#8C5818] block mb-1">
+                  <span className="text-[10px] uppercase font-serif font-bold text-[#8A6020] block mb-1">
                     Atelier Workshop Details
                   </span>
-                  <p className="font-bold text-sm text-[#200414]">
+                  <p className="font-bold text-sm text-[#2B1726]">
                     Master: {viewingOrder.assignedTailor || 'General Atelier'}
                   </p>
-                  <p className="text-xs text-[#5C3D1E] mt-0.5">
+                  <p className="text-xs text-[#5B4152] mt-0.5">
                     Fabric: <strong>{viewingOrder.fabricProvidedBy}</strong>
                   </p>
-                  <p className="text-xs text-[#8C5818] mt-0.5">
+                  <p className="text-xs text-[#8A6020] mt-0.5">
                     Lining: {viewingOrder.liningType}
                   </p>
                 </div>
               </div>
 
               {/* Linked Measurement Highlight */}
-              <div className="bg-[#FAF0DD]/50 p-4 rounded-2xl border border-[#D4AF37] flex items-center justify-between">
+              <div className="bg-[#FAF0DD]/50 p-4 rounded-2xl border border-[#E2BF71] flex items-center justify-between">
                 <div>
-                  <span className="text-[10px] uppercase font-serif font-bold text-[#8C5818]">
+                  <span className="text-[10px] uppercase font-serif font-bold text-[#8A6020]">
                     Linked Body Measurement Card
                   </span>
-                  <p className="font-serif font-bold text-sm text-[#200414] mt-0.5">
+                  <p className="font-serif font-bold text-sm text-[#2B1726] mt-0.5">
                     {viewingOrder.measurementCode ? `${viewingOrder.measurementCode} (${viewingOrder.categoryName})` : 'No measurement attached'}
                   </p>
                   {viewingOrder.measurementSummary && (
-                    <p className="text-xs text-[#5C3D1E] mt-0.5">{viewingOrder.measurementSummary}</p>
+                    <p className="text-xs text-[#5B4152] mt-0.5">{viewingOrder.measurementSummary}</p>
                   )}
                 </div>
                 {viewingOrder.measurementId && (
                   <Link
                     href={`/stitching/measurements?id=${viewingOrder.measurementId}`}
                     target="_blank"
-                    className="px-4 py-2 rounded-xl bg-[#200414] text-[#FFE8A3] border border-[#D4AF37] font-serif font-bold text-xs flex items-center gap-1.5 hover:bg-[#3D0A26] shadow-sm transition-colors"
+                    className="px-4 py-2 rounded-xl bg-[#2B1726] text-[#FCE8A8] border border-[#E2BF71] font-serif font-bold text-xs flex items-center gap-1.5 hover:bg-[#3D0A26] shadow-sm transition-colors"
                   >
                     <span>Inspect Measurements</span>
                     <ExternalLink className="w-3.5 h-3.5" />
@@ -1314,10 +1314,10 @@ function DispatchContent() {
               {/* Additional Information */}
               {viewingOrder.additionalInformation && (
                 <div className="bg-white p-4 rounded-2xl border border-[#E8DCC8]">
-                  <span className="text-[10px] uppercase font-serif font-bold text-[#8C5818] block mb-1">
+                  <span className="text-[10px] uppercase font-serif font-bold text-[#8A6020] block mb-1">
                     Additional Styling & Atelier Instructions
                   </span>
-                  <p className="text-xs text-[#200414] leading-relaxed whitespace-pre-wrap">
+                  <p className="text-xs text-[#2B1726] leading-relaxed whitespace-pre-wrap">
                     {viewingOrder.additionalInformation}
                   </p>
                 </div>
@@ -1326,7 +1326,7 @@ function DispatchContent() {
               {/* Financials & Courier */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="bg-white p-4 rounded-2xl border border-[#E8DCC8]">
-                  <span className="text-[10px] uppercase font-serif font-bold text-[#8C5818] block mb-1">
+                  <span className="text-[10px] uppercase font-serif font-bold text-[#8A6020] block mb-1">
                     Payment & Fees
                   </span>
                   <div className="space-y-1.5 text-xs">
@@ -1346,13 +1346,13 @@ function DispatchContent() {
                 </div>
 
                 <div className="bg-white p-4 rounded-2xl border border-[#E8DCC8]">
-                  <span className="text-[10px] uppercase font-serif font-bold text-[#8C5818] block mb-1">
+                  <span className="text-[10px] uppercase font-serif font-bold text-[#8A6020] block mb-1">
                     Courier & Dispatch
                   </span>
-                  <p className="text-xs text-[#200414]">
+                  <p className="text-xs text-[#2B1726]">
                     Courier: <strong>{viewingOrder.courierPartner || 'Not Dispatched Yet'}</strong>
                   </p>
-                  <p className="text-xs font-mono text-[#8C5818] mt-1">
+                  <p className="text-xs font-mono text-[#8A6020] mt-1">
                     Tracking AWB: {viewingOrder.trackingNumber || 'Pending'}
                   </p>
                 </div>
@@ -1382,9 +1382,9 @@ function DispatchContent() {
                             <head>
                               <title>Nalmara Atelier Job Sheet - ${viewingOrder.stitchingOrderNumber}</title>
                               <style>
-                                body { font-family: sans-serif; padding: 25px; color: #200414; }
-                                h1 { margin: 0; color: #200414; font-size: 22px; }
-                                .border-box { border: 2px solid #D4AF37; padding: 15px; border-radius: 8px; margin-top: 15px; }
+                                body { font-family: sans-serif; padding: 25px; color: #2B1726; }
+                                h1 { margin: 0; color: #2B1726; font-size: 22px; }
+                                .border-box { border: 2px solid #E2BF71; padding: 15px; border-radius: 8px; margin-top: 15px; }
                                 table { width: 100%; border-collapse: collapse; margin-top: 15px; }
                                 th, td { border: 1px solid #ddd; padding: 8px; font-size: 13px; }
                                 th { background: #FAF0DD; text-align: left; }
@@ -1412,7 +1412,7 @@ function DispatchContent() {
                         printWin.print();
                       }
                     }}
-                    className="px-4 py-2.5 rounded-2xl border border-[#D4AF37] text-xs font-serif font-bold text-[#8C5818] hover:bg-[#FAF0DD] flex items-center gap-1.5"
+                    className="px-4 py-2.5 rounded-2xl border border-[#E2BF71] text-xs font-serif font-bold text-[#8A6020] hover:bg-[#FAF0DD] flex items-center gap-1.5"
                   >
                     <Printer className="w-4 h-4" />
                     <span>Print Atelier Card</span>
@@ -1424,7 +1424,7 @@ function DispatchContent() {
                       setViewingOrder(null);
                       openEditModal(toEdit);
                     }}
-                    className="px-4 py-2.5 rounded-2xl border border-zinc-300 text-xs font-semibold text-zinc-700 hover:bg-zinc-100"
+                    className="px-4 py-2.5 rounded-2xl border border-[#E2BF71] text-xs font-semibold text-[#4A0D3F] hover:bg-[#FAF3E6]"
                   >
                     Edit
                   </button>
@@ -1438,10 +1438,10 @@ function DispatchContent() {
       {/* Add / Edit Order Modal */}
       {isFormModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-y-auto">
-          <div className="bg-[#FFFDF9] rounded-3xl border-2 border-[#D4AF37] max-w-3xl w-full my-8 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
-            <div className="p-6 bg-gradient-to-r from-[#54013F] via-[#760159] to-[#450035] text-[#FFFDF9] flex items-center justify-between border-b-2 border-[#D4AF37]">
+          <div className="bg-[#FFFDF9] rounded-3xl border-2 border-[#E2BF71] max-w-3xl w-full my-8 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+            <div className="p-6 bg-gradient-to-r from-[#4A0D3F] via-[#720156] to-[#3D0231] text-[#FFFDF9] flex items-center justify-between border-b-2 border-[#E2BF71]">
               <div>
-                <span className="text-[10px] font-serif font-bold uppercase tracking-widest text-[#FFE8A3]">
+                <span className="text-[10px] font-serif font-bold uppercase tracking-widest text-[#FCE8A8]">
                   Haute Couture Atelier
                 </span>
                 <h2 className="text-xl font-serif font-bold text-white">
@@ -1450,7 +1450,7 @@ function DispatchContent() {
               </div>
               <button
                 onClick={() => setIsFormModalOpen(false)}
-                className="p-1.5 rounded-xl text-[#FFE8A3] hover:bg-[#FFE8A3]/20 transition-colors"
+                className="p-1.5 rounded-xl text-[#FCE8A8] hover:bg-[#FCE8A8]/20 transition-colors"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -1460,7 +1460,7 @@ function DispatchContent() {
               {/* Row 1: Booking Date & Category (Master) */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block font-serif font-bold text-[#200414] mb-1">
+                  <label className="block font-serif font-bold text-[#2B1726] mb-1">
                     Booking / Order Date *
                   </label>
                   <input
@@ -1468,19 +1468,19 @@ function DispatchContent() {
                     required
                     value={date}
                     onChange={(e) => setDate(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E8DCC8] text-xs font-medium text-[#200414] focus:outline-none focus:ring-2 focus:ring-[#D4AF37]"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E8DCC8] text-xs font-medium text-[#2B1726] focus:outline-none focus:ring-2 focus:ring-[#E2BF71]"
                   />
                 </div>
 
                 <div>
                   <div className="flex items-center justify-between mb-1">
-                    <label className="block font-serif font-bold text-[#200414]">
+                    <label className="block font-serif font-bold text-[#2B1726]">
                       Garment Category (Master) *
                     </label>
                     <Link
                       href="/stitching/categories"
                       target="_blank"
-                      className="text-[10px] font-serif font-bold text-[#8C5818] hover:underline flex items-center gap-0.5"
+                      className="text-[10px] font-serif font-bold text-[#8A6020] hover:underline flex items-center gap-0.5"
                     >
                       <span>Category Master</span>
                       <ExternalLink className="w-2.5 h-2.5" />
@@ -1500,7 +1500,7 @@ function DispatchContent() {
                         setAdvancePaid(Math.round(cat.basePrice / 2));
                       }
                     }}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E8DCC8] text-xs font-serif font-bold text-[#200414] focus:outline-none focus:ring-2 focus:ring-[#D4AF37] cursor-pointer"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E8DCC8] text-xs font-serif font-bold text-[#2B1726] focus:outline-none focus:ring-2 focus:ring-[#E2BF71] cursor-pointer"
                   >
                     {categories.map((c) => (
                       <option key={c.slug} value={c.slug}>
@@ -1514,7 +1514,7 @@ function DispatchContent() {
               {/* Row 2: Customer Name & Phone */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block font-serif font-bold text-[#200414] mb-1">
+                  <label className="block font-serif font-bold text-[#2B1726] mb-1">
                     Customer Name *
                   </label>
                   <input
@@ -1523,11 +1523,11 @@ function DispatchContent() {
                     value={customerName}
                     onChange={(e) => setCustomerName(e.target.value)}
                     placeholder="e.g. Kavitha Ramachandran"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E8DCC8] text-xs font-medium text-[#200414] focus:outline-none focus:ring-2 focus:ring-[#D4AF37]"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E8DCC8] text-xs font-medium text-[#2B1726] focus:outline-none focus:ring-2 focus:ring-[#E2BF71]"
                   />
                 </div>
                 <div>
-                  <label className="block font-serif font-bold text-[#200414] mb-1">
+                  <label className="block font-serif font-bold text-[#2B1726] mb-1">
                     Mobile / WhatsApp Phone *
                   </label>
                   <input
@@ -1536,13 +1536,13 @@ function DispatchContent() {
                     value={customerPhone}
                     onChange={(e) => setCustomerPhone(e.target.value)}
                     placeholder="+91 98421 55678"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E8DCC8] text-xs font-medium text-[#200414] focus:outline-none focus:ring-2 focus:ring-[#D4AF37]"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E8DCC8] text-xs font-medium text-[#2B1726] focus:outline-none focus:ring-2 focus:ring-[#E2BF71]"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block font-serif font-bold text-[#200414] mb-1">
+                <label className="block font-serif font-bold text-[#2B1726] mb-1">
                   Delivery / Shipping Address
                 </label>
                 <input
@@ -1550,21 +1550,21 @@ function DispatchContent() {
                   value={customerAddress}
                   onChange={(e) => setCustomerAddress(e.target.value)}
                   placeholder="Door No, Street, Landmark, City & PIN code..."
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E8DCC8] text-xs text-[#200414] focus:outline-none focus:ring-2 focus:ring-[#D4AF37]"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E8DCC8] text-xs text-[#2B1726] focus:outline-none focus:ring-2 focus:ring-[#E2BF71]"
                 />
               </div>
 
               {/* Row 3: LINK CLIENT MEASUREMENT */}
-              <div className="p-4 rounded-2xl bg-[#FAF0DD]/60 border-2 border-[#D4AF37]/60 space-y-2">
+              <div className="p-4 rounded-2xl bg-[#FAF0DD]/60 border-2 border-[#E2BF71]/60 space-y-2">
                 <div className="flex items-center justify-between">
-                  <label className="font-serif font-bold text-xs text-[#200414] flex items-center gap-1.5">
-                    <Ruler className="w-4 h-4 text-[#D4AF37]" />
+                  <label className="font-serif font-bold text-xs text-[#2B1726] flex items-center gap-1.5">
+                    <Ruler className="w-4 h-4 text-[#E2BF71]" />
                     <span>Attach Customer Measurement Record</span>
                   </label>
                   <Link
                     href="/stitching/measurements"
                     target="_blank"
-                    className="text-[10.5px] font-serif font-bold text-[#8C5818] hover:underline flex items-center gap-0.5"
+                    className="text-[10.5px] font-serif font-bold text-[#8A6020] hover:underline flex items-center gap-0.5"
                   >
                     <span>Record New Measurements</span>
                     <ExternalLink className="w-2.5 h-2.5" />
@@ -1574,7 +1574,7 @@ function DispatchContent() {
                 <select
                   value={selectedMeasurementId}
                   onChange={(e) => handleMeasurementSelection(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#D4AF37]/60 text-xs font-medium text-[#200414] focus:outline-none focus:ring-2 focus:ring-[#D4AF37]"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#E2BF71]/60 text-xs font-medium text-[#2B1726] focus:outline-none focus:ring-2 focus:ring-[#E2BF71]"
                 >
                   <option value="">-- Select Client Measurement Card (Optional) --</option>
                   {matchedCustomerMeasurements.map((m) => (
@@ -1584,7 +1584,7 @@ function DispatchContent() {
                   ))}
                 </select>
 
-                <p className="text-[10.5px] text-[#6B4B35]">
+                <p className="text-[10.5px] text-[#5B4152]">
                   When linked, clicking this measurement on the dispatch details list will take you directly to this client&apos;s full measurement values page.
                 </p>
               </div>
@@ -1592,7 +1592,7 @@ function DispatchContent() {
               {/* Row 4: Estimated Date, Priority & Status */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                  <label className="block font-serif font-bold text-[#200414] mb-1">
+                  <label className="block font-serif font-bold text-[#2B1726] mb-1">
                     Est. Dispatch Date *
                   </label>
                   <input
@@ -1600,18 +1600,18 @@ function DispatchContent() {
                     required
                     value={estimatedDispatchDate}
                     onChange={(e) => setEstimatedDispatchDate(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E8DCC8] text-xs font-bold text-[#200414] focus:outline-none focus:ring-2 focus:ring-[#D4AF37]"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E8DCC8] text-xs font-bold text-[#2B1726] focus:outline-none focus:ring-2 focus:ring-[#E2BF71]"
                   />
                 </div>
 
                 <div>
-                  <label className="block font-serif font-bold text-[#200414] mb-1">
+                  <label className="block font-serif font-bold text-[#2B1726] mb-1">
                     Priority Level
                   </label>
                   <select
                     value={priority}
                     onChange={(e: any) => setPriority(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E8DCC8] text-xs font-serif font-bold text-[#200414] cursor-pointer"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E8DCC8] text-xs font-serif font-bold text-[#2B1726] cursor-pointer"
                   >
                     <option value="Normal">Normal (Standard Queue)</option>
                     <option value="Express (48h)">Express (48 Hours Priority)</option>
@@ -1620,13 +1620,13 @@ function DispatchContent() {
                 </div>
 
                 <div>
-                  <label className="block font-serif font-bold text-[#200414] mb-1">
+                  <label className="block font-serif font-bold text-[#2B1726] mb-1">
                     Current Status
                   </label>
                   <select
                     value={status}
                     onChange={(e: any) => setStatus(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E8DCC8] text-xs font-serif font-bold text-[#200414] cursor-pointer"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E8DCC8] text-xs font-serif font-bold text-[#2B1726] cursor-pointer"
                   >
                     {STATUS_PIPELINE.map((st) => (
                       <option key={st} value={st}>
@@ -1639,7 +1639,7 @@ function DispatchContent() {
 
               {/* Row 5: Additional Information */}
               <div>
-                <label className="block font-serif font-bold text-[#200414] mb-1">
+                <label className="block font-serif font-bold text-[#2B1726] mb-1">
                   Additional Information (Fabric, Design & Neckline Specifications)
                 </label>
                 <textarea
@@ -1647,20 +1647,20 @@ function DispatchContent() {
                   value={additionalInformation}
                   onChange={(e) => setAdditionalInformation(e.target.value)}
                   placeholder="e.g. Princess cut, boat neck with contrast gold tissue piping, dori latkans, padded cups..."
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E8DCC8] text-xs text-[#200414] focus:outline-none focus:ring-2 focus:ring-[#D4AF37]"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E8DCC8] text-xs text-[#2B1726] focus:outline-none focus:ring-2 focus:ring-[#E2BF71]"
                 />
               </div>
 
               {/* Row 6: Fabric Source, Lining, Master Tailor */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                  <label className="block font-serif font-bold text-[#200414] mb-1">
+                  <label className="block font-serif font-bold text-[#2B1726] mb-1">
                     Fabric Sourced From
                   </label>
                   <select
                     value={fabricProvidedBy}
                     onChange={(e: any) => setFabricProvidedBy(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E8DCC8] text-xs text-[#200414]"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E8DCC8] text-xs text-[#2B1726]"
                   >
                     <option value="Customer Provided">Customer Provided Material</option>
                     <option value="Store Fabric">Store Fabric Collection</option>
@@ -1669,7 +1669,7 @@ function DispatchContent() {
                 </div>
 
                 <div>
-                  <label className="block font-serif font-bold text-[#200414] mb-1">
+                  <label className="block font-serif font-bold text-[#2B1726] mb-1">
                     Lining Quality
                   </label>
                   <input
@@ -1677,12 +1677,12 @@ function DispatchContent() {
                     value={liningType}
                     onChange={(e) => setLiningType(e.target.value)}
                     placeholder="e.g. Pure Mulmul Cotton"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E8DCC8] text-xs text-[#200414]"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E8DCC8] text-xs text-[#2B1726]"
                   />
                 </div>
 
                 <div>
-                  <label className="block font-serif font-bold text-[#200414] mb-1">
+                  <label className="block font-serif font-bold text-[#2B1726] mb-1">
                     Assigned Master Tailor
                   </label>
                   <input
@@ -1690,15 +1690,15 @@ function DispatchContent() {
                     value={assignedTailor}
                     onChange={(e) => setAssignedTailor(e.target.value)}
                     placeholder="e.g. Master Murugan (Atelier 1)"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E8DCC8] text-xs text-[#200414]"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E8DCC8] text-xs text-[#2B1726]"
                   />
                 </div>
               </div>
 
               {/* Row 7: Pricing & Advance */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-[#FAF0DD]/40 p-3.5 rounded-2xl border border-[#D4AF37]/50">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-[#FAF0DD]/40 p-3.5 rounded-2xl border border-[#E2BF71]/50">
                 <div>
-                  <label className="block font-serif font-bold text-[#200414] mb-1">
+                  <label className="block font-serif font-bold text-[#2B1726] mb-1">
                     Stitching Fee (₹)
                   </label>
                   <input
@@ -1706,12 +1706,12 @@ function DispatchContent() {
                     min="0"
                     value={stitchingCharge}
                     onChange={(e) => setStitchingCharge(Number(e.target.value))}
-                    className="w-full px-3.5 py-2 rounded-xl bg-white border border-[#D4AF37]/60 text-xs font-bold text-[#200414]"
+                    className="w-full px-3.5 py-2 rounded-xl bg-white border border-[#E2BF71]/60 text-xs font-bold text-[#2B1726]"
                   />
                 </div>
 
                 <div>
-                  <label className="block font-serif font-bold text-[#200414] mb-1">
+                  <label className="block font-serif font-bold text-[#2B1726] mb-1">
                     Advance Paid (₹)
                   </label>
                   <input
@@ -1719,15 +1719,15 @@ function DispatchContent() {
                     min="0"
                     value={advancePaid}
                     onChange={(e) => setAdvancePaid(Number(e.target.value))}
-                    className="w-full px-3.5 py-2 rounded-xl bg-white border border-[#D4AF37]/60 text-xs font-bold text-emerald-800"
+                    className="w-full px-3.5 py-2 rounded-xl bg-white border border-[#E2BF71]/60 text-xs font-bold text-emerald-800"
                   />
                 </div>
 
                 <div>
-                  <label className="block font-serif font-bold text-[#200414] mb-1">
+                  <label className="block font-serif font-bold text-[#2B1726] mb-1">
                     Balance Due (₹)
                   </label>
-                  <div className="px-3.5 py-2 rounded-xl bg-white border border-zinc-300 text-xs font-black text-rose-800">
+                  <div className="px-3.5 py-2 rounded-xl bg-white border border-[#E2BF71] text-xs font-black text-rose-800">
                     ₹{Math.max(0, Number(stitchingCharge) - Number(advancePaid))}
                   </div>
                 </div>
@@ -1736,7 +1736,7 @@ function DispatchContent() {
               {/* Row 8: Courier Partner & AWB Tracking */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block font-serif font-bold text-[#200414] mb-1">
+                  <label className="block font-serif font-bold text-[#2B1726] mb-1">
                     Courier Partner
                   </label>
                   <input
@@ -1744,11 +1744,11 @@ function DispatchContent() {
                     value={courierPartner}
                     onChange={(e) => setCourierPartner(e.target.value)}
                     placeholder="ST Courier / DTDC / Local Pickup"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E8DCC8] text-xs text-[#200414]"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E8DCC8] text-xs text-[#2B1726]"
                   />
                 </div>
                 <div>
-                  <label className="block font-serif font-bold text-[#200414] mb-1">
+                  <label className="block font-serif font-bold text-[#2B1726] mb-1">
                     Consignment / AWB Tracking Number
                   </label>
                   <input
@@ -1756,7 +1756,7 @@ function DispatchContent() {
                     value={trackingNumber}
                     onChange={(e) => setTrackingNumber(e.target.value)}
                     placeholder="e.g. STC984210982"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E8DCC8] text-xs font-mono text-[#200414]"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E8DCC8] text-xs font-mono text-[#2B1726]"
                   />
                 </div>
               </div>
@@ -1766,13 +1766,13 @@ function DispatchContent() {
                 <button
                   type="button"
                   onClick={() => setIsFormModalOpen(false)}
-                  className="px-5 py-2.5 rounded-2xl border border-zinc-300 text-xs font-semibold text-zinc-700 hover:bg-zinc-100 transition-colors"
+                  className="px-5 py-2.5 rounded-2xl border border-[#E2BF71] text-xs font-semibold text-[#4A0D3F] hover:bg-[#FAF3E6] transition-colors"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-6 py-2.5 rounded-2xl bg-gradient-to-r from-[#FFF6D6] via-[#FFE59E] to-[#D4AF37] text-[#200414] text-xs font-serif font-black uppercase tracking-wider shadow-md hover:scale-[1.02] cursor-pointer"
+                  className="px-6 py-2.5 rounded-2xl bg-gradient-to-r from-[#FFF6D6] via-[#FFE59E] to-[#E2BF71] text-[#2B1726] text-xs font-serif font-black uppercase tracking-wider shadow-md hover:scale-[1.02] cursor-pointer"
                 >
                   {editingOrder ? 'Update Stitching Job' : 'Create Stitching Job'}
                 </button>
@@ -1785,15 +1785,15 @@ function DispatchContent() {
       {/* Delete Confirmation Modal */}
       {deleteConfirmId && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
-          <div className="bg-[#FFFDF9] rounded-3xl border-2 border-[#D4AF37] p-6 max-w-sm w-full space-y-4 shadow-2xl">
-            <h3 className="font-serif font-bold text-base text-[#200414]">Delete Stitching Job?</h3>
-            <p className="text-xs text-[#5C3D1E] leading-relaxed">
+          <div className="bg-[#FFFDF9] rounded-3xl border-2 border-[#E2BF71] p-6 max-w-sm w-full space-y-4 shadow-2xl">
+            <h3 className="font-serif font-bold text-base text-[#2B1726]">Delete Stitching Job?</h3>
+            <p className="text-xs text-[#5B4152] leading-relaxed">
               Are you sure you want to delete this stitching dispatch record? This action cannot be undone.
             </p>
             <div className="flex justify-end gap-2.5 pt-2">
               <button
                 onClick={() => setDeleteConfirmId(null)}
-                className="px-4 py-2 rounded-xl border border-zinc-300 text-xs font-semibold text-zinc-700 hover:bg-zinc-100"
+                className="px-4 py-2 rounded-xl border border-[#E2BF71] text-xs font-semibold text-[#4A0D3F] hover:bg-[#FAF3E6]"
               >
                 Cancel
               </button>

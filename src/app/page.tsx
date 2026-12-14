@@ -200,7 +200,7 @@ export default function AdminDashboardPage() {
                   {formatCurrency(day.sales)}
                 </span>
                 <div
-                  className="w-full max-w-[54px] bg-gradient-to-t from-[#580142] via-[#8E1159] to-[#E2BF71] group-hover:from-[#3D0231] group-hover:to-[#FCE8A8] rounded-t-xl transition-all duration-300 shadow-xs"
+                  className="w-full max-w-[54px] bg-gradient-to-t from-[#4A0D3F] via-[#720156] to-[#E2BF71] group-hover:from-[#3D0231] group-hover:to-[#FCE8A8] rounded-t-xl transition-all duration-300 shadow-xs"
                   style={{ height: `${heightPercent}%` }}
                 />
                 <span className="text-[10px] font-mono font-semibold text-[#6F4B62] truncate w-full text-center">

@@ -598,7 +598,7 @@ export default function AdminProductsPage() {
                         >
                           <span
                             className={`w-1.5 h-1.5 rounded-full ${
-                              product.isActive ? 'bg-emerald-500' : 'bg-zinc-400'
+                              product.isActive ? 'bg-emerald-500' : 'bg-[#C8942D]'
                             }`}
                           />
                           {product.isActive ? 'Active' : 'Draft'}

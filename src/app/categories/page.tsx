@@ -513,13 +513,13 @@ export default function AdminCategoriesPage() {
                       className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase backdrop-blur-md transition-all shadow-xs cursor-pointer ${
                         cat.isActive !== false
                           ? 'bg-emerald-950/85 text-emerald-300 border border-emerald-500/60 hover:bg-emerald-900'
-                          : 'bg-zinc-950/85 text-zinc-300 border border-zinc-600/60 hover:bg-zinc-900'
+                          : 'bg-[#3D0231]/85 text-[#FCE8A8] border border-[#E2BF71]/60 hover:bg-[#4A0D3F]'
                       }`}
                       title="Click to toggle storefront visibility"
                     >
                       <span
                         className={`w-1.5 h-1.5 rounded-full ${
-                          cat.isActive !== false ? 'bg-emerald-400 animate-pulse' : 'bg-zinc-400'
+                          cat.isActive !== false ? 'bg-emerald-400 animate-pulse' : 'bg-[#E2BF71]'
                         }`}
                       />
                       <span>{cat.isActive !== false ? 'Active' : 'Hidden'}</span>
@@ -645,12 +645,12 @@ export default function AdminCategoriesPage() {
                         className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase transition-all shadow-2xs cursor-pointer ${
                           cat.isActive !== false
                             ? 'bg-emerald-50 text-emerald-700 border border-emerald-300 hover:bg-emerald-100'
-                            : 'bg-zinc-100 text-zinc-600 border border-zinc-300 hover:bg-zinc-200'
+                            : 'bg-[#FAF3E6] text-[#5B4152] border border-[#E2BF71]/70 hover:bg-[#F6E6C9]'
                         }`}
                       >
                         <span
                           className={`w-1.5 h-1.5 rounded-full ${
-                            cat.isActive !== false ? 'bg-emerald-600' : 'bg-zinc-500'
+                            cat.isActive !== false ? 'bg-emerald-600' : 'bg-[#C8942D]'
                           }`}
                         />
                         <span>{cat.isActive !== false ? 'Active' : 'Hidden'}</span>

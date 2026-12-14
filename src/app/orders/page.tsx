@@ -229,8 +229,8 @@ export default function AdminOrdersPage() {
         );
       default:
         return (
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-zinc-100 text-zinc-900 border border-zinc-300 shadow-2xs">
-            <Clock className="w-3.5 h-3.5 text-zinc-600" /> Pending
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#FAF3E6] text-[#5B4152] border border-[#E2BF71]/80 shadow-2xs">
+            <Clock className="w-3.5 h-3.5 text-[#9B6D1B]" /> Pending
           </span>
         );
     }

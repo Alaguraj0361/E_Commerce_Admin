@@ -302,7 +302,7 @@ export default function AdminCouponsPage() {
                         >
                           <span
                             className={`w-1.5 h-1.5 rounded-full ${
-                              coupon.isActive && !isExpired ? 'bg-emerald-500' : 'bg-zinc-400'
+                              coupon.isActive && !isExpired ? 'bg-emerald-500' : 'bg-[#C8942D]'
                             }`}
                           />
                           {coupon.isActive && !isExpired ? 'Active' : 'Inactive'}

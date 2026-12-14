@@ -18,6 +18,7 @@ import {
   Scissors,
   Ruler,
   Sliders,
+  Images,
 } from 'lucide-react';
 import { useAdminAuthStore } from '../../store/adminAuthStore';
 
@@ -47,6 +48,7 @@ const navGroups: { label: string; items: NavItem[] }[] = [
       { name: 'Stitching & Dispatch', href: '/stitching/dispatch', icon: Scissors, badge: 'Atelier' },
       { name: 'Customer Measurements', href: '/stitching/measurements', icon: Ruler },
       { name: 'Stitching Categories', href: '/stitching/categories', icon: Sliders },
+      { name: 'Stitching Gallery', href: '/stitching/gallery', icon: Images },
     ],
   },
   {
