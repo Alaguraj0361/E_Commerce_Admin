@@ -370,11 +370,16 @@ export default function AdminOrdersPage() {
               ) : (
                 filteredOrders.map((order) => {
                   const userObj = order.user && typeof order.user === 'object' ? order.user : null;
+                  const isGuestOrder = Boolean(order.isGuest || !userObj);
                   const customerName =
                     order.shippingAddress?.fullName ||
                     (userObj ? `${userObj.firstName || ''} ${userObj.lastName || ''}`.trim() : '') ||
                     'Guest Customer';
-                  const customerEmail = userObj?.email || 'Registered account';
+                  const customerEmail =
+                    userObj?.email ||
+                    order.guestEmail ||
+                    order.shippingAddress?.email ||
+                    (isGuestOrder ? 'Guest Checkout' : 'Registered account');
 
                   return (
                     <tr
@@ -390,7 +395,14 @@ export default function AdminOrdersPage() {
                       </td>
 
                       <td className="py-3 px-4">
-                        <p className="font-semibold text-[#4A0D3F]">{customerName}</p>
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <p className="font-semibold text-[#4A0D3F]">{customerName}</p>
+                          {isGuestOrder && (
+                            <span className="bg-[#FAF1E3] text-[#720156] border border-[#E2BF71] text-[9px] font-bold px-1.5 py-0.5 rounded-full">
+                              Guest
+                            </span>
+                          )}
+                        </div>
                         <p className="text-[10px] text-[#6F4B62]">{customerEmail}</p>
                       </td>
 

@@ -97,11 +97,14 @@ export interface OrderTimeline {
 export interface Order {
   _id: string;
   orderNumber: string;
-  user: string | User;
+  user?: string | User;
+  isGuest?: boolean;
+  guestEmail?: string;
   items: OrderItem[];
   shippingAddress: {
     fullName: string;
     phone: string;
+    email?: string;
     addressLine1: string;
     addressLine2?: string;
     city: string;
