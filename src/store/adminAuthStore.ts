@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { api } from '../lib/api';
+import { isAdminPanelRole } from '../lib/rbac';
 import { User } from '../types';
 
 interface AdminAuthState {
@@ -22,10 +23,13 @@ export const useAdminAuthStore = create<AdminAuthState>((set) => ({
       const res = await api.get('/auth/me');
       if (res.data?.success && res.data.data?.user) {
         const u: User = res.data.data.user;
-        if (u.role === 'admin') {
+        if (isAdminPanelRole(u.role) && u.isActive !== false) {
           set({ user: u, isAuthenticated: true, isLoading: false });
           return true;
         } else {
+          if (typeof window !== 'undefined') {
+            localStorage.removeItem('admin_token');
+          }
           set({ user: null, isAuthenticated: false, isLoading: false });
           return false;
         }
@@ -39,8 +43,8 @@ export const useAdminAuthStore = create<AdminAuthState>((set) => ({
   },
 
   setUser: (user) => {
-    const isAdmin = user?.role === 'admin';
-    set({ user: isAdmin ? user : null, isAuthenticated: isAdmin, isLoading: false });
+    const isAllowed = Boolean(user && isAdminPanelRole(user.role) && user.isActive !== false);
+    set({ user: isAllowed ? user : null, isAuthenticated: isAllowed, isLoading: false });
   },
 
   logout: async () => {

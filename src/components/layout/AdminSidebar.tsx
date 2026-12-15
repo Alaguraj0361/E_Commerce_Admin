@@ -19,8 +19,11 @@ import {
   Ruler,
   Sliders,
   Images,
+  Receipt,
+  UserCog,
 } from 'lucide-react';
 import { useAdminAuthStore } from '../../store/adminAuthStore';
+import { canAccessRoute, getDefaultRouteForRole, ROLE_META } from '../../lib/rbac';
 
 interface NavItem {
   name: string;
@@ -33,6 +36,10 @@ const navGroups: { label: string; items: NavItem[] }[] = [
   {
     label: 'Overview',
     items: [{ name: 'Dashboard', href: '/', icon: LayoutDashboard }],
+  },
+  {
+    label: 'POS & Billing',
+    items: [{ name: 'Billing / POS', href: '/billing', icon: Receipt, badge: 'POS' }],
   },
   {
     label: 'Storefront',
@@ -59,6 +66,10 @@ const navGroups: { label: string; items: NavItem[] }[] = [
       { name: 'Review Moderation', href: '/reviews', icon: MessageSquareQuote },
     ],
   },
+  {
+    label: 'Staff & Access',
+    items: [{ name: 'Users & Roles', href: '/users', icon: UserCog }],
+  },
 ];
 
 interface AdminSidebarProps {
@@ -83,9 +94,16 @@ export const AdminSidebar = ({ isOpen = false, onClose }: AdminSidebarProps) => 
 
   const storefrontUrl = process.env.NEXT_PUBLIC_STOREFRONT_URL || 'http://localhost:3000';
 
+  const visibleNavGroups = navGroups
+    .map((group) => ({
+      ...group,
+      items: group.items.filter((item) => canAccessRoute(user?.role, item.href)),
+    }))
+    .filter((group) => group.items.length > 0);
+
   return (
     <aside
-      className={`fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] border-r-[1.5px] border-[#E2BF71]/65 flex flex-col justify-between h-screen transition-transform duration-300 ease-in-out shadow-[8px_0_32px_rgba(43,0,33,0.28)] lg:static lg:w-[272px] lg:h-screen lg:sticky lg:top-0 lg:flex-shrink-0 ${
+      className={`fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] print:hidden border-r-[1.5px] border-[#E2BF71]/65 flex flex-col justify-between h-screen transition-transform duration-300 ease-in-out shadow-[8px_0_32px_rgba(43,0,33,0.28)] lg:static lg:w-[272px] lg:h-screen lg:sticky lg:top-0 lg:flex-shrink-0 ${
         isOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
       }`}
       style={{
@@ -96,7 +114,11 @@ export const AdminSidebar = ({ isOpen = false, onClose }: AdminSidebarProps) => 
         {/* Brand Crest Header */}
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <Link href="/" onClick={handleLinkClick} className="flex items-center gap-3 group min-w-0">
+            <Link
+              href={getDefaultRouteForRole(user?.role)}
+              onClick={handleLinkClick}
+              className="flex items-center gap-3 group min-w-0"
+            >
               <div className="w-11 h-11 relative rounded-full p-[2px] bg-gradient-to-br from-[#FFF4C4] via-[#E2BF71] to-[#B8801C] flex-shrink-0 shadow-[0_6px_18px_rgba(226,191,113,0.3)] group-hover:scale-105 transition-transform duration-200">
                 <div className="w-full h-full rounded-full overflow-hidden bg-[#1D0117]">
                   <Image
@@ -144,9 +166,9 @@ export const AdminSidebar = ({ isOpen = false, onClose }: AdminSidebarProps) => 
           </div>
         </div>
 
-        {/* Grouped Navigation */}
+        {/* Grouped Navigation (Role-Filtered) */}
         <nav className="space-y-4 text-xs">
-          {navGroups.map((group) => (
+          {visibleNavGroups.map((group) => (
             <div key={group.label} className="space-y-1.5">
               <p className="px-3 text-[9.5px] font-sans font-bold uppercase tracking-[0.22em] text-[#DFBE76]/75">
                 {group.label}
@@ -218,9 +240,11 @@ export const AdminSidebar = ({ isOpen = false, onClose }: AdminSidebarProps) => 
               </div>
               <div className="min-w-0">
                 <p className="text-xs font-semibold text-white truncate">
-                  {user.firstName || 'Admin'} {user.lastName || ''}
+                  {user.firstName || 'Staff'} {user.lastName || ''}
                 </p>
-                <p className="text-[10px] text-[#EFE1BD]/75 truncate">{user.email}</p>
+                <p className="text-[10px] text-[#FCE8A8] font-bold uppercase tracking-wider truncate">
+                  {ROLE_META[user.role]?.label || user.role}
+                </p>
               </div>
             </div>
 

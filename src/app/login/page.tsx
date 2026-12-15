@@ -15,7 +15,9 @@ import {
   Scissors,
 } from 'lucide-react';
 import { api } from '../../lib/api';
+import { getDefaultRouteForRole, isAdminPanelRole, ROLE_META } from '../../lib/rbac';
 import { useAdminAuthStore } from '../../store/adminAuthStore';
+import { UserRole } from '../../types';
 import { toast } from 'sonner';
 
 function RoyalLotusGold({ className = 'w-9 h-6' }: { className?: string }) {
@@ -107,8 +109,16 @@ export default function AdminLoginPage() {
       const res = await api.post('/auth/login', { email, password });
       if (res.data?.success && res.data.data?.user) {
         const user = res.data.data.user;
-        if (user.role !== 'admin') {
-          toast.error('Access Denied: Administrator privileges required');
+        if (!isAdminPanelRole(user.role)) {
+          localStorage.removeItem('admin_token');
+          toast.error('Access Denied: Customer accounts are not allowed in the Admin Panel.');
+          setIsLoading(false);
+          return;
+        }
+
+        if (user.isActive === false) {
+          localStorage.removeItem('admin_token');
+          toast.error('This staff account is inactive. Please contact an Administrator.');
           setIsLoading(false);
           return;
         }
@@ -118,8 +128,9 @@ export default function AdminLoginPage() {
         }
 
         setUser(user);
-        toast.success(`Welcome back, ${user.firstName}!`);
-        router.push('/');
+        const roleLabel = ROLE_META[user.role as UserRole]?.shortLabel || user.role;
+        toast.success(`Welcome back, ${user.firstName} (${roleLabel})!`);
+        router.push(getDefaultRouteForRole(user.role));
       }
     } catch (error: any) {
       toast.error(error.customMessage || 'Invalid administrator credentials');
@@ -270,7 +281,7 @@ export default function AdminLoginPage() {
                 <span className="block text-[#5E0E4F]">Admin Atelier</span>
               </h1>
               <p className="font-sans text-xs sm:text-[13.5px] font-medium text-[#3A1E30] max-w-[290px] mx-auto leading-relaxed pt-1">
-                Authorized command suite for catalog curation, bespoke stitching &amp; dispatch.
+                Authorized command suite for Admin, Manager, Cashier Billing &amp; Master Tailors.
               </p>
             </div>
 
@@ -334,7 +345,7 @@ export default function AdminLoginPage() {
                 <div className="flex items-center justify-center gap-2">
                   <span className="w-1.5 h-1.5 rotate-45 bg-[#F6D782]/85 shrink-0" />
                   <h2 className="font-serif italic text-xl sm:text-[22px] font-semibold text-white tracking-wide">
-                    Admin Portal Sign In
+                    Staff &amp; POS Sign In
                   </h2>
                   <span className="w-1.5 h-1.5 rotate-45 bg-[#F6D782]/85 shrink-0" />
                 </div>
@@ -349,7 +360,7 @@ export default function AdminLoginPage() {
                       htmlFor="admin-email"
                       className="block font-sans text-xs font-semibold text-[#4A0D3F] pl-1"
                     >
-                      Administrator Email <span className="text-[#8E1159]">*</span>
+                      Staff Email <span className="text-[#8E1159]">*</span>
                     </label>
                     <div className="relative flex items-center rounded-full bg-white border border-[#DFBE76]/90 focus-within:border-[#720156] focus-within:ring-2 focus-within:ring-[#720156]/15 shadow-[inset_0_1px_3px_rgba(90,22,74,0.04)] transition-all">
                       <span className="pl-3.5 pr-2.5 text-[#5E0E4F] shrink-0">
@@ -361,7 +372,7 @@ export default function AdminLoginPage() {
                         required
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
-                        placeholder="Enter administrator email"
+                        placeholder="Enter admin, manager, cashier or tailor email"
                         className="w-full py-3 pr-4 bg-transparent border-0 text-[13.5px] font-sans text-[#2B1726] placeholder:text-[#9C8393] focus:outline-none"
                       />
                     </div>
@@ -426,7 +437,7 @@ export default function AdminLoginPage() {
                 {/* Authenticity & SSL Note */}
                 <div className="pt-2 flex items-center justify-center gap-1.5 text-[10.5px] font-medium text-[#7A556E]">
                   <ShieldCheck className="w-3.5 h-3.5 text-[#C8942D]" />
-                  <span>256-Bit SSL Encrypted • Admin Privileges Verified</span>
+                  <span>Role-Based Access • Customer Accounts Restricted</span>
                 </div>
               </div>
             </div>

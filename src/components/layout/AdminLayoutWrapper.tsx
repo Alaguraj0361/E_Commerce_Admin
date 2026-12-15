@@ -5,13 +5,16 @@ import { usePathname, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Menu, ExternalLink, Sparkles } from 'lucide-react';
+import { toast } from 'sonner';
 import { AdminSidebar } from './AdminSidebar';
 import { ToastProvider } from '../ui/ToastProvider';
 import { PremiumLoader } from '../ui/PremiumLoader';
 import { useAdminAuthStore } from '../../store/adminAuthStore';
+import { canAccessRoute, getDefaultRouteForRole, ROLE_META } from '../../lib/rbac';
 
 const PAGE_TITLES: Record<string, { title: string; section: string }> = {
   '/': { title: 'Executive Overview', section: 'Command Center' },
+  '/billing': { title: 'Boutique Billing & POS', section: 'POS Counter' },
   '/products': { title: 'Products Catalog', section: 'Storefront' },
   '/categories': { title: 'Taxonomy & Categories', section: 'Storefront' },
   '/orders': { title: 'Orders & Dispatch', section: 'Storefront' },
@@ -22,6 +25,7 @@ const PAGE_TITLES: Record<string, { title: string; section: string }> = {
   '/coupons': { title: 'Promotions & Coupons', section: 'Growth & Care' },
   '/customers': { title: 'Customer Directory', section: 'Growth & Care' },
   '/reviews': { title: 'Review Moderation', section: 'Growth & Care' },
+  '/users': { title: 'Users & Staff Roles', section: 'Access Control' },
 };
 
 export const AdminLayoutWrapper = ({ children }: { children: React.ReactNode }) => {
@@ -49,6 +53,16 @@ export const AdminLayoutWrapper = ({ children }: { children: React.ReactNode }) 
   useEffect(() => {
     setIsMobileNavOpen(false);
   }, [pathname]);
+
+  useEffect(() => {
+    if (!isLoading && user && !isLoginPage && !canAccessRoute(user.role, pathname)) {
+      const target = getDefaultRouteForRole(user.role);
+      if (target !== pathname) {
+        toast.error('Redirected: Your role does not have permission for that section.');
+        router.replace(target);
+      }
+    }
+  }, [isLoading, user, isLoginPage, pathname, router]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -104,7 +118,7 @@ export const AdminLayoutWrapper = ({ children }: { children: React.ReactNode }) 
 
       <div className="flex-1 flex flex-col min-w-0 min-h-screen">
         {/* Desktop Sticky Frosted Editorial Bar (Matches Storefront Sticky Navbar) */}
-        <header className="hidden lg:flex sticky top-0 z-30 h-16 px-8 items-center justify-between bg-[#FFFDF8]/92 backdrop-blur-md border-b border-[#E2BF71]/60 shadow-[0_6px_22px_-12px_rgba(74,13,63,0.14)]">
+        <header className="hidden lg:flex print:hidden sticky top-0 z-30 h-16 px-8 items-center justify-between bg-[#FFFDF8]/92 backdrop-blur-md border-b border-[#E2BF71]/60 shadow-[0_6px_22px_-12px_rgba(74,13,63,0.14)]">
           <div className="flex items-center gap-3 min-w-0">
             <span className="text-[11px] font-sans font-bold uppercase tracking-[0.2em] text-[#9B6D1B]">
               {pageMeta.section}
@@ -136,9 +150,18 @@ export const AdminLayoutWrapper = ({ children }: { children: React.ReactNode }) 
                 <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#720156] to-[#3D0231] text-[#FCE8A8] flex items-center justify-center font-bold text-xs border border-[#E2BF71] shadow-xs">
                   {user.firstName?.[0] || 'A'}
                 </div>
-                <span className="text-xs font-semibold text-[#4A0D3F] max-w-[140px] truncate">
-                  {user.firstName || 'Admin'}
-                </span>
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="text-xs font-semibold text-[#4A0D3F] max-w-[120px] truncate">
+                    {user.firstName || 'Staff'}
+                  </span>
+                  <span
+                    className={`text-[9.5px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${
+                      ROLE_META[user.role]?.badgeClass || 'bg-[#FAF3E6] text-[#4A0D3F]'
+                    }`}
+                  >
+                    {ROLE_META[user.role]?.shortLabel || user.role}
+                  </span>
+                </div>
               </div>
             )}
           </div>
@@ -146,7 +169,7 @@ export const AdminLayoutWrapper = ({ children }: { children: React.ReactNode }) 
 
         {/* Mobile Sticky Royal Plum Top Navbar */}
         <header
-          className="sticky top-0 z-30 flex items-center justify-between px-4 py-3 border-b-[1.5px] border-[#E2BF71]/75 text-white lg:hidden shadow-[0_8px_24px_rgba(43,0,33,0.22)]"
+          className="sticky top-0 z-30 flex print:hidden items-center justify-between px-4 py-3 border-b-[1.5px] border-[#E2BF71]/75 text-white lg:hidden shadow-[0_8px_24px_rgba(43,0,33,0.22)]"
           style={{
             background: 'linear-gradient(135deg, #3D0231 0%, #580142 52%, #2B0021 100%)',
           }}
@@ -160,7 +183,7 @@ export const AdminLayoutWrapper = ({ children }: { children: React.ReactNode }) 
               <Menu className="w-5 h-5" />
             </button>
 
-            <Link href="/" className="flex items-center gap-2">
+            <Link href={getDefaultRouteForRole(user?.role)} className="flex items-center gap-2">
               <div className="w-8 h-8 relative rounded-full overflow-hidden border border-[#E2BF71] bg-[#1D0117] flex-shrink-0">
                 <Image
                   src="/images/nalmara_logo.png"
@@ -177,7 +200,7 @@ export const AdminLayoutWrapper = ({ children }: { children: React.ReactNode }) 
                   Nalmara<sup className="text-[8px] text-[#FCE8A8]">™</sup>
                 </span>
                 <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-gradient-to-r from-[#FFF6D6] to-[#DFB24D] text-[#3D0231] tracking-wider uppercase">
-                  Admin
+                  {ROLE_META[user?.role || 'admin']?.shortLabel || 'Staff'}
                 </span>
               </div>
             </Link>

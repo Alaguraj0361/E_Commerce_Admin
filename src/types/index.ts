@@ -1,10 +1,14 @@
+export type UserRole = 'customer' | 'admin' | 'manager' | 'cashier' | 'tailor';
+
 export interface User {
+  _id?: string;
   id: string;
   firstName: string;
   lastName: string;
   email: string;
   phone?: string;
-  role: 'customer' | 'admin';
+  role: UserRole;
+  isActive?: boolean;
   avatar?: string;
   createdAt: string;
 }
@@ -240,4 +244,55 @@ export interface StitchingDispatchOrder {
   notes?: string;
   createdAt?: string;
   updatedAt?: string;
+}
+
+export type BillItemType = 'product' | 'stitching' | 'custom';
+export type BillDiscountType = 'flat' | 'percent';
+export type BillPaymentMethod = 'Cash' | 'UPI' | 'Card' | 'Split';
+export type BillPaymentStatus = 'Paid' | 'Pending' | 'Voided';
+
+export interface BillItem {
+  itemType: BillItemType;
+  productId?: string;
+  sku?: string;
+  name: string;
+  quantity: number;
+  unitPrice: number;
+  lineTotal: number;
+}
+
+export interface BillInvoice {
+  _id: string;
+  invoiceNumber: string;
+  customerName: string;
+  customerPhone: string;
+  customerEmail?: string;
+  customerGstin?: string;
+  items: BillItem[];
+  subtotal: number;
+  discountType: BillDiscountType;
+  discountValue: number;
+  discountAmount: number;
+  taxRate: number;
+  taxAmount: number;
+  grandTotal: number;
+  paymentMethod: BillPaymentMethod;
+  amountReceived: number;
+  changeDue: number;
+  paymentStatus: BillPaymentStatus;
+  notes?: string;
+  cashier?: string;
+  cashierName: string;
+  cashierRole: UserRole;
+  createdAt: string;
+  updatedAt?: string;
+}
+
+export interface BillingSummary {
+  todayTotal: number;
+  todayCount: number;
+  cashTotal: number;
+  upiCardTotal: number;
+  allTimeTotal: number;
+  totalInvoices: number;
 }
