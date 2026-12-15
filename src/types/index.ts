@@ -255,6 +255,9 @@ export interface BillItem {
   itemType: BillItemType;
   productId?: string;
   sku?: string;
+  variantId?: string;
+  variantSku?: string;
+  variantLabel?: string;
   name: string;
   quantity: number;
   unitPrice: number;

@@ -25,6 +25,7 @@ import {
   Eye,
   Loader2,
   FileText,
+  Layers,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { api } from '../../lib/api';
@@ -39,6 +40,7 @@ import {
   BillPaymentMethod,
   BillingSummary,
   Product,
+  ProductVariant,
 } from '../../types';
 
 const STITCHING_POS_PRESETS = [
@@ -49,6 +51,26 @@ const STITCHING_POS_PRESETS = [
   { id: 'preset-fall-pico', name: 'Saree Fall & Pico Finishing', price: 250 },
   { id: 'preset-alteration', name: 'Custom Fit / Saree Alteration', price: 200 },
 ];
+
+const formatVariantLabel = (v: ProductVariant): string => {
+  const attrs = v.attributes || {};
+  const parts: string[] = [];
+  if (attrs.size) parts.push(`Size: ${attrs.size}`);
+  if (attrs.color) parts.push(`Color: ${attrs.color}`);
+  if (attrs.material) parts.push(attrs.material);
+  for (const [k, val] of Object.entries(attrs)) {
+    if (!val || k === 'size' || k === 'color' || k === 'material' || k === 'colorHex') continue;
+    parts.push(`${k}: ${val}`);
+  }
+  return parts.length > 0 ? parts.join(' • ') : v.sku;
+};
+
+const getProductAttributeOptions = (prod: Product): Array<[string, string[]]> => {
+  if (!prod.attributes || typeof prod.attributes !== 'object') return [];
+  return Object.entries(prod.attributes).filter(
+    ([key, vals]) => key !== 'colorHex' && Array.isArray(vals) && vals.length > 0
+  );
+};
 
 export default function BillingPOSPage() {
   const { user } = useAdminAuthStore();
@@ -102,6 +124,16 @@ export default function BillingPOSPage() {
   const [activeInvoice, setActiveInvoice] = useState<BillInvoice | null>(null);
   const [printFormat, setPrintFormat] = useState<'a4' | 'thermal'>('a4');
 
+  // Delete Invoice Modal State
+  const [deleteInvoiceTarget, setDeleteInvoiceTarget] = useState<BillInvoice | null>(null);
+  const [isDeletingInvoice, setIsDeletingInvoice] = useState(false);
+
+  // Product Variant Picker Modal State
+  const [variantModalProduct, setVariantModalProduct] = useState<Product | null>(null);
+  const [selectedVariantIdx, setSelectedVariantIdx] = useState<number>(0);
+  const [selectedAttrValues, setSelectedAttrValues] = useState<Record<string, string>>({});
+  const [variantQty, setVariantQty] = useState<number>(1);
+
   const fetchProducts = useCallback(async () => {
     try {
       setIsLoadingProducts(true);
@@ -149,7 +181,8 @@ export default function BillingPOSPage() {
     return products.filter(
       (p) =>
         p.name.toLowerCase().includes(q) ||
-        (p.sku && p.sku.toLowerCase().includes(q))
+        (p.sku && p.sku.toLowerCase().includes(q)) ||
+        Boolean(p.variants?.some((v) => v.sku?.toLowerCase().includes(q)))
     );
   }, [products, productSearch]);
 
@@ -169,46 +202,99 @@ export default function BillingPOSPage() {
     return [...fromStore, ...extraPresets];
   }, [stitchingCategories]);
 
-  // Add Product to Active Bill
-  const addProductToBill = (prod: Product) => {
-    if (prod.stock <= 0) {
-      toast.error(`${prod.name} is currently out of stock.`);
+  // Add Product (or Specific Variant) to Active Bill
+  const addProductToBill = (
+    prod: Product,
+    variant?: ProductVariant,
+    customVariantLabel?: string,
+    qtyToAdd = 1
+  ) => {
+    const effectiveStock = variant ? variant.stock : prod.stock;
+    const effectivePrice = variant?.price ?? prod.price;
+    const effectiveSku = variant?.sku || prod.sku;
+    const resolvedVariantLabel =
+      customVariantLabel || (variant ? formatVariantLabel(variant) : '');
+    const resolvedVariantSku = variant?.sku || '';
+
+    if (effectiveStock <= 0) {
+      toast.error(
+        `${prod.name}${resolvedVariantLabel ? ` (${resolvedVariantLabel})` : ''} is currently out of stock.`
+      );
       return;
     }
 
     setCartItems((prev) => {
       const existingIdx = prev.findIndex(
-        (it) => it.itemType === 'product' && it.productId === prod._id
+        (it) =>
+          it.itemType === 'product' &&
+          it.productId === prod._id &&
+          (it.variantSku || '') === resolvedVariantSku &&
+          (it.variantLabel || '') === resolvedVariantLabel
       );
+
       if (existingIdx >= 0) {
         const next = [...prev];
         const curr = next[existingIdx];
-        if (curr.quantity + 1 > prod.stock) {
-          toast.error(`Only ${prod.stock} units left in stock for ${prod.name}`);
+        const targetQty = curr.quantity + qtyToAdd;
+        if (targetQty > effectiveStock) {
+          toast.error(
+            `Only ${effectiveStock} units left in stock for ${prod.name}${
+              resolvedVariantLabel ? ` (${resolvedVariantLabel})` : ''
+            }`
+          );
           return prev;
         }
-        const qty = curr.quantity + 1;
         next[existingIdx] = {
           ...curr,
-          quantity: qty,
-          lineTotal: Math.round(qty * curr.unitPrice * 100) / 100,
+          quantity: targetQty,
+          lineTotal: Math.round(targetQty * curr.unitPrice * 100) / 100,
         };
         return next;
       }
 
+      const safeInitialQty = Math.min(qtyToAdd, effectiveStock);
       return [
         ...prev,
         {
           itemType: 'product',
           productId: prod._id,
-          sku: prod.sku,
+          sku: effectiveSku,
+          variantId: variant?._id,
+          variantSku: resolvedVariantSku || undefined,
+          variantLabel: resolvedVariantLabel || undefined,
           name: prod.name,
-          quantity: 1,
-          unitPrice: prod.price,
-          lineTotal: prod.price,
+          quantity: safeInitialQty,
+          unitPrice: effectivePrice,
+          lineTotal: Math.round(safeInitialQty * effectivePrice * 100) / 100,
         },
       ];
     });
+  };
+
+  const handleProductClick = (prod: Product) => {
+    if (prod.variants && prod.variants.length > 0) {
+      const firstInStockIdx = prod.variants.findIndex((v) => v.stock > 0);
+      setSelectedVariantIdx(firstInStockIdx >= 0 ? firstInStockIdx : 0);
+      setSelectedAttrValues({});
+      setVariantQty(1);
+      setVariantModalProduct(prod);
+      return;
+    }
+
+    const attrOptions = getProductAttributeOptions(prod);
+    if (attrOptions.length > 0) {
+      const initialAttrs: Record<string, string> = {};
+      for (const [k, vals] of attrOptions) {
+        initialAttrs[k] = vals[0];
+      }
+      setSelectedAttrValues(initialAttrs);
+      setSelectedVariantIdx(0);
+      setVariantQty(1);
+      setVariantModalProduct(prod);
+      return;
+    }
+
+    addProductToBill(prod);
   };
 
   // Add Stitching Service to Active Bill
@@ -278,9 +364,15 @@ export default function BillingPOSPage() {
       }
       if (item.itemType === 'product' && item.productId) {
         const prod = products.find((p) => p._id === item.productId);
-        if (prod && newQty > prod.stock) {
-          toast.error(`Only ${prod.stock} units available in stock.`);
-          return prev;
+        if (prod) {
+          const matchedVariant = item.variantSku
+            ? prod.variants?.find((v) => v.sku === item.variantSku)
+            : undefined;
+          const maxStock = matchedVariant ? matchedVariant.stock : prod.stock;
+          if (newQty > maxStock) {
+            toast.error(`Only ${maxStock} units available in stock.`);
+            return prev;
+          }
         }
       }
       next[idx] = {
@@ -400,6 +492,26 @@ export default function BillingPOSPage() {
       }
     } catch (error: any) {
       toast.error(error?.customMessage || 'Could not void invoice');
+    }
+  };
+
+  const handleDeleteInvoice = async () => {
+    if (!canVoidInvoices || !deleteInvoiceTarget) return;
+    setIsDeletingInvoice(true);
+    try {
+      const res = await api.delete(`/billing/invoices/${deleteInvoiceTarget._id}`);
+      if (res.data?.success) {
+        toast.success(`Invoice ${deleteInvoiceTarget.invoiceNumber} permanently deleted`);
+        if (activeInvoice?._id === deleteInvoiceTarget._id) {
+          setActiveInvoice(null);
+        }
+        setDeleteInvoiceTarget(null);
+        await Promise.all([fetchInvoices(), fetchProducts()]);
+      }
+    } catch (error: any) {
+      toast.error(error?.customMessage || 'Could not delete invoice');
+    } finally {
+      setIsDeletingInvoice(false);
     }
   };
 
@@ -594,14 +706,19 @@ export default function BillingPOSPage() {
                   ) : (
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 max-h-[540px] overflow-y-auto pr-1">
                       {filteredProducts.map((prod) => {
-                        const outOfStock = prod.stock <= 0;
+                        const hasVariants = Boolean(prod.variants && prod.variants.length > 0);
+                        const attrOptionsCount = getProductAttributeOptions(prod).length;
+                        const totalStock = hasVariants
+                          ? prod.variants.reduce((acc, v) => acc + (v.stock || 0), 0)
+                          : prod.stock;
+                        const outOfStock = totalStock <= 0;
                         const mainImg = prod.images?.[0]?.url;
                         return (
                           <button
                             key={prod._id}
                             type="button"
                             disabled={outOfStock}
-                            onClick={() => addProductToBill(prod)}
+                            onClick={() => handleProductClick(prod)}
                             className={`text-left rounded-2xl border p-3 transition-all flex flex-col justify-between gap-2 ${
                               outOfStock
                                 ? 'bg-gray-50 border-gray-200 opacity-55 cursor-not-allowed'
@@ -627,11 +744,22 @@ export default function BillingPOSPage() {
                                 <p className="font-serif font-bold text-xs text-[#2B1726] group-hover:text-[#720156] line-clamp-2 leading-snug">
                                   {prod.name}
                                 </p>
-                                {prod.sku && (
-                                  <span className="inline-block font-mono text-[10px] text-[#8A6020] mt-0.5">
-                                    {prod.sku}
-                                  </span>
-                                )}
+                                <div className="flex flex-wrap items-center gap-1 mt-0.5">
+                                  {prod.sku && (
+                                    <span className="inline-block font-mono text-[10px] text-[#8A6020]">
+                                      {prod.sku}
+                                    </span>
+                                  )}
+                                  {hasVariants ? (
+                                    <span className="inline-block px-1.5 py-0.5 rounded-full bg-[#FAF0DD] border border-[#E2BF71]/80 text-[9px] font-bold text-[#720156]">
+                                      {prod.variants.length} Variants
+                                    </span>
+                                  ) : attrOptionsCount > 0 ? (
+                                    <span className="inline-block px-1.5 py-0.5 rounded-full bg-[#FAF0DD] border border-[#E2BF71]/80 text-[9px] font-bold text-[#720156]">
+                                      Select Options
+                                    </span>
+                                  ) : null}
+                                </div>
                               </div>
                             </div>
 
@@ -643,12 +771,12 @@ export default function BillingPOSPage() {
                                 className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
                                   outOfStock
                                     ? 'bg-rose-100 text-rose-700'
-                                    : prod.stock <= 5
+                                    : totalStock <= 5
                                       ? 'bg-amber-100 text-amber-800'
                                       : 'bg-emerald-50 text-emerald-700'
                                 }`}
                               >
-                                {outOfStock ? 'Out' : `Stock: ${prod.stock}`}
+                                {outOfStock ? 'Out' : `Stock: ${totalStock}`}
                               </span>
                             </div>
                           </button>
@@ -816,9 +944,16 @@ export default function BillingPOSPage() {
                             <p className="font-serif font-bold text-xs text-[#2B1726] leading-snug">
                               {item.name}
                             </p>
-                            <span className="inline-block text-[9.5px] font-bold uppercase tracking-wider text-[#9A7228]">
-                              {item.itemType}
-                            </span>
+                            <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
+                              <span className="inline-block text-[9.5px] font-bold uppercase tracking-wider text-[#9A7228]">
+                                {item.itemType}
+                              </span>
+                              {item.variantLabel && (
+                                <span className="inline-block px-2 py-0.5 rounded-full bg-[#FAF0DD] border border-[#E2BF71]/70 text-[9.5px] font-semibold text-[#720156]">
+                                  {item.variantLabel}
+                                </span>
+                              )}
+                            </div>
                           </div>
                           <button
                             type="button"
@@ -1175,10 +1310,20 @@ export default function BillingPOSPage() {
                                   <button
                                     type="button"
                                     onClick={() => handleVoidInvoice(inv)}
-                                    className="p-1.5 rounded-xl text-rose-600 hover:bg-rose-50 cursor-pointer"
+                                    className="p-1.5 rounded-xl text-amber-700 hover:bg-amber-50 cursor-pointer"
                                     title="Void Invoice"
                                   >
                                     <Ban className="w-4 h-4" />
+                                  </button>
+                                )}
+                                {canVoidInvoices && (
+                                  <button
+                                    type="button"
+                                    onClick={() => setDeleteInvoiceTarget(inv)}
+                                    className="p-1.5 rounded-xl text-rose-600 hover:bg-rose-50 cursor-pointer"
+                                    title="Delete Invoice Permanently"
+                                  >
+                                    <Trash2 className="w-4 h-4" />
                                   </button>
                                 )}
                               </div>
@@ -1196,32 +1341,36 @@ export default function BillingPOSPage() {
       </div>
 
       {/* ================================================================= */}
-      {/* PRINTABLE INVOICE MODAL (A4 / 80MM THERMAL)                       */}
+      {/* PRINTABLE INVOICE MODAL (A4 COUTURE & 80MM THERMAL)               */}
       {/* ================================================================= */}
       {activeInvoice && (
-        <div className="fixed inset-0 z-[90] bg-black/70 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto print:static print:inset-auto print:bg-white print:p-0">
-          <div className="bg-white rounded-3xl border-2 border-[#E2BF71] shadow-2xl max-w-2xl w-full overflow-hidden print:border-0 print:shadow-none print:max-w-full print:rounded-none">
+        <div className="fixed inset-0 z-[90] bg-[#1E0017]/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 overflow-y-auto print:static print:inset-auto print:bg-white print:p-0">
+          <div
+            className={`bg-[#FFFDF9] rounded-[28px] border-2 border-[#E2BF71] shadow-[0_30px_80px_-14px_rgba(30,0,23,0.65)] w-full overflow-hidden transition-all print:border-0 print:shadow-none print:max-w-full print:rounded-none ${
+              printFormat === 'a4' ? 'max-w-3xl' : 'max-w-lg'
+            }`}
+          >
             {/* Modal Controls Bar (Hidden in Print) */}
-            <div className="px-5 py-3.5 bg-gradient-to-r from-[#4A0D3F] via-[#720156] to-[#3D0231] text-white flex flex-wrap items-center justify-between gap-3 print:hidden">
-              <div className="flex items-center gap-2">
+            <div className="px-5 py-3.5 bg-gradient-to-r from-[#3D0231] via-[#66044E] to-[#2B0021] text-white flex flex-wrap items-center justify-between gap-3 border-b border-[#E2BF71]/70 print:hidden">
+              <div className="inline-flex items-center p-1 rounded-full bg-black/25 border border-[#E2BF71]/40">
                 <button
                   type="button"
                   onClick={() => setPrintFormat('a4')}
-                  className={`px-3 py-1 rounded-full text-xs font-bold cursor-pointer ${
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-serif font-bold transition-all cursor-pointer ${
                     printFormat === 'a4'
-                      ? 'bg-[#FCE8A8] text-[#3D0231]'
-                      : 'bg-white/10 text-[#FCE8A8]'
+                      ? 'bg-gradient-to-r from-[#FFF6D6] to-[#E2BF71] text-[#3D0231] shadow-sm'
+                      : 'text-[#FCE8A8]/85 hover:text-white'
                   }`}
                 >
-                  A4 Invoice
+                  A4 Tax Invoice
                 </button>
                 <button
                   type="button"
                   onClick={() => setPrintFormat('thermal')}
-                  className={`px-3 py-1 rounded-full text-xs font-bold cursor-pointer ${
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-serif font-bold transition-all cursor-pointer ${
                     printFormat === 'thermal'
-                      ? 'bg-[#FCE8A8] text-[#3D0231]'
-                      : 'bg-white/10 text-[#FCE8A8]'
+                      ? 'bg-gradient-to-r from-[#FFF6D6] to-[#E2BF71] text-[#3D0231] shadow-sm'
+                      : 'text-[#FCE8A8]/85 hover:text-white'
                   }`}
                 >
                   80mm Thermal
@@ -1232,7 +1381,7 @@ export default function BillingPOSPage() {
                 <button
                   type="button"
                   onClick={() => window.print()}
-                  className="px-4 py-1.5 rounded-full bg-gradient-to-r from-[#FFF6D6] to-[#DFB24D] text-[#3D0231] text-xs font-extrabold flex items-center gap-1.5 cursor-pointer"
+                  className="royal-btn-shine px-4 py-1.5 rounded-full bg-gradient-to-r from-[#FFF6D6] via-[#F3D480] to-[#DFB24D] text-[#3D0231] border border-[#FFFDF9] text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5 shadow-md hover:brightness-105 cursor-pointer"
                 >
                   <Printer className="w-3.5 h-3.5" />
                   <span>Print Invoice</span>
@@ -1240,7 +1389,7 @@ export default function BillingPOSPage() {
                 <button
                   type="button"
                   onClick={() => setActiveInvoice(null)}
-                  className="p-1.5 rounded-full bg-white/10 hover:bg-white/20 text-[#FCE8A8] cursor-pointer"
+                  className="p-2 rounded-full bg-white/10 hover:bg-white/20 border border-[#E2BF71]/40 text-[#FCE8A8] cursor-pointer transition-colors"
                   aria-label="Close invoice"
                 >
                   <X className="w-4 h-4" />
@@ -1248,151 +1397,818 @@ export default function BillingPOSPage() {
               </div>
             </div>
 
-            {/* Printable Invoice Paper Area */}
-            <div className="p-5 sm:p-7 bg-[#FAF3E6]/40 max-h-[78vh] overflow-y-auto print:p-0 print:bg-white print:max-h-none print:overflow-visible">
-              <div
-                className={`printable-invoice-area mx-auto bg-white border border-[#E2BF71] rounded-2xl p-6 text-[#2B1726] ${
-                  printFormat === 'thermal' ? 'max-w-[320px] text-[11px] font-mono' : 'w-full text-xs'
-                }`}
-              >
-                {/* Boutique Header */}
-                <div className="text-center border-b-2 border-dashed border-[#E2BF71] pb-4 mb-4">
-                  <h3 className="font-serif font-bold text-xl text-[#4A0D3F] tracking-wide">
-                    NALMARA FASHION
-                  </h3>
-                  <p className="text-[11px] text-[#5B4152] mt-0.5">
-                    Q4R8+3FC, 3rd Mile, Near Bus Stop, Thoothukudi, 628008
-                  </p>
-                  <p className="text-[11px] text-[#5B4152]">
-                    Boutique: +91 78712 07631 • Stitching: +91 63831 63609
-                  </p>
-                  {activeInvoice.paymentStatus === 'Voided' && (
-                    <span className="inline-block mt-2 px-3 py-0.5 rounded-full bg-rose-100 text-rose-800 font-bold text-[10px] uppercase">
-                      VOIDED INVOICE
-                    </span>
-                  )}
+            {/* Printable Invoice Stage */}
+            <div
+              className="p-4 sm:p-7 max-h-[80vh] overflow-y-auto print:p-0 print:bg-white print:max-h-none print:overflow-visible"
+              style={{
+                background:
+                  'radial-gradient(ellipse 80% 70% at 50% 40%, #FFFDF8 0%, #FAF1DC 65%, #F4E4C3 100%)',
+              }}
+            >
+              {printFormat === 'a4' ? (
+                /* --------------------------------------------------------- */
+                /* A4 LATEST-TREND CLEAN LUXURY TAX INVOICE                  */
+                /* --------------------------------------------------------- */
+                <div className="printable-invoice-area mx-auto w-full bg-white rounded-[24px] border-[1.5px] border-[#E2BF71] shadow-[0_20px_50px_-14px_rgba(74,13,63,0.18)] overflow-hidden text-[#2B1726]">
+                  {/* Slim Signature Royal Accent Bar */}
+                  <div className="h-1.5 w-full bg-gradient-to-r from-[#4A0D3F] via-[#E2BF71] to-[#720156]" />
+
+                  {/* Neat & Clean White Header Section */}
+                  <div className="px-6 sm:px-9 pt-7 pb-6 border-b border-[#EAD9B7] bg-white">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+                      {/* Left: Exact Website Header Logo Lockup + Address */}
+                      <div className="space-y-2.5">
+                        <div className="flex items-center gap-3">
+                          <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full overflow-hidden border-[1.5px] border-[#D6B676] bg-[#4D013A] shrink-0 shadow-xs">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src="/images/nalmara-logo.jpg"
+                              alt="NALMARA FASHION"
+                              className="w-full h-full object-cover scale-[1.34]"
+                            />
+                          </div>
+                          <div className="flex flex-col leading-none">
+                            <span className="font-serif text-xl sm:text-2xl font-bold tracking-[0.08em] text-[#720156] uppercase">
+                              NALMARA
+                            </span>
+                            <span className="text-[9.5px] font-sans font-semibold tracking-[0.28em] text-[#A28142] uppercase mt-1">
+                              FASHION
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="text-[11px] text-[#5B4152] space-y-0.5 leading-relaxed">
+                          <p>Q4R8+3FC, 3rd Mile, Near Bus Stop, Thoothukudi, 628008</p>
+                          <p className="font-medium text-[#720156]">
+                            Boutique: +91 78712 07631 • Stitching: +91 63831 63609
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* Right: Clean Minimalist Invoice Meta */}
+                      <div className="sm:text-right flex flex-col sm:items-end gap-2">
+                        <h3 className="font-serif text-2xl sm:text-[28px] font-bold tracking-[0.06em] text-[#4A0D3F] uppercase leading-none">
+                          INVOICE
+                        </h3>
+
+                        <div className="inline-flex items-center gap-2">
+                          <span className="px-3 py-1 rounded-full bg-[#FAF3E6] border border-[#E2BF71] font-mono text-xs font-bold text-[#720156] whitespace-nowrap">
+                            {activeInvoice.invoiceNumber}
+                          </span>
+                          <span
+                            className={`px-2.5 py-1 rounded-full text-[9.5px] font-bold uppercase tracking-wider border ${
+                              activeInvoice.paymentStatus === 'Voided'
+                                ? 'bg-rose-50 text-rose-700 border-rose-200'
+                                : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                            }`}
+                          >
+                            {activeInvoice.paymentStatus}
+                          </span>
+                        </div>
+
+                        <p className="text-[11px] text-[#6F4B62] tabular-nums">
+                          {new Date(activeInvoice.createdAt).toLocaleDateString('en-IN', {
+                            day: '2-digit',
+                            month: 'short',
+                            year: 'numeric',
+                          })}{' '}
+                          •{' '}
+                          {new Date(activeInvoice.createdAt).toLocaleTimeString('en-IN', {
+                            hour: '2-digit',
+                            minute: '2-digit',
+                          })}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Relative Invoice Body with Centered Reduced-Opacity Logo Watermark */}
+                  <div className="relative overflow-hidden px-6 sm:px-9 py-7 space-y-6 bg-white">
+                    {/* Centered Subtle Brand Logo Watermark */}
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none select-none absolute inset-0 flex items-center justify-center z-0"
+                    >
+                      <div className="w-64 h-64 sm:w-72 sm:h-72 rounded-full overflow-hidden opacity-[0.075] border border-[#E2BF71]/40">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src="/images/nalmara-logo.jpg"
+                          alt=""
+                          className="w-full h-full object-cover scale-[1.34]"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Foreground Content */}
+                    <div className="relative z-10 space-y-6">
+                      {/* Airy 2-Column Metadata Cards */}
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div className="rounded-2xl bg-[#FFFDF8]/85 border border-[#EFE2C6] p-4 space-y-1.5 backdrop-blur-[1px]">
+                          <span className="block text-[9.5px] font-bold uppercase tracking-[0.2em] text-[#9A7228]">
+                            Billed To
+                          </span>
+                          <p className="font-serif font-bold text-base text-[#4A0D3F]">
+                            {activeInvoice.customerName}
+                          </p>
+                          <div className="text-xs text-[#5B4152] space-y-0.5">
+                            <p>
+                              <span className="font-semibold text-[#4A0D3F]">Phone:</span>{' '}
+                              {activeInvoice.customerPhone || 'Counter Walk-in'}
+                            </p>
+                            {activeInvoice.customerGstin && (
+                              <p>
+                                <span className="font-semibold text-[#4A0D3F]">GSTIN:</span>{' '}
+                                <span className="font-mono">{activeInvoice.customerGstin}</span>
+                              </p>
+                            )}
+                          </div>
+                        </div>
+
+                        <div className="rounded-2xl bg-[#FFFDF8]/85 border border-[#EFE2C6] p-4 space-y-1.5 backdrop-blur-[1px]">
+                          <span className="block text-[9.5px] font-bold uppercase tracking-[0.2em] text-[#9A7228]">
+                            Payment &amp; Counter Details
+                          </span>
+                          <div className="text-xs text-[#5B4152] space-y-1.5 pt-0.5">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="font-semibold text-[#4A0D3F]">Handled By</span>
+                              <span className="font-medium truncate">
+                                {activeInvoice.cashierName}
+                              </span>
+                            </div>
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="font-semibold text-[#4A0D3F]">Counter Role</span>
+                              <span className="text-[10px] font-bold uppercase tracking-wider text-[#720156]">
+                                {activeInvoice.cashierRole}
+                              </span>
+                            </div>
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="font-semibold text-[#4A0D3F]">Payment Mode</span>
+                              <span className="px-2.5 py-0.5 rounded-full bg-[#FAF0DD] border border-[#E2BF71] text-[10px] font-bold text-[#720156]">
+                                {activeInvoice.paymentMethod}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Minimalist Latest-Trend Itemized Table */}
+                      <div className="rounded-2xl border border-[#EFE2C6] bg-white/75 overflow-hidden">
+                        <table className="w-full text-left border-collapse">
+                          <thead>
+                            <tr className="bg-[#FAF3E6]/90 border-b border-[#E2BF71]/80 text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#4A0D3F]">
+                              <th className="py-3 px-4 w-12">#</th>
+                              <th className="py-3 px-3">Item Description</th>
+                              <th className="py-3 px-3 text-center w-16">Qty</th>
+                              <th className="py-3 px-3 text-right w-28">Unit Rate</th>
+                              <th className="py-3 px-4 text-right w-32">Amount</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-[#F2E7CF] text-xs">
+                            {activeInvoice.items.map((it, idx) => (
+                              <tr key={idx}>
+                                <td className="py-3.5 px-4 font-mono text-[11px] font-bold text-[#9A7228]">
+                                  {String(idx + 1).padStart(2, '0')}
+                                </td>
+                                <td className="py-3.5 px-3">
+                                  <p className="font-serif font-bold text-[13px] text-[#2B1726]">
+                                    {it.name}
+                                  </p>
+                                  <div className="flex flex-wrap items-center gap-2 mt-0.5">
+                                    <span className="text-[9.5px] font-bold uppercase tracking-wider text-[#720156] bg-[#FAF0DD] px-2 py-0.5 rounded-full">
+                                      {it.itemType}
+                                    </span>
+                                    {it.variantLabel && (
+                                      <span className="text-[10px] font-semibold text-[#4A0D3F] bg-[#FFFDF8] border border-[#E2BF71]/70 px-2 py-0.5 rounded-full">
+                                        {it.variantLabel}
+                                      </span>
+                                    )}
+                                    {(it.variantSku || it.sku) && (
+                                      <span className="font-mono text-[10px] text-[#8A6020]">
+                                        SKU: {it.variantSku || it.sku}
+                                      </span>
+                                    )}
+                                  </div>
+                                </td>
+                                <td className="py-3.5 px-3 text-center font-bold tabular-nums text-[#2B1726]">
+                                  {it.quantity}
+                                </td>
+                                <td className="py-3.5 px-3 text-right whitespace-nowrap tabular-nums text-[#5B4152]">
+                                  {formatCurrency(it.unitPrice)}
+                                </td>
+                                <td className="py-3.5 px-4 text-right whitespace-nowrap tabular-nums font-serif font-bold text-sm text-[#4A0D3F]">
+                                  {formatCurrency(it.lineTotal)}
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+
+                      {/* Split Footer: Notes + Summary Card */}
+                      <div className="grid grid-cols-1 sm:grid-cols-12 gap-5 items-start">
+                        <div className="sm:col-span-6 space-y-3">
+                          {activeInvoice.notes ? (
+                            <div className="rounded-2xl bg-[#FFFDF8]/85 border border-[#EFE2C6] p-3.5 text-xs">
+                              <span className="block text-[9.5px] font-bold uppercase tracking-wider text-[#9A7228] mb-1">
+                                Boutique / Tailoring Notes
+                              </span>
+                              <p className="text-[#4A3243] leading-relaxed">{activeInvoice.notes}</p>
+                            </div>
+                          ) : null}
+
+                          <div className="rounded-2xl bg-[#FAF3E6]/65 border border-[#EFE2C6] p-3.5 text-[11px] text-[#5B4152] space-y-1">
+                            <p className="font-serif font-bold text-[#4A0D3F]">
+                              Atelier Care &amp; Store Hours
+                            </p>
+                            <p>Open Daily: Monday – Sunday • 9:30 AM – 10:00 PM</p>
+                            <p className="text-[10px] text-[#8A6020]">
+                              Complimentary fitting adjustments for bespoke stitching orders.
+                            </p>
+                          </div>
+
+                          <div className="pt-4">
+                            <div className="w-48 border-b border-dashed border-[#C8942D] pb-1" />
+                            <p className="text-[10px] font-bold uppercase tracking-wider text-[#6F4B62] mt-1">
+                              Authorized Signatory • NALMARA FASHION
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="sm:col-span-6 rounded-2xl bg-[#FFFDF8]/90 border-[1.5px] border-[#E2BF71] p-4 space-y-2 text-xs">
+                          <div className="flex justify-between text-[#5B4152]">
+                            <span>Subtotal</span>
+                            <span className="font-semibold tabular-nums text-[#2B1726]">
+                              {formatCurrency(activeInvoice.subtotal)}
+                            </span>
+                          </div>
+                          {activeInvoice.discountAmount > 0 && (
+                            <div className="flex justify-between text-emerald-700">
+                              <span>
+                                Discount (
+                                {activeInvoice.discountType === 'percent'
+                                  ? `${activeInvoice.discountValue}%`
+                                  : 'Flat'}
+                                )
+                              </span>
+                              <span className="font-semibold tabular-nums">
+                                - {formatCurrency(activeInvoice.discountAmount)}
+                              </span>
+                            </div>
+                          )}
+                          {activeInvoice.taxAmount > 0 && (
+                            <div className="flex justify-between text-[#5B4152]">
+                              <span>GST ({activeInvoice.taxRate}%)</span>
+                              <span className="font-semibold tabular-nums text-[#2B1726]">
+                                {formatCurrency(activeInvoice.taxAmount)}
+                              </span>
+                            </div>
+                          )}
+
+                          {/* Royal Plum Grand Total Pill */}
+                          <div className="mt-2 rounded-xl bg-gradient-to-r from-[#4A0D3F] via-[#720156] to-[#3D0231] border border-[#E2BF71] text-[#FCE8A8] px-4 py-3 flex items-center justify-between shadow-sm">
+                            <span className="font-serif font-bold text-sm uppercase tracking-wider">
+                              Grand Total
+                            </span>
+                            <span className="font-serif font-bold text-lg text-white tabular-nums">
+                              {formatCurrency(activeInvoice.grandTotal)}
+                            </span>
+                          </div>
+
+                          {activeInvoice.paymentMethod === 'Cash' && (
+                            <div className="pt-1.5 space-y-1 text-[11px] text-[#5B4152]">
+                              <div className="flex justify-between">
+                                <span>Cash Received</span>
+                                <span className="font-semibold tabular-nums">
+                                  {formatCurrency(activeInvoice.amountReceived)}
+                                </span>
+                              </div>
+                              <div className="flex justify-between">
+                                <span>Change Returned</span>
+                                <span className="font-semibold tabular-nums">
+                                  {formatCurrency(activeInvoice.changeDue)}
+                                </span>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Minimalist Thank-You Footer */}
+                      <div className="pt-4 border-t border-[#EAD9B7] text-center space-y-1">
+                        <p className="font-serif font-bold text-sm text-[#4A0D3F]">
+                          Thank you for shopping at NALMARA FASHION!
+                        </p>
+                        <p className="text-[10.5px] text-[#8A6020]">
+                          Thoothukudi Flagship Boutique • Instagram: @nalmarafashion
+                        </p>
+                      </div>
+                    </div>
+                  </div>
                 </div>
+              ) : (
+                /* --------------------------------------------------------- */
+                /* 80MM CLEAN BOUTIQUE THERMAL RECEIPT LAYOUT                */
+                /* --------------------------------------------------------- */
+                <div className="printable-invoice-area mx-auto max-w-[360px] w-full bg-white rounded-[22px] border-[1.5px] border-[#E2BF71] shadow-[0_18px_42px_-12px_rgba(74,13,63,0.2)] overflow-hidden text-[#2B1726] text-[11.5px]">
+                  {/* Slim Royal Top Accent Bar */}
+                  <div className="h-1 w-full bg-gradient-to-r from-[#4A0D3F] via-[#E2BF71] to-[#720156]" />
 
-                {/* Invoice Metadata */}
-                <div className="grid grid-cols-2 gap-2 pb-3 mb-3 border-b border-[#EEDDBB]">
-                  <div>
-                    <p>
-                      <span className="font-bold">Invoice #:</span> {activeInvoice.invoiceNumber}
-                    </p>
-                    <p>
-                      <span className="font-bold">Customer:</span> {activeInvoice.customerName}
-                    </p>
-                    {activeInvoice.customerPhone && (
-                      <p>
-                        <span className="font-bold">Phone:</span> {activeInvoice.customerPhone}
-                      </p>
-                    )}
-                    {activeInvoice.customerGstin && (
-                      <p>
-                        <span className="font-bold">GSTIN:</span> {activeInvoice.customerGstin}
-                      </p>
-                    )}
-                  </div>
-                  <div className="text-right">
-                    <p>
-                      <span className="font-bold">Date:</span>{' '}
-                      {new Date(activeInvoice.createdAt).toLocaleDateString('en-IN')}
-                    </p>
-                    <p>
-                      <span className="font-bold">Time:</span>{' '}
-                      {new Date(activeInvoice.createdAt).toLocaleTimeString('en-IN', {
-                        hour: '2-digit',
-                        minute: '2-digit',
-                      })}
-                    </p>
-                    <p>
-                      <span className="font-bold">Cashier:</span> {activeInvoice.cashierName}
-                    </p>
-                    <p>
-                      <span className="font-bold">Mode:</span> {activeInvoice.paymentMethod}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Itemized Table */}
-                <table className="w-full text-left border-collapse mb-4">
-                  <thead>
-                    <tr className="border-b border-[#E2BF71] text-[#4A0D3F]">
-                      <th className="py-1.5">Item</th>
-                      <th className="py-1.5 text-center">Qty</th>
-                      <th className="py-1.5 text-right">Rate</th>
-                      <th className="py-1.5 text-right">Amount</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#EEDDBB]/60">
-                    {activeInvoice.items.map((it, idx) => (
-                      <tr key={idx}>
-                        <td className="py-2 pr-2 font-medium">{it.name}</td>
-                        <td className="py-2 text-center">{it.quantity}</td>
-                        <td className="py-2 text-right">{formatCurrency(it.unitPrice)}</td>
-                        <td className="py-2 text-right font-bold">
-                          {formatCurrency(it.lineTotal)}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-
-                {/* Totals */}
-                <div className="border-t-2 border-dashed border-[#E2BF71] pt-3 space-y-1">
-                  <div className="flex justify-between">
-                    <span>Subtotal</span>
-                    <span>{formatCurrency(activeInvoice.subtotal)}</span>
-                  </div>
-                  {activeInvoice.discountAmount > 0 && (
-                    <div className="flex justify-between text-emerald-700">
-                      <span>
-                        Discount (
-                        {activeInvoice.discountType === 'percent'
-                          ? `${activeInvoice.discountValue}%`
-                          : 'Flat'}
-                        )
+                  {/* Neat & Clean White Receipt Header */}
+                  <div className="px-5 pt-5 pb-4 text-center border-b border-[#EAD9B7] bg-white">
+                    <div className="w-12 h-12 rounded-full overflow-hidden border-[1.5px] border-[#D6B676] bg-[#4D013A] mx-auto shadow-xs">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src="/images/nalmara-logo.jpg"
+                        alt="NALMARA FASHION"
+                        className="w-full h-full object-cover scale-[1.34]"
+                      />
+                    </div>
+                    <div className="mt-2 leading-none">
+                      <span className="block font-serif text-lg font-bold tracking-[0.08em] text-[#720156] uppercase">
+                        NALMARA
                       </span>
-                      <span>- {formatCurrency(activeInvoice.discountAmount)}</span>
+                      <span className="block text-[8.5px] font-sans font-semibold tracking-[0.28em] text-[#A28142] uppercase mt-0.5">
+                        FASHION
+                      </span>
                     </div>
-                  )}
-                  {activeInvoice.taxAmount > 0 && (
-                    <div className="flex justify-between">
-                      <span>GST ({activeInvoice.taxRate}%)</span>
-                      <span>{formatCurrency(activeInvoice.taxAmount)}</span>
-                    </div>
-                  )}
-                  <div className="flex justify-between text-base font-serif font-bold text-[#4A0D3F] pt-1.5 border-t border-[#EEDDBB]">
-                    <span>Grand Total</span>
-                    <span>{formatCurrency(activeInvoice.grandTotal)}</span>
+                    <p className="text-[10px] text-[#5B4152] mt-2 leading-snug">
+                      Q4R8+3FC, 3rd Mile, Near Bus Stop, Thoothukudi, 628008
+                    </p>
+                    <p className="text-[10px] text-[#720156] font-medium mt-0.5">
+                      +91 78712 07631 • +91 63831 63609
+                    </p>
+                    <span
+                      className={`inline-block mt-2 px-2.5 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider border ${
+                        activeInvoice.paymentStatus === 'Voided'
+                          ? 'bg-rose-50 text-rose-700 border-rose-200'
+                          : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                      }`}
+                    >
+                      {activeInvoice.paymentStatus === 'Voided'
+                        ? 'VOIDED RECEIPT'
+                        : 'PAID TAX RECEIPT'}
+                    </span>
                   </div>
-                  {activeInvoice.paymentMethod === 'Cash' && (
-                    <>
-                      <div className="flex justify-between text-[11px] text-[#5B4152]">
-                        <span>Cash Received</span>
-                        <span>{formatCurrency(activeInvoice.amountReceived)}</span>
+
+                  {/* Relative Receipt Body with Centered Reduced-Opacity Logo Watermark */}
+                  <div className="relative overflow-hidden p-4 sm:p-5 bg-white">
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none select-none absolute inset-0 flex items-center justify-center z-0"
+                    >
+                      <div className="w-40 h-40 rounded-full overflow-hidden opacity-[0.07]">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src="/images/nalmara-logo.jpg"
+                          alt=""
+                          className="w-full h-full object-cover scale-[1.34]"
+                        />
                       </div>
-                      <div className="flex justify-between text-[11px] text-[#5B4152]">
-                        <span>Change Returned</span>
-                        <span>{formatCurrency(activeInvoice.changeDue)}</span>
+                    </div>
+
+                    <div className="relative z-10 space-y-3.5">
+                      {/* Clean Key-Value Metadata */}
+                      <div className="space-y-1 pb-3 border-b border-dashed border-[#E2BF71] text-[11px]">
+                        <div className="flex items-center justify-between gap-3">
+                          <span className="text-[#6F4B62] font-medium">Invoice #</span>
+                          <span className="font-mono font-bold text-[#4A0D3F] whitespace-nowrap">
+                            {activeInvoice.invoiceNumber}
+                          </span>
+                        </div>
+                        <div className="flex items-center justify-between gap-3">
+                          <span className="text-[#6F4B62] font-medium">Date &amp; Time</span>
+                          <span className="tabular-nums font-medium text-[#2B1726]">
+                            {new Date(activeInvoice.createdAt).toLocaleDateString('en-IN')}{' '}
+                            {new Date(activeInvoice.createdAt).toLocaleTimeString('en-IN', {
+                              hour: '2-digit',
+                              minute: '2-digit',
+                            })}
+                          </span>
+                        </div>
+                        <div className="flex items-center justify-between gap-3">
+                          <span className="text-[#6F4B62] font-medium">Customer</span>
+                          <span className="font-semibold text-[#2B1726] text-right truncate">
+                            {activeInvoice.customerName}
+                          </span>
+                        </div>
+                        {activeInvoice.customerPhone && (
+                          <div className="flex items-center justify-between gap-3">
+                            <span className="text-[#6F4B62] font-medium">Phone</span>
+                            <span className="tabular-nums font-medium text-[#2B1726]">
+                              {activeInvoice.customerPhone}
+                            </span>
+                          </div>
+                        )}
+                        <div className="flex items-center justify-between gap-3">
+                          <span className="text-[#6F4B62] font-medium">Cashier</span>
+                          <span className="font-medium text-[#2B1726] text-right truncate">
+                            {activeInvoice.cashierName}
+                          </span>
+                        </div>
+                        <div className="flex items-center justify-between gap-3">
+                          <span className="text-[#6F4B62] font-medium">Payment</span>
+                          <span className="px-2 py-0.5 rounded-full bg-[#FAF0DD] border border-[#E2BF71]/70 text-[10px] font-bold text-[#720156]">
+                            {activeInvoice.paymentMethod}
+                          </span>
+                        </div>
                       </div>
-                    </>
-                  )}
+
+                      {/* Two-Line-Per-Item Receipt List */}
+                      <div className="space-y-2.5 pb-3 border-b border-dashed border-[#E2BF71]">
+                        <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-[#9A7228]">
+                          <span>Item &amp; Qty × Rate</span>
+                          <span>Amount</span>
+                        </div>
+
+                        {activeInvoice.items.map((it, idx) => (
+                          <div key={idx} className="space-y-0.5">
+                            <p className="font-serif font-bold text-xs text-[#2B1726] leading-snug">
+                              {it.name}
+                            </p>
+                            {it.variantLabel && (
+                              <p className="text-[10px] font-semibold text-[#720156]">
+                                {it.variantLabel}
+                              </p>
+                            )}
+                            <div className="flex items-center justify-between text-[11px]">
+                              <span className="text-[#6F4B62] tabular-nums">
+                                {it.quantity} × {formatCurrency(it.unitPrice)}
+                              </span>
+                              <span className="font-bold text-[#4A0D3F] tabular-nums">
+                                {formatCurrency(it.lineTotal)}
+                              </span>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+
+                      {/* Totals Section */}
+                      <div className="space-y-1.5 text-[11px]">
+                        <div className="flex justify-between text-[#5B4152]">
+                          <span>Subtotal</span>
+                          <span className="font-semibold tabular-nums text-[#2B1726]">
+                            {formatCurrency(activeInvoice.subtotal)}
+                          </span>
+                        </div>
+                        {activeInvoice.discountAmount > 0 && (
+                          <div className="flex justify-between text-emerald-700">
+                            <span>
+                              Discount (
+                              {activeInvoice.discountType === 'percent'
+                                ? `${activeInvoice.discountValue}%`
+                                : 'Flat'}
+                              )
+                            </span>
+                            <span className="font-semibold tabular-nums">
+                              - {formatCurrency(activeInvoice.discountAmount)}
+                            </span>
+                          </div>
+                        )}
+                        {activeInvoice.taxAmount > 0 && (
+                          <div className="flex justify-between text-[#5B4152]">
+                            <span>GST ({activeInvoice.taxRate}%)</span>
+                            <span className="font-semibold tabular-nums text-[#2B1726]">
+                              {formatCurrency(activeInvoice.taxAmount)}
+                            </span>
+                          </div>
+                        )}
+
+                        <div className="mt-2 rounded-xl bg-gradient-to-r from-[#4A0D3F] to-[#720156] border border-[#E2BF71] text-[#FCE8A8] px-3.5 py-2.5 flex items-center justify-between">
+                          <span className="font-serif font-bold text-xs uppercase tracking-wider">
+                            Grand Total
+                          </span>
+                          <span className="font-serif font-bold text-base text-white tabular-nums">
+                            {formatCurrency(activeInvoice.grandTotal)}
+                          </span>
+                        </div>
+
+                        {activeInvoice.paymentMethod === 'Cash' && (
+                          <div className="pt-1 space-y-0.5 text-[10.5px] text-[#5B4152]">
+                            <div className="flex justify-between">
+                              <span>Cash Received</span>
+                              <span className="tabular-nums font-medium">
+                                {formatCurrency(activeInvoice.amountReceived)}
+                              </span>
+                            </div>
+                            <div className="flex justify-between">
+                              <span>Change Returned</span>
+                              <span className="tabular-nums font-medium">
+                                {formatCurrency(activeInvoice.changeDue)}
+                              </span>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+
+                      {activeInvoice.notes && (
+                        <p className="pt-2 border-t border-[#EEDDBB] text-[10.5px] text-[#5B4152]">
+                          <span className="font-bold text-[#4A0D3F]">Notes:</span>{' '}
+                          {activeInvoice.notes}
+                        </p>
+                      )}
+
+                      <div className="text-center pt-3 border-t border-dashed border-[#E2BF71] space-y-0.5 text-[10.5px] text-[#5B4152]">
+                        <p className="font-serif font-bold text-[#4A0D3F]">
+                          Thank you for shopping at NALMARA FASHION!
+                        </p>
+                        <p>Open Daily: Monday – Sunday • 9:30 AM – 10:00 PM</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+      {/* ================================================================= */}
+      {/* SELECT PRODUCT VARIANT MODAL                                      */}
+      {/* ================================================================= */}
+      {variantModalProduct && (() => {
+        const variants = variantModalProduct.variants || [];
+        const hasVariants = variants.length > 0;
+        const selectedVariant = hasVariants
+          ? variants[selectedVariantIdx] || variants[0]
+          : undefined;
+        const attrOptions = getProductAttributeOptions(variantModalProduct);
+
+        const maxStock = selectedVariant
+          ? selectedVariant.stock
+          : variantModalProduct.stock;
+        const activePrice = selectedVariant?.price ?? variantModalProduct.price;
+        const activeImg =
+          selectedVariant?.images?.[0] || variantModalProduct.images?.[0]?.url;
+
+        const customLabel =
+          !hasVariants && attrOptions.length > 0
+            ? attrOptions
+                .map(([k]) => `${k}: ${selectedAttrValues[k] || ''}`)
+                .filter((s) => !s.endsWith(': '))
+                .join(' • ')
+            : undefined;
+
+        return (
+          <div className="fixed inset-0 z-[95] bg-[#1E0017]/70 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto print:hidden">
+            <div className="bg-[#FFFDF9] rounded-[26px] border-2 border-[#E2BF71] shadow-2xl max-w-lg w-full overflow-hidden">
+              <div className="px-6 py-4 bg-gradient-to-r from-[#4A0D3F] via-[#720156] to-[#3D0231] text-white flex items-center justify-between border-b border-[#E2BF71]">
+                <div>
+                  <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-[#FCE8A8]">
+                    <Layers className="w-3.5 h-3.5" />
+                    <span>Select Product Variant</span>
+                  </span>
+                  <h3 className="font-serif font-bold text-lg text-white mt-0.5 line-clamp-1">
+                    {variantModalProduct.name}
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setVariantModalProduct(null)}
+                  className="p-1.5 rounded-full bg-white/10 hover:bg-white/20 text-[#FCE8A8] cursor-pointer"
+                  aria-label="Close variant selector"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="p-5 sm:p-6 space-y-5 text-xs max-h-[78vh] overflow-y-auto">
+                {/* Product Summary Header */}
+                <div className="flex items-center gap-3.5 rounded-2xl bg-[#FAF3E6]/75 border border-[#E2BF71]/70 p-3.5">
+                  <div className="w-16 h-20 rounded-xl bg-white border border-[#E2BF71]/60 overflow-hidden shrink-0">
+                    {activeImg ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={activeImg}
+                        alt={variantModalProduct.name}
+                        className="w-full h-full object-cover object-top"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-[#9A7228]">
+                        <ShoppingBag className="w-5 h-5" />
+                      </div>
+                    )}
+                  </div>
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <p className="font-serif font-bold text-sm text-[#4A0D3F] line-clamp-2">
+                      {variantModalProduct.name}
+                    </p>
+                    <p className="font-mono text-[10.5px] text-[#8A6020]">
+                      SKU: {selectedVariant?.sku || variantModalProduct.sku}
+                    </p>
+                    <div className="flex items-center gap-2.5">
+                      <span className="font-serif font-bold text-base text-[#720156]">
+                        {formatCurrency(activePrice)}
+                      </span>
+                      <span
+                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                          maxStock <= 0
+                            ? 'bg-rose-100 text-rose-700'
+                            : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                        }`}
+                      >
+                        {maxStock <= 0 ? 'Out of Stock' : `Stock: ${maxStock}`}
+                      </span>
+                    </div>
+                  </div>
                 </div>
 
-                {activeInvoice.notes && (
-                  <p className="mt-3 pt-2 border-t border-[#EEDDBB] text-[11px] text-[#5B4152]">
-                    <span className="font-bold">Notes:</span> {activeInvoice.notes}
-                  </p>
+                {/* Explicit Variants List */}
+                {hasVariants ? (
+                  <div className="space-y-2">
+                    <label className="block text-[10.5px] font-bold uppercase tracking-wider text-[#720156]">
+                      Choose Variant ({variants.length})
+                    </label>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      {variants.map((v, vIdx) => {
+                        const isSelected = vIdx === selectedVariantIdx;
+                        const isOut = v.stock <= 0;
+                        const colorHex = v.attributes?.colorHex;
+                        return (
+                          <button
+                            key={v._id || v.sku || vIdx}
+                            type="button"
+                            disabled={isOut}
+                            onClick={() => {
+                              setSelectedVariantIdx(vIdx);
+                              setVariantQty((q) => Math.min(Math.max(1, q), v.stock || 1));
+                            }}
+                            className={`text-left rounded-2xl p-3 border transition-all flex flex-col justify-between gap-1.5 ${
+                              isOut
+                                ? 'bg-gray-50 border-gray-200 opacity-50 cursor-not-allowed'
+                                : isSelected
+                                  ? 'bg-[#FAF0DD] border-2 border-[#720156] shadow-sm cursor-pointer'
+                                  : 'bg-white border-[#E2BF71]/80 hover:border-[#720156] cursor-pointer'
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <div className="flex items-center gap-1.5 min-w-0">
+                                {colorHex && (
+                                  <span
+                                    className="w-3.5 h-3.5 rounded-full border border-black/20 shrink-0"
+                                    style={{ backgroundColor: colorHex }}
+                                  />
+                                )}
+                                <span className="font-serif font-bold text-xs text-[#2B1726] truncate">
+                                  {formatVariantLabel(v)}
+                                </span>
+                              </div>
+                              {isSelected && (
+                                <CheckCircle2 className="w-4 h-4 text-[#720156] shrink-0" />
+                              )}
+                            </div>
+
+                            <div className="flex items-center justify-between text-[10.5px]">
+                              <span className="font-mono text-[#8A6020]">{v.sku}</span>
+                              <div className="flex items-center gap-2">
+                                <span className="font-bold text-[#4A0D3F]">
+                                  {formatCurrency(v.price)}
+                                </span>
+                                <span
+                                  className={`px-1.5 py-0.5 rounded-full text-[9.5px] font-bold ${
+                                    isOut
+                                      ? 'bg-rose-100 text-rose-700'
+                                      : 'bg-emerald-50 text-emerald-700'
+                                  }`}
+                                >
+                                  {isOut ? 'Out' : `${v.stock}`}
+                                </span>
+                              </div>
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ) : (
+                  /* Attribute Options Fallback */
+                  <div className="space-y-3">
+                    {attrOptions.map(([attrKey, values]) => (
+                      <div key={attrKey} className="space-y-1.5">
+                        <label className="block text-[10.5px] font-bold uppercase tracking-wider text-[#720156]">
+                          Select {attrKey}
+                        </label>
+                        <div className="flex flex-wrap gap-2">
+                          {values.map((val) => {
+                            const active = selectedAttrValues[attrKey] === val;
+                            return (
+                              <button
+                                key={val}
+                                type="button"
+                                onClick={() =>
+                                  setSelectedAttrValues((prev) => ({
+                                    ...prev,
+                                    [attrKey]: val,
+                                  }))
+                                }
+                                className={`px-3.5 py-1.5 rounded-full text-xs font-serif font-bold border transition-all cursor-pointer ${
+                                  active
+                                    ? 'bg-gradient-to-b from-[#7B0A60] to-[#4A0238] text-[#FCE8A8] border-[#E7C065] shadow-xs'
+                                    : 'bg-white text-[#4A0D3F] border-[#E2BF71] hover:border-[#720156]'
+                                }`}
+                              >
+                                {val}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
                 )}
 
-                <div className="text-center mt-5 pt-3 border-t border-dashed border-[#E2BF71] text-[11px] text-[#5B4152]">
-                  <p className="font-serif font-bold text-[#4A0D3F]">
-                    Thank you for shopping at NALMARA FASHION!
-                  </p>
-                  <p>Open Daily: Monday – Sunday • 9:30 AM – 10:00 PM</p>
+                {/* Quantity Selector */}
+                <div className="flex items-center justify-between rounded-2xl bg-[#FFFDF8] border border-[#E2BF71]/80 px-4 py-3">
+                  <span className="font-serif font-bold text-xs text-[#4A0D3F]">
+                    Billing Quantity
+                  </span>
+                  <div className="flex items-center gap-2 bg-[#FAF3E6] rounded-xl border border-[#E2BF71]/70 p-1">
+                    <button
+                      type="button"
+                      onClick={() => setVariantQty((q) => Math.max(1, q - 1))}
+                      className="w-7 h-7 rounded-lg hover:bg-white flex items-center justify-center text-[#4A0D3F] cursor-pointer"
+                    >
+                      <Minus className="w-3.5 h-3.5" />
+                    </button>
+                    <span className="w-8 text-center font-bold text-sm text-[#2B1726]">
+                      {variantQty}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setVariantQty((q) => Math.min(Math.max(1, maxStock), q + 1))
+                      }
+                      className="w-7 h-7 rounded-lg hover:bg-white flex items-center justify-center text-[#4A0D3F] cursor-pointer"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+
+                {/* Modal Footer */}
+                <div className="pt-2 flex items-center justify-end gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setVariantModalProduct(null)}
+                    className="px-5 py-2.5 rounded-full border border-[#E2BF71] text-xs font-semibold text-[#4A0D3F] hover:bg-[#FAF3E6] cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    disabled={maxStock <= 0}
+                    onClick={() => {
+                      addProductToBill(
+                        variantModalProduct,
+                        selectedVariant,
+                        customLabel,
+                        variantQty
+                      );
+                      setVariantModalProduct(null);
+                    }}
+                    className="royal-btn-shine px-6 py-2.5 rounded-full bg-gradient-to-r from-[#7B0A60] via-[#5B0446] to-[#3A012C] text-[#FCE8A8] border border-[#E2BF71] text-xs font-serif font-bold uppercase tracking-wider shadow-md hover:brightness-110 disabled:opacity-50 cursor-pointer flex items-center gap-2"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>Add to Bill ({formatCurrency(activePrice * variantQty)})</span>
+                  </button>
                 </div>
               </div>
+            </div>
+          </div>
+        );
+      })()}
+      {/* ================================================================= */}
+      {/* DELETE INVOICE CONFIRMATION MODAL                                 */}
+      {/* ================================================================= */}
+      {deleteInvoiceTarget && (
+        <div className="fixed inset-0 z-[100] bg-black/65 backdrop-blur-xs flex items-center justify-center p-4 print:hidden">
+          <div className="bg-[#FFFDF9] rounded-3xl border-2 border-[#E2BF71] p-6 max-w-sm w-full space-y-4 shadow-2xl">
+            <h3 className="font-serif font-bold text-base text-[#2B1726]">
+              Delete Invoice {deleteInvoiceTarget.invoiceNumber}?
+            </h3>
+            <p className="text-xs text-[#5B4152] leading-relaxed">
+              This will permanently remove{' '}
+              <strong>{deleteInvoiceTarget.invoiceNumber}</strong> (
+              {deleteInvoiceTarget.customerName} •{' '}
+              {formatCurrency(deleteInvoiceTarget.grandTotal)}) from Invoice History.
+              {deleteInvoiceTarget.paymentStatus !== 'Voided'
+                ? ' Linked product stock will be restored automatically.'
+                : ''}
+            </p>
+            <div className="flex justify-end gap-2.5 pt-2">
+              <button
+                type="button"
+                onClick={() => setDeleteInvoiceTarget(null)}
+                className="px-4 py-2 rounded-xl border border-[#E2BF71] text-xs font-semibold text-[#4A0D3F] hover:bg-[#FAF3E6] cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={isDeletingInvoice}
+                onClick={handleDeleteInvoice}
+                className="px-4 py-2 rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold cursor-pointer disabled:opacity-60"
+              >
+                {isDeletingInvoice ? 'Deleting...' : 'Delete Permanently'}
+              </button>
             </div>
           </div>
         </div>

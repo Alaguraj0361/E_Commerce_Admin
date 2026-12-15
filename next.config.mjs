@@ -14,6 +14,15 @@ const adminCsp = [
 
 const nextConfig = {
   poweredByHeader: false,
+  experimental: {
+    optimizePackageImports: ['lucide-react'],
+  },
+  webpack: (config, { dev }) => {
+    if (dev && config.output) {
+      config.output.chunkLoadTimeout = 300000;
+    }
+    return config;
+  },
   images: {
     remotePatterns: [
       {

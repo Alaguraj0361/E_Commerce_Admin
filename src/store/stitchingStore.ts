@@ -135,231 +135,9 @@ const INITIAL_CATEGORIES: StitchingCategory[] = [
   },
 ];
 
-const INITIAL_MEASUREMENTS: StitchingMeasurement[] = [
-  {
-    _id: 'meas-1001',
-    measurementCode: 'MEAS-1001',
-    date: '2026-11-15',
-    customerName: 'Kavitha Ramachandran',
-    customerPhone: '+91 98421 55678',
-    customerEmail: 'kavitha.rc@gmail.com',
-    customerCity: 'Thoothukudi',
-    categorySlug: 'saree-blouse-stitching',
-    categoryName: 'Saree Blouse Stitching',
-    measurements: {
-      bust: '36.5',
-      length: '14.5',
-      shoulder: '14.0',
-      frontNeck: '6.5',
-      backNeck: '9.5',
-      sleeveLength: '10.5',
-      sleeveRound: '12.0',
-      waist: '30.0',
-      openingStyle: 'Back Hook with Dori Tassel',
-    },
-    specialInstructions:
-      'Princess seam cut. Anti-slip shoulder taping required. Extra 2-inch side seam margin for future adjustments.',
-    fitPreference: 'Comfort Fit',
-    unit: 'inches',
-    createdAt: '2026-11-15T10:30:00.000Z',
-  },
-  {
-    _id: 'meas-1002',
-    measurementCode: 'MEAS-1002',
-    date: '2026-11-16',
-    customerName: 'Priya Soundararajan',
-    customerPhone: '+91 94432 87612',
-    customerEmail: 'priya.soundar@yahoo.com',
-    customerCity: 'Chennai',
-    categorySlug: 'bridal-designer-blouses',
-    categoryName: 'Bridal & Designer Blouses (Aari Work)',
-    measurements: {
-      bust: '38.0',
-      length: '15.0',
-      shoulder: '14.5',
-      armhole: '14.0',
-      sleeveLength: '11.0',
-      sleeveRound: '11.5',
-      frontNeck: '7.0',
-      backNeck: '10.5',
-      lowerBand: '32.0',
-      embroideryNotes: 'Full heavy gold zardozi, kundan stones, and peacock motifs on both sleeves & back neck',
-    },
-    specialInstructions:
-      'Muhurtham wedding blouse. Deep pot back with matching silk latkan tassels. Pre-washed pure cotton lining.',
-    fitPreference: 'Snug / Tight Fit',
-    unit: 'inches',
-    createdAt: '2026-11-16T11:45:00.000Z',
-  },
-  {
-    _id: 'meas-1003',
-    measurementCode: 'MEAS-1003',
-    date: '2026-11-17',
-    customerName: 'Ananya & Mother Meenakshi',
-    customerPhone: '+91 78712 07631',
-    customerEmail: 'meenakshi.ananya@gmail.com',
-    customerCity: 'Madurai',
-    categorySlug: 'pavadai-sattai-pattu-pavadai',
-    categoryName: 'Pavadai Sattai & Pattu Pavadai',
-    measurements: {
-      childAge: '6 Years (115 cm)',
-      blouseChest: '26.0',
-      blouseLength: '16.0',
-      skirtLength: '28.5',
-      waist: '24.0',
-      shoulder: '10.5',
-      sleeveLength: '5.5 Puff',
-    },
-    specialInstructions:
-      'Traditional temple golden pattu border at hem. Inside cotton lining must cover all seams so it does not irritate child skin.',
-    fitPreference: 'Comfort Fit',
-    unit: 'inches',
-    createdAt: '2026-11-17T14:20:00.000Z',
-  },
-  {
-    _id: 'meas-1004',
-    measurementCode: 'MEAS-1004',
-    date: '2026-11-18',
-    customerName: 'Deepa Muthukrishnan',
-    customerPhone: '+91 97890 23456',
-    customerCity: 'Tirunelveli',
-    categorySlug: 'kurti-salwar-stitching',
-    categoryName: 'Kurti & Salwar Stitching',
-    measurements: {
-      bust: '40.0',
-      waist: '35.0',
-      hip: '43.0',
-      kurtiLength: '43.0',
-      pantLength: '38.5',
-      pantWaist: '34 Elastic',
-      shoulder: '15.0',
-      sleeveLength: '16.5',
-    },
-    specialInstructions: 'Straight cut side slit kurti with contrast potli buttons on front placket. Cigarette pant with pocket.',
-    fitPreference: 'Standard Fit',
-    unit: 'inches',
-    createdAt: '2026-11-18T09:10:00.000Z',
-  },
-];
+const INITIAL_MEASUREMENTS: StitchingMeasurement[] = [];
 
-const INITIAL_DISPATCH_ORDERS: StitchingDispatchOrder[] = [
-  {
-    _id: 'stitch-2001',
-    stitchingOrderNumber: 'STITCH-2001',
-    date: '2026-11-15',
-    customerName: 'Kavitha Ramachandran',
-    customerPhone: '+91 98421 55678',
-    customerAddress: '42, Beach Road, Millerpuram, Thoothukudi - 628008',
-    categorySlug: 'saree-blouse-stitching',
-    categoryName: 'Saree Blouse Stitching',
-    measurementId: 'meas-1001',
-    measurementCode: 'MEAS-1001',
-    measurementSummary: 'Bust: 36.5", Length: 14.5", Back: 9.5"',
-    estimatedDispatchDate: '2026-11-19',
-    actualDispatchDate: undefined,
-    additionalInformation:
-      'Customer dropped off pink Kanchipuram saree blouse bit with antique zari border. Princess cut requested with contrast gold piping.',
-    liningType: 'Pure Mulmul Cotton (Pre-Washed)',
-    fabricProvidedBy: 'Customer Provided',
-    assignedTailor: 'Master Murugan (Atelier 1)',
-    priority: 'Normal',
-    status: 'Ready for Dispatch',
-    stitchingCharge: 550,
-    advancePaid: 300,
-    balanceDue: 250,
-    courierPartner: 'Local Store Pickup',
-    trackingNumber: 'LOCAL-TTN-PICKUP',
-    notes: 'Trial fitting approved on 18th Nov. Ironed and placed in royal Nalmara gift box.',
-    createdAt: '2026-11-15T11:00:00.000Z',
-  },
-  {
-    _id: 'stitch-2002',
-    stitchingOrderNumber: 'STITCH-2002',
-    date: '2026-11-16',
-    customerName: 'Priya Soundararajan',
-    customerPhone: '+91 94432 87612',
-    customerAddress: '15, 2nd Main Road, Anna Nagar West, Chennai - 600040',
-    categorySlug: 'bridal-designer-blouses',
-    categoryName: 'Bridal & Designer Blouses (Aari Work)',
-    measurementId: 'meas-1002',
-    measurementCode: 'MEAS-1002',
-    measurementSummary: 'Bust: 38.0", Length: 15.0", Back: 10.5"',
-    estimatedDispatchDate: '2026-11-22',
-    actualDispatchDate: undefined,
-    additionalInformation:
-      'Maroon bridal raw silk blouse. Full elbow sleeve heavy Aari zardozi embroidery with jhumka hangings. Deep pot back.',
-    liningType: 'Heavy Pure Silk Crepe & Cotton',
-    fabricProvidedBy: 'Purchased with Saree',
-    assignedTailor: 'Master Selvam (Aari Embroidery Unit)',
-    priority: 'Urgent Wedding VIP',
-    status: 'Embroidery / Aari',
-    stitchingCharge: 2400,
-    advancePaid: 1500,
-    balanceDue: 900,
-    courierPartner: 'ST Courier Express',
-    trackingNumber: 'STC984210982',
-    notes: 'Wedding on Nov 28th. Aari tracing complete, zardozi work 60% done. Must dispatch by 22nd Nov.',
-    createdAt: '2026-11-16T12:00:00.000Z',
-  },
-  {
-    _id: 'stitch-2003',
-    stitchingOrderNumber: 'STITCH-2003',
-    date: '2026-11-17',
-    customerName: 'Ananya & Mother Meenakshi',
-    customerPhone: '+91 78712 07631',
-    customerAddress: '88, North Veli Street, Simmakkal, Madurai - 625001',
-    categorySlug: 'pavadai-sattai-pattu-pavadai',
-    categoryName: 'Pavadai Sattai & Pattu Pavadai',
-    measurementId: 'meas-1003',
-    measurementCode: 'MEAS-1003',
-    measurementSummary: 'Age 6Y, Chest: 26", Skirt: 28.5"',
-    estimatedDispatchDate: '2026-11-20',
-    actualDispatchDate: undefined,
-    additionalInformation:
-      'Yellow & magenta traditional pattu pavadai with big peacock border. Soft cotton lining throughout so child is comfortable all day.',
-    liningType: 'Soft 100% Breathable Cotton',
-    fabricProvidedBy: 'Store Fabric',
-    assignedTailor: 'Master Vasanth (Kids Atelier)',
-    priority: 'Express (48h)',
-    status: 'Stitching In Progress',
-    stitchingCharge: 750,
-    advancePaid: 750,
-    balanceDue: 0,
-    courierPartner: 'The Professional Couriers',
-    trackingNumber: 'TPC7654321',
-    notes: 'Full payment received. Cutting completed. Final hem finishing underway.',
-    createdAt: '2026-11-17T15:00:00.000Z',
-  },
-  {
-    _id: 'stitch-2004',
-    stitchingOrderNumber: 'STITCH-2004',
-    date: '2026-11-18',
-    customerName: 'Deepa Muthukrishnan',
-    customerPhone: '+91 97890 23456',
-    customerAddress: '12, South Car Street, Palayamkottai, Tirunelveli - 627002',
-    categorySlug: 'kurti-salwar-stitching',
-    categoryName: 'Kurti & Salwar Stitching',
-    measurementId: 'meas-1004',
-    measurementCode: 'MEAS-1004',
-    measurementSummary: 'Bust: 40", Length: 43", Pant: 38.5"',
-    estimatedDispatchDate: '2026-11-21',
-    actualDispatchDate: undefined,
-    additionalInformation:
-      'Chanderi silk kurti with santoon cigarette pants. Potli button detail on front neckline and sleeves.',
-    liningType: 'Soft Cotton Mulmul',
-    fabricProvidedBy: 'Customer Provided',
-    assignedTailor: 'Master Murugan (Atelier 1)',
-    priority: 'Normal',
-    status: 'Pattern Cutting',
-    stitchingCharge: 600,
-    advancePaid: 300,
-    balanceDue: 300,
-    courierPartner: 'DTDC Express',
-    trackingNumber: '',
-    notes: 'Fabric inspected and pre-shrunk. Pattern drafted on cutting table.',
-    createdAt: '2026-11-18T10:00:00.000Z',
-  },
-];
+const INITIAL_DISPATCH_ORDERS: StitchingDispatchOrder[] = [];
 
 interface StitchingState {
   categories: StitchingCategory[];
@@ -405,7 +183,7 @@ interface StitchingState {
   resetToDefaults: () => void;
 }
 
-const STORAGE_KEY = 'nalmara_stitching_atelier_v1';
+const STORAGE_KEY = 'nalmara_stitching_atelier_v2';
 
 function loadStoredState() {
   if (typeof window === 'undefined') {
@@ -417,6 +195,7 @@ function loadStoredState() {
   }
 
   try {
+    localStorage.removeItem('nalmara_stitching_atelier_v1');
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
@@ -425,14 +204,8 @@ function loadStoredState() {
           Array.isArray(parsed.categories) && parsed.categories.length > 0
             ? parsed.categories
             : INITIAL_CATEGORIES,
-        measurements:
-          Array.isArray(parsed.measurements) && parsed.measurements.length > 0
-            ? parsed.measurements
-            : INITIAL_MEASUREMENTS,
-        dispatchOrders:
-          Array.isArray(parsed.dispatchOrders) && parsed.dispatchOrders.length > 0
-            ? parsed.dispatchOrders
-            : INITIAL_DISPATCH_ORDERS,
+        measurements: Array.isArray(parsed.measurements) ? parsed.measurements : [],
+        dispatchOrders: Array.isArray(parsed.dispatchOrders) ? parsed.dispatchOrders : [],
       };
     }
   } catch (err) {
@@ -492,14 +265,9 @@ export const useStitchingStore = create<StitchingState>((set, get) => {
         const res = await api.get('/stitching/measurements');
         if (res.data?.success && Array.isArray(res.data.data)) {
           set((state) => {
-            const serverMeas: StitchingMeasurement[] = res.data.data;
-            const serverCodes = new Set(serverMeas.map((m) => m.measurementCode));
-            const merged = [
-              ...serverMeas,
-              ...state.measurements.filter((m) => !serverCodes.has(m.measurementCode)),
-            ];
-            persistState({ ...state, measurements: merged });
-            return { measurements: merged, isLoading: false };
+            const measurements: StitchingMeasurement[] = res.data.data;
+            persistState({ ...state, measurements });
+            return { measurements, isLoading: false };
           });
           return;
         }
@@ -516,14 +284,9 @@ export const useStitchingStore = create<StitchingState>((set, get) => {
         const res = await api.get('/stitching/dispatch-orders');
         if (res.data?.success && Array.isArray(res.data.data)) {
           set((state) => {
-            const serverOrders: StitchingDispatchOrder[] = res.data.data;
-            const serverOrderNums = new Set(serverOrders.map((o) => o.stitchingOrderNumber));
-            const merged = [
-              ...serverOrders,
-              ...state.dispatchOrders.filter((o) => !serverOrderNums.has(o.stitchingOrderNumber)),
-            ];
-            persistState({ ...state, dispatchOrders: merged });
-            return { dispatchOrders: merged, isLoading: false };
+            const dispatchOrders: StitchingDispatchOrder[] = res.data.data;
+            persistState({ ...state, dispatchOrders });
+            return { dispatchOrders, isLoading: false };
           });
           return;
         }
