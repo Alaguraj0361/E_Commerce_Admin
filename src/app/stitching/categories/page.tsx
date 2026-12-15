@@ -198,7 +198,7 @@ export default function StitchingCategoriesPage() {
             </div>
           </div>
           <div className="mt-3 flex items-baseline gap-2">
-            <p className="text-3xl font-serif font-bold tracking-tight text-[#4A0D3F]">
+            <p className="text-3xl font-sans font-bold tabular-nums tracking-tight text-[#4A0D3F]">
               {categories.length}
             </p>
             <span className="text-xs text-[#6F4B62]">stitching categories</span>
@@ -216,7 +216,7 @@ export default function StitchingCategoriesPage() {
             </div>
           </div>
           <div className="mt-3 flex items-baseline gap-2">
-            <p className="text-3xl font-serif font-bold tracking-tight text-emerald-700">
+            <p className="text-3xl font-sans font-bold tabular-nums tracking-tight text-emerald-700">
               {categories.filter((c) => c.isActive).length}
             </p>
             <span className="text-xs text-[#6F4B62]">active categories</span>
@@ -234,7 +234,7 @@ export default function StitchingCategoriesPage() {
             </div>
           </div>
           <div className="mt-3 flex items-baseline gap-2">
-            <p className="text-3xl font-serif font-bold tracking-tight text-[#4A0D3F]">
+            <p className="text-3xl font-sans font-bold tabular-nums tracking-tight text-[#4A0D3F]">
               {categories.filter((c) => !c.isActive).length}
             </p>
             <span className="text-xs text-[#6F4B62]">inactive categories</span>
@@ -252,7 +252,7 @@ export default function StitchingCategoriesPage() {
             </div>
           </div>
           <div className="mt-3 flex items-baseline gap-2">
-            <p className="text-3xl font-serif font-bold tracking-tight text-[#4A0D3F]">
+            <p className="text-3xl font-sans font-bold tabular-nums tracking-tight text-[#4A0D3F]">
               {categories.reduce((acc, c) => acc + (c.fields?.length || 0), 0)}
             </p>
             <span className="text-xs text-[#6F4B62]">measurement parameters</span>
@@ -309,7 +309,7 @@ export default function StitchingCategoriesPage() {
                 </div>
 
                 <span
-                  className={`shrink-0 px-2.5 py-0.5 rounded-full text-[10px] font-serif font-bold uppercase tracking-wider ${
+                  className={`shrink-0 px-2.5 py-0.5 rounded-full text-[10px] font-sans font-bold uppercase tracking-wider ${
                     cat.isActive
                       ? 'bg-emerald-50 text-emerald-800 border border-emerald-300'
                       : 'bg-[#FAF3E6] text-[#5B4152] border border-[#E2BF71]/75'
@@ -332,7 +332,7 @@ export default function StitchingCategoriesPage() {
             {/* Measurement Fields Preview */}
             <div className="p-6 bg-gradient-to-b from-white to-[#FAF8F5] space-y-3 flex-1">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-serif font-bold text-[#8A6020] flex items-center gap-1.5">
+                <span className="font-sans font-bold text-[#8A6020] flex items-center gap-1.5">
                   <Ruler className="w-3.5 h-3.5 text-[#E2BF71]" />
                   <span>Configured Dynamic Template Fields</span>
                 </span>
@@ -352,7 +352,7 @@ export default function StitchingCategoriesPage() {
                   </span>
                 ))}
                 {(cat.fields?.length || 0) > 6 && (
-                  <span className="px-2.5 py-1 rounded-lg text-[10.5px] font-serif font-bold bg-[#FAF0DD] text-[#8A6020] border border-[#E2BF71]/50">
+                  <span className="px-2.5 py-1 rounded-lg text-[10.5px] font-sans font-bold bg-[#FAF0DD] text-[#8A6020] border border-[#E2BF71]/50">
                     +{cat.fields.length - 6} more
                   </span>
                 )}
@@ -364,14 +364,14 @@ export default function StitchingCategoriesPage() {
               <div className="flex items-center gap-3">
                 <Link
                   href={`/stitching/measurements?category=${cat.slug}`}
-                  className="text-xs font-serif font-bold text-[#8A6020] hover:text-[#2B1726] underline"
+                  className="text-xs font-sans font-bold text-[#8A6020] hover:text-[#2B1726] underline"
                 >
                   Measurements
                 </Link>
                 <span className="text-[#E2BF71]">•</span>
                 <Link
                   href={`/stitching/dispatch?category=${cat.slug}`}
-                  className="text-xs font-serif font-bold text-[#8A6020] hover:text-[#2B1726] underline"
+                  className="text-xs font-sans font-bold text-[#8A6020] hover:text-[#2B1726] underline"
                 >
                   Dispatch List
                 </Link>
@@ -410,7 +410,7 @@ export default function StitchingCategoriesPage() {
           <div className="pt-2">
             <button
               onClick={openCreateModal}
-              className="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-[#FFF6D6] via-[#FFE59E] to-[#E2BF71] text-[#2B1726] text-xs font-serif font-black uppercase tracking-wider shadow-md hover:scale-105 transition-all"
+              className="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-[#FFF6D6] via-[#FFE59E] to-[#E2BF71] text-[#2B1726] text-xs font-sans font-black uppercase tracking-wider shadow-md hover:scale-105 transition-all"
             >
               + Create Category
             </button>
@@ -450,7 +450,7 @@ export default function StitchingCategoriesPage() {
           <div className="bg-[#FFFDF9] rounded-3xl border-2 border-[#E2BF71] max-w-2xl w-full my-8 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
             <div className="p-6 bg-gradient-to-r from-[#4A0D3F] via-[#720156] to-[#3D0231] text-[#FFFDF9] flex items-center justify-between border-b-2 border-[#E2BF71]">
               <div>
-                <span className="text-[10px] font-serif font-bold uppercase tracking-widest text-[#FCE8A8]">
+                <span className="text-[10px] font-sans font-bold uppercase tracking-widest text-[#FCE8A8]">
                   Stitching Master Database
                 </span>
                 <h2 className="text-xl font-serif font-bold text-white">
@@ -469,7 +469,7 @@ export default function StitchingCategoriesPage() {
             <form onSubmit={handleSave} className="p-6 space-y-5 overflow-y-auto flex-1 text-xs">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block font-serif font-bold text-[#2B1726] mb-1.5">
+                  <label className="block font-sans font-bold text-[#2B1726] mb-1.5">
                     Category Name *
                   </label>
                   <input
@@ -483,7 +483,7 @@ export default function StitchingCategoriesPage() {
                 </div>
 
                 <div>
-                  <label className="block font-serif font-bold text-[#2B1726] mb-1.5">
+                  <label className="block font-sans font-bold text-[#2B1726] mb-1.5">
                     Category Slug *
                   </label>
                   <input
@@ -498,7 +498,7 @@ export default function StitchingCategoriesPage() {
               </div>
 
               <div>
-                <label className="block font-serif font-bold text-[#2B1726] mb-1.5">
+                <label className="block font-sans font-bold text-[#2B1726] mb-1.5">
                   Description / Service Scope
                 </label>
                 <textarea
@@ -513,7 +513,7 @@ export default function StitchingCategoriesPage() {
               <div className="rounded-2xl bg-[#FAF3E6]/70 border border-[#E2BF71]/80 px-4 py-3.5">
                 <label className="flex items-center justify-between gap-3 cursor-pointer">
                   <div>
-                    <span className="block font-serif font-bold text-xs text-[#2B1726]">
+                    <span className="block font-sans font-bold text-xs text-[#2B1726]">
                       Category Active
                     </span>
                     <span className="block text-[11px] text-[#5B4152] mt-0.5">
@@ -545,7 +545,7 @@ export default function StitchingCategoriesPage() {
                   <button
                     type="button"
                     onClick={handleAddField}
-                    className="px-3 py-1.5 rounded-xl bg-[#FAF0DD] border border-[#E2BF71] text-xs font-serif font-bold text-[#8A6020] hover:bg-[#FFE59E] flex items-center gap-1 cursor-pointer transition-colors"
+                    className="px-3 py-1.5 rounded-xl bg-[#FAF0DD] border border-[#E2BF71] text-xs font-sans font-bold text-[#8A6020] hover:bg-[#FFE59E] flex items-center gap-1 cursor-pointer transition-colors"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Add Field</span>
@@ -596,7 +596,7 @@ export default function StitchingCategoriesPage() {
                 </button>
                 <button
                   type="submit"
-                  className="px-6 py-2.5 rounded-2xl bg-gradient-to-r from-[#7B0A60] via-[#5B0446] to-[#3A012C] text-[#FCE8A8] border border-[#E2BF71] text-xs font-serif font-bold uppercase tracking-wider shadow-md hover:brightness-110 cursor-pointer transition-all"
+                  className="px-6 py-2.5 rounded-2xl bg-gradient-to-r from-[#7B0A60] via-[#5B0446] to-[#3A012C] text-[#FCE8A8] border border-[#E2BF71] text-xs font-sans font-bold uppercase tracking-wider shadow-md hover:brightness-110 cursor-pointer transition-all"
                 >
                   {editingCategory ? 'Update Category' : 'Save Category'}
                 </button>

@@ -270,7 +270,7 @@ export default function UsersAndRolesPage() {
                   <Lock className="w-4 h-4 text-rose-600 shrink-0" />
                 )}
               </div>
-              <p className="mt-3 text-2xl font-serif font-bold text-[#4A0D3F]">
+              <p className="mt-3 text-2xl font-sans font-bold tabular-nums text-[#4A0D3F]">
                 {counts[r] ?? 0}
               </p>
               <p className="text-[10.5px] text-[#6F4B62] font-medium mt-0.5 truncate">
@@ -287,7 +287,7 @@ export default function UsersAndRolesPage() {
           <button
             type="button"
             onClick={() => setRoleFilter('all')}
-            className={`px-3.5 py-1.5 rounded-full text-xs font-serif font-bold transition-all cursor-pointer border ${
+            className={`px-3.5 py-1.5 rounded-full text-xs font-sans font-bold transition-all cursor-pointer border ${
               roleFilter === 'all'
                 ? 'bg-gradient-to-b from-[#7B0A60] to-[#4A0238] text-[#FCE8A8] border-[#E7C065] shadow-sm'
                 : 'bg-[#FFFDF8] text-[#4A0D3F] border-[#E2BF71]/80 hover:border-[#720156]'
@@ -300,7 +300,7 @@ export default function UsersAndRolesPage() {
               key={r}
               type="button"
               onClick={() => setRoleFilter(r)}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-serif font-bold transition-all cursor-pointer border ${
+              className={`px-3.5 py-1.5 rounded-full text-xs font-sans font-bold transition-all cursor-pointer border ${
                 roleFilter === r
                   ? 'bg-gradient-to-b from-[#7B0A60] to-[#4A0238] text-[#FCE8A8] border-[#E7C065] shadow-sm'
                   : 'bg-[#FFFDF8] text-[#4A0D3F] border-[#E2BF71]/80 hover:border-[#720156]'
@@ -368,11 +368,11 @@ export default function UsersAndRolesPage() {
                     >
                       <td className="py-3.5 px-5">
                         <div className="flex items-center gap-3">
-                          <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#720156] to-[#3D0231] text-[#FCE8A8] border border-[#E2BF71] flex items-center justify-center font-serif font-bold text-xs shrink-0">
+                          <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#720156] to-[#3D0231] text-[#FCE8A8] border border-[#E2BF71] flex items-center justify-center font-sans font-bold text-xs shrink-0">
                             {u.firstName?.[0] || 'U'}
                           </div>
                           <div className="min-w-0">
-                            <p className="font-serif font-bold text-sm text-[#2B1726] flex items-center gap-1.5">
+                            <p className="font-sans font-bold text-sm text-[#2B1726] flex items-center gap-1.5">
                               <span className="truncate">
                                 {u.firstName} {u.lastName}
                               </span>
@@ -500,7 +500,7 @@ export default function UsersAndRolesPage() {
           <div className="bg-[#FFFDF9] rounded-3xl border-2 border-[#E2BF71] max-w-xl w-full my-8 shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
             <div className="p-6 bg-gradient-to-r from-[#4A0D3F] via-[#720156] to-[#3D0231] text-[#FFFDF9] flex items-center justify-between border-b-2 border-[#E2BF71]">
               <div>
-                <span className="text-[10px] font-serif font-bold uppercase tracking-widest text-[#FCE8A8] flex items-center gap-1.5">
+                <span className="text-[10px] font-sans font-bold uppercase tracking-widest text-[#FCE8A8] flex items-center gap-1.5">
                   <UserCog className="w-3.5 h-3.5" />
                   <span>Staff &amp; Role Management</span>
                 </span>
@@ -520,7 +520,7 @@ export default function UsersAndRolesPage() {
             <form onSubmit={handleSaveUser} className="p-6 space-y-4 overflow-y-auto flex-1 text-xs">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block font-serif font-bold text-[#2B1726] mb-1.5">
+                  <label className="block font-sans font-bold text-[#2B1726] mb-1.5">
                     First Name *
                   </label>
                   <input
@@ -533,7 +533,7 @@ export default function UsersAndRolesPage() {
                   />
                 </div>
                 <div>
-                  <label className="block font-serif font-bold text-[#2B1726] mb-1.5">
+                  <label className="block font-sans font-bold text-[#2B1726] mb-1.5">
                     Last Name *
                   </label>
                   <input
@@ -549,7 +549,7 @@ export default function UsersAndRolesPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block font-serif font-bold text-[#2B1726] mb-1.5">
+                  <label className="block font-sans font-bold text-[#2B1726] mb-1.5">
                     Email Address *
                   </label>
                   <input
@@ -562,7 +562,7 @@ export default function UsersAndRolesPage() {
                   />
                 </div>
                 <div>
-                  <label className="block font-serif font-bold text-[#2B1726] mb-1.5">
+                  <label className="block font-sans font-bold text-[#2B1726] mb-1.5">
                     Phone Number
                   </label>
                   <input
@@ -577,7 +577,7 @@ export default function UsersAndRolesPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block font-serif font-bold text-[#2B1726] mb-1.5">
+                  <label className="block font-sans font-bold text-[#2B1726] mb-1.5">
                     Assigned Role *
                   </label>
                   <select
@@ -594,7 +594,7 @@ export default function UsersAndRolesPage() {
                 </div>
 
                 <div>
-                  <label className="block font-serif font-bold text-[#2B1726] mb-1.5">
+                  <label className="block font-sans font-bold text-[#2B1726] mb-1.5">
                     {editingUser ? 'Reset Password (Optional)' : 'Login Password *'}
                   </label>
                   <div className="relative">
@@ -627,7 +627,7 @@ export default function UsersAndRolesPage() {
                 }`}
               >
                 <div className="flex items-center justify-between gap-2 mb-1.5">
-                  <span className="font-serif font-bold text-xs text-[#4A0D3F] flex items-center gap-1.5">
+                  <span className="font-sans font-bold text-xs text-[#4A0D3F] flex items-center gap-1.5">
                     {selectedRoleMeta.adminPanelAllowed ? (
                       <ShieldCheck className="w-4 h-4 text-emerald-700" />
                     ) : (
@@ -665,7 +665,7 @@ export default function UsersAndRolesPage() {
               <div className="rounded-2xl bg-[#FAF3E6]/70 border border-[#E2BF71]/80 px-4 py-3">
                 <label className="flex items-center justify-between gap-3 cursor-pointer">
                   <div>
-                    <span className="block font-serif font-bold text-xs text-[#2B1726]">
+                    <span className="block font-sans font-bold text-xs text-[#2B1726]">
                       Account Active
                     </span>
                     <span className="block text-[11px] text-[#5B4152] mt-0.5">
@@ -694,7 +694,7 @@ export default function UsersAndRolesPage() {
                 <button
                   type="submit"
                   disabled={isSaving}
-                  className="px-6 py-2.5 rounded-2xl bg-gradient-to-r from-[#7B0A60] via-[#5B0446] to-[#3A012C] text-[#FCE8A8] border border-[#E2BF71] text-xs font-serif font-bold uppercase tracking-wider shadow-md hover:brightness-110 disabled:opacity-60 cursor-pointer flex items-center gap-2"
+                  className="px-6 py-2.5 rounded-2xl bg-gradient-to-r from-[#7B0A60] via-[#5B0446] to-[#3A012C] text-[#FCE8A8] border border-[#E2BF71] text-xs font-sans font-bold uppercase tracking-wider shadow-md hover:brightness-110 disabled:opacity-60 cursor-pointer flex items-center gap-2"
                 >
                   {isSaving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                   <span>{editingUser ? 'Update Account' : 'Create Account'}</span>

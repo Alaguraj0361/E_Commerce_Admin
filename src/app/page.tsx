@@ -165,7 +165,7 @@ export default function AdminDashboardPage() {
                   <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                 </div>
               </div>
-              <span className="text-lg sm:text-xl font-serif font-bold text-[#4A0D3F] tracking-tight">
+              <span className="text-lg sm:text-xl font-sans font-bold tabular-nums text-[#4A0D3F] tracking-tight">
                 {stat.value}
               </span>
             </div>

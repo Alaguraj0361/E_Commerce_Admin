@@ -310,7 +310,7 @@ function MeasurementsContent() {
             </div>
           </div>
           <div className="mt-3 flex items-baseline gap-2">
-            <p className="text-3xl font-serif font-bold tracking-tight text-[#4A0D3F]">
+            <p className="text-3xl font-sans font-bold tabular-nums tracking-tight text-[#4A0D3F]">
               {measurements.length}
             </p>
             <span className="text-xs text-[#6F4B62]">stored client cards</span>
@@ -328,7 +328,7 @@ function MeasurementsContent() {
             </div>
           </div>
           <div className="mt-3 flex items-baseline gap-2">
-            <p className="text-3xl font-serif font-bold tracking-tight text-[#4A0D3F]">
+            <p className="text-3xl font-sans font-bold tabular-nums tracking-tight text-[#4A0D3F]">
               {categories.length}
             </p>
             <span className="text-xs text-[#6F4B62]">custom fitting templates</span>
@@ -346,7 +346,7 @@ function MeasurementsContent() {
             </div>
           </div>
           <div className="mt-3 flex items-baseline gap-2">
-            <p className="text-3xl font-serif font-bold tracking-tight text-[#4A0D3F]">
+            <p className="text-3xl font-sans font-bold tracking-tight text-[#4A0D3F]">
               Inches (&quot;)
             </p>
             <span className="text-xs text-[#6F4B62]">atelier precision</span>
@@ -364,7 +364,7 @@ function MeasurementsContent() {
             </div>
           </div>
           <div className="mt-3 flex items-baseline gap-2">
-            <p className="text-3xl font-serif font-bold tracking-tight text-emerald-700">
+            <p className="text-3xl font-sans font-bold tabular-nums tracking-tight text-emerald-700">
               100%
             </p>
             <span className="text-xs text-[#6F4B62]">deep-linked to dispatch</span>
@@ -438,7 +438,7 @@ function MeasurementsContent() {
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs min-w-[1240px]">
             <thead>
-              <tr className="bg-gradient-to-r from-[#3D0231] via-[#580142] to-[#3D0231] text-[#FCE8A8] border-b-2 border-[#E2BF71] font-serif uppercase tracking-[0.14em] text-[11px] shadow-sm">
+              <tr className="bg-gradient-to-r from-[#3D0231] via-[#580142] to-[#3D0231] text-[#FCE8A8] border-b-2 border-[#E2BF71] font-sans uppercase tracking-[0.14em] text-[11px] shadow-sm">
                 <th className="py-4 px-5 font-bold w-[160px]">Code / Date</th>
                 <th className="py-4 px-5 font-bold w-[250px]">Customer Details</th>
                 <th className="py-4 px-5 font-bold w-[200px]">Garment Category</th>
@@ -485,7 +485,7 @@ function MeasurementsContent() {
                     {/* Customer Info */}
                     <td className="py-4 px-5 align-top">
                       <div className="flex items-start gap-3">
-                        <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#720156] via-[#9E0277] to-[#4A0D3F] text-[#FCE8A8] border-2 border-[#E2BF71] flex items-center justify-center font-serif font-black text-xs shadow-sm shrink-0 mt-0.5">
+                        <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#720156] via-[#9E0277] to-[#4A0D3F] text-[#FCE8A8] border-2 border-[#E2BF71] flex items-center justify-center font-sans font-black text-xs shadow-sm shrink-0 mt-0.5">
                           {getInitials(m.customerName)}
                         </div>
 
@@ -522,7 +522,7 @@ function MeasurementsContent() {
                     {/* Garment Category */}
                     <td className="py-4 px-5 align-top">
                       <div className="space-y-1">
-                        <span className="inline-flex items-center gap-1.5 font-serif font-bold text-xs text-[#2B1726] bg-[#FAF0DD] px-3 py-1 rounded-full border border-[#E2BF71]/60 shadow-2xs">
+                        <span className="inline-flex items-center gap-1.5 font-sans font-bold text-xs text-[#2B1726] bg-[#FAF0DD] px-3 py-1 rounded-full border border-[#E2BF71]/60 shadow-2xs">
                           <Scissors className="w-3 h-3 text-[#8A6020]" />
                           <span>{m.categoryName}</span>
                         </span>
@@ -561,7 +561,7 @@ function MeasurementsContent() {
                     {/* Fit / Unit */}
                     <td className="py-4 px-5 align-top">
                       <div className="space-y-1">
-                        <span className="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-serif font-bold uppercase tracking-wider bg-[#FAF0DD] text-[#8A6020] border border-[#E2BF71]/60">
+                        <span className="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-sans font-bold uppercase tracking-wider bg-[#FAF0DD] text-[#8A6020] border border-[#E2BF71]/60">
                           {m.fitPreference || 'Standard'}
                         </span>
                         <div className="text-[11px] text-[#5B4152] font-mono">
@@ -623,7 +623,7 @@ function MeasurementsContent() {
             <div className="pt-2">
               <button
                 onClick={openCreateModal}
-                className="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-[#FFF6D6] via-[#FFE59E] to-[#E2BF71] text-[#2B1726] text-xs font-serif font-black uppercase tracking-wider shadow-md hover:scale-105 transition-all"
+                className="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-[#FFF6D6] via-[#FFE59E] to-[#E2BF71] text-[#2B1726] text-xs font-sans font-black uppercase tracking-wider shadow-md hover:scale-105 transition-all"
               >
                 + Record First Measurement
               </button>
@@ -660,8 +660,8 @@ function MeasurementsContent() {
               {/* Category & Contact Banner */}
               <div className="bg-[#FAF0DD]/70 p-4 rounded-2xl border border-[#E2BF71]/50 flex items-center justify-between">
                 <div>
-                  <span className="text-[10px] uppercase font-serif font-bold text-[#8A6020]">Category</span>
-                  <p className="font-serif font-bold text-base text-[#2B1726] mt-0.5">
+                  <span className="text-[10px] uppercase font-sans font-bold text-[#8A6020]">Category</span>
+                  <p className="font-sans font-bold text-base text-[#2B1726] mt-0.5">
                     {viewingMeasurement.categoryName}
                   </p>
                   <p className="text-xs text-[#5B4152] mt-0.5 font-mono">
@@ -669,8 +669,8 @@ function MeasurementsContent() {
                   </p>
                 </div>
                 <div className="text-right">
-                  <span className="text-[10px] uppercase font-serif font-bold text-[#8A6020]">Fit & Unit</span>
-                  <p className="font-serif font-bold text-xs text-[#2B1726]">
+                  <span className="text-[10px] uppercase font-sans font-bold text-[#8A6020]">Fit & Unit</span>
+                  <p className="font-sans font-bold text-xs text-[#2B1726]">
                     {viewingMeasurement.fitPreference || 'Standard Fit'}
                   </p>
                   <p className="text-[11px] text-[#5B4152] font-mono capitalize">
@@ -691,10 +691,10 @@ function MeasurementsContent() {
                       key={key}
                       className="bg-white p-3 rounded-2xl border border-[#E8DCC8] shadow-2xs"
                     >
-                      <span className="text-[10px] uppercase font-serif font-bold text-[#8A6020] block truncate">
+                      <span className="text-[10px] uppercase font-sans font-bold text-[#8A6020] block truncate">
                         {key.replace(/([A-Z])/g, ' $1')}
                       </span>
-                      <span className="font-serif font-black text-lg text-[#2B1726] mt-1 block">
+                      <span className="font-sans font-black tabular-nums text-lg text-[#2B1726] mt-1 block">
                         {val || '-'} {val && (viewingMeasurement.unit === 'inches' ? '"' : 'cm')}
                       </span>
                     </div>
@@ -705,7 +705,7 @@ function MeasurementsContent() {
               {/* Special Instructions */}
               {viewingMeasurement.specialInstructions && (
                 <div className="bg-white p-4 rounded-2xl border border-[#E8DCC8]">
-                  <span className="text-[10px] uppercase font-serif font-bold text-[#8A6020] block mb-1">
+                  <span className="text-[10px] uppercase font-sans font-bold text-[#8A6020] block mb-1">
                     Special Tailoring Instructions & Fit Notes
                   </span>
                   <p className="text-xs text-[#2B1726] leading-relaxed">
@@ -718,7 +718,7 @@ function MeasurementsContent() {
               <div className="pt-4 border-t border-[#E8DCC8] flex flex-wrap items-center justify-between gap-3">
                 <Link
                   href={`/stitching/dispatch?measurementId=${viewingMeasurement._id}`}
-                  className="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-[#FFF6D6] via-[#FFE59E] to-[#E2BF71] text-[#2B1726] text-xs font-serif font-bold uppercase tracking-wider flex items-center gap-1.5 shadow-md hover:scale-[1.02] transition-all"
+                  className="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-[#FFF6D6] via-[#FFE59E] to-[#E2BF71] text-[#2B1726] text-xs font-sans font-bold uppercase tracking-wider flex items-center gap-1.5 shadow-md hover:scale-[1.02] transition-all"
                 >
                   <Package className="w-4 h-4" />
                   <span>Create Dispatch Order</span>
@@ -767,7 +767,7 @@ function MeasurementsContent() {
                         printWindow.print();
                       }
                     }}
-                    className="px-4 py-2.5 rounded-2xl border border-[#E2BF71] text-xs font-serif font-bold text-[#8A6020] hover:bg-[#FAF0DD] flex items-center gap-1.5 transition-colors"
+                    className="px-4 py-2.5 rounded-2xl border border-[#E2BF71] text-xs font-sans font-bold text-[#8A6020] hover:bg-[#FAF0DD] flex items-center gap-1.5 transition-colors"
                   >
                     <Printer className="w-4 h-4" />
                     <span>Print Slip</span>
@@ -795,7 +795,7 @@ function MeasurementsContent() {
           <div className="bg-[#FFFDF9] rounded-3xl border-2 border-[#E2BF71] max-w-3xl w-full my-8 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
             <div className="p-6 bg-gradient-to-r from-[#4A0D3F] via-[#720156] to-[#3D0231] text-[#FFFDF9] flex items-center justify-between border-b-2 border-[#E2BF71]">
               <div>
-                <span className="text-[10px] font-serif font-bold uppercase tracking-widest text-[#FCE8A8]">
+                <span className="text-[10px] font-sans font-bold uppercase tracking-widest text-[#FCE8A8]">
                   Haute Couture Atelier
                 </span>
                 <h2 className="text-xl font-serif font-bold text-white">
@@ -814,7 +814,7 @@ function MeasurementsContent() {
               {/* Row 1: Date & Category */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block font-serif font-bold text-[#2B1726] mb-1">
+                  <label className="block font-sans font-bold text-[#2B1726] mb-1">
                     Measurement Date *
                   </label>
                   <input
@@ -828,13 +828,13 @@ function MeasurementsContent() {
 
                 <div>
                   <div className="flex items-center justify-between mb-1">
-                    <label className="block font-serif font-bold text-[#2B1726]">
+                    <label className="block font-sans font-bold text-[#2B1726]">
                       Garment Category *
                     </label>
                     <Link
                       href="/stitching/categories"
                       target="_blank"
-                      className="text-[10px] font-serif font-bold text-[#8A6020] hover:underline flex items-center gap-0.5"
+                      className="text-[10px] font-sans font-bold text-[#8A6020] hover:underline flex items-center gap-0.5"
                     >
                       <span>Category Master</span>
                       <ExternalLink className="w-2.5 h-2.5" />
@@ -843,7 +843,7 @@ function MeasurementsContent() {
                   <select
                     value={categorySlug}
                     onChange={(e) => handleCategorySelectChange(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E8DCC8] text-xs font-serif font-bold text-[#2B1726] focus:outline-none focus:ring-2 focus:ring-[#E2BF71] cursor-pointer"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E8DCC8] text-xs font-sans font-bold text-[#2B1726] focus:outline-none focus:ring-2 focus:ring-[#E2BF71] cursor-pointer"
                   >
                     {categories.map((c) => (
                       <option key={c.slug} value={c.slug}>
@@ -857,7 +857,7 @@ function MeasurementsContent() {
               {/* Row 2: Customer Name, Phone, City */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                  <label className="block font-serif font-bold text-[#2B1726] mb-1">
+                  <label className="block font-sans font-bold text-[#2B1726] mb-1">
                     Customer Name *
                   </label>
                   <input
@@ -870,7 +870,7 @@ function MeasurementsContent() {
                   />
                 </div>
                 <div>
-                  <label className="block font-serif font-bold text-[#2B1726] mb-1">
+                  <label className="block font-sans font-bold text-[#2B1726] mb-1">
                     Mobile / WhatsApp Phone *
                   </label>
                   <input
@@ -883,7 +883,7 @@ function MeasurementsContent() {
                   />
                 </div>
                 <div>
-                  <label className="block font-serif font-bold text-[#2B1726] mb-1">
+                  <label className="block font-sans font-bold text-[#2B1726] mb-1">
                     City / Town
                   </label>
                   <input
@@ -899,7 +899,7 @@ function MeasurementsContent() {
               {/* Row 3: Fit & Unit Selector */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-[#FAF0DD]/40 p-3.5 rounded-2xl border border-[#E2BF71]/50">
                 <div>
-                  <label className="block font-serif font-bold text-[#2B1726] mb-1">
+                  <label className="block font-sans font-bold text-[#2B1726] mb-1">
                     Customer Fit Preference
                   </label>
                   <select
@@ -914,11 +914,11 @@ function MeasurementsContent() {
                 </div>
 
                 <div>
-                  <label className="block font-serif font-bold text-[#2B1726] mb-1">
+                  <label className="block font-sans font-bold text-[#2B1726] mb-1">
                     Measurement Unit
                   </label>
                   <div className="flex items-center gap-5 pt-2">
-                    <label className="flex items-center gap-2 cursor-pointer font-serif font-bold text-xs text-[#2B1726]">
+                    <label className="flex items-center gap-2 cursor-pointer font-sans font-bold text-xs text-[#2B1726]">
                       <input
                         type="radio"
                         name="unit"
@@ -929,7 +929,7 @@ function MeasurementsContent() {
                       />
                       <span>Inches (&quot;)</span>
                     </label>
-                    <label className="flex items-center gap-2 cursor-pointer font-serif font-bold text-xs text-[#2B1726]">
+                    <label className="flex items-center gap-2 cursor-pointer font-sans font-bold text-xs text-[#2B1726]">
                       <input
                         type="radio"
                         name="unit"
@@ -962,7 +962,7 @@ function MeasurementsContent() {
                       key={field.key}
                       className="bg-[#FAF0DD]/50 p-3 rounded-2xl border border-[#E2BF71]/50 space-y-1"
                     >
-                      <label className="block font-serif font-bold text-[11px] text-[#2B1726]">
+                      <label className="block font-sans font-bold text-[11px] text-[#2B1726]">
                         {field.label}
                       </label>
                       <div className="relative">
@@ -989,7 +989,7 @@ function MeasurementsContent() {
 
               {/* Special Instructions */}
               <div>
-                <label className="block font-serif font-bold text-[#2B1726] mb-1">
+                <label className="block font-sans font-bold text-[#2B1726] mb-1">
                   Special Tailoring Notes & Cut Instructions
                 </label>
                 <textarea
@@ -1012,7 +1012,7 @@ function MeasurementsContent() {
                 </button>
                 <button
                   type="submit"
-                  className="px-6 py-2.5 rounded-2xl bg-gradient-to-r from-[#FFF6D6] via-[#FFE59E] to-[#E2BF71] text-[#2B1726] text-xs font-serif font-black uppercase tracking-wider shadow-md hover:scale-[1.02] cursor-pointer"
+                  className="px-6 py-2.5 rounded-2xl bg-gradient-to-r from-[#FFF6D6] via-[#FFE59E] to-[#E2BF71] text-[#2B1726] text-xs font-sans font-black uppercase tracking-wider shadow-md hover:scale-[1.02] cursor-pointer"
                 >
                   {editingMeasurement ? 'Update Measurements' : 'Save Measurements'}
                 </button>

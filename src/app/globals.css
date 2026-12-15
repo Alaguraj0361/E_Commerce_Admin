@@ -3,6 +3,20 @@
 @tailwind utilities;
 
 @layer utilities {
+  .font-script {
+    font-family: var(--font-display), Georgia, serif;
+    font-style: italic;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    text-transform: none;
+  }
+
+  .font-serif,
+  .font-display {
+    font-variant-numeric: lining-nums;
+    font-feature-settings: 'lnum' 1;
+  }
+
   .font-signature {
     font-family: var(--font-signature), Georgia, cursive;
     font-style: normal;
@@ -33,6 +47,7 @@
 
   body {
     @apply text-[#2B1726] antialiased selection:bg-[#720156] selection:text-[#FCE8A8];
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
     background-color: #FDF5E6;
     background-image: radial-gradient(ellipse 80% 70% at 50% 42%, #FFFDF8 0%, #FDF5E6 56%, #F6E6C9 100%);
     background-attachment: fixed;

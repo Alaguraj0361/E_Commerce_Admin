@@ -299,7 +299,7 @@ export default function AdminCategoriesPage() {
           <div>
             <p className="text-[11px] font-bold uppercase tracking-wider text-[#6F4B62]">Total Collections</p>
             <div className="flex items-baseline gap-2 mt-0.5">
-              <span className="text-2xl font-bold text-[#4A0D3F] font-serif">{totalCount}</span>
+              <span className="text-2xl font-bold text-[#4A0D3F] font-sans tabular-nums">{totalCount}</span>
               <span className="text-[10px] font-semibold text-[#720156]">In Catalog</span>
             </div>
           </div>
@@ -312,7 +312,7 @@ export default function AdminCategoriesPage() {
           <div>
             <p className="text-[11px] font-bold uppercase tracking-wider text-[#6F4B62]">Active in Store</p>
             <div className="flex items-baseline gap-2 mt-0.5">
-              <span className="text-2xl font-bold text-emerald-700 font-serif">{activeCount}</span>
+              <span className="text-2xl font-bold text-emerald-700 font-sans tabular-nums">{activeCount}</span>
               <span className="text-[10px] font-medium text-emerald-600">
                 {totalCount > 0 ? `${Math.round((activeCount / totalCount) * 100)}% live` : '0%'}
               </span>
@@ -327,7 +327,7 @@ export default function AdminCategoriesPage() {
           <div>
             <p className="text-[11px] font-bold uppercase tracking-wider text-[#6F4B62]">Hidden / Drafts</p>
             <div className="flex items-baseline gap-2 mt-0.5">
-              <span className="text-2xl font-bold text-amber-700 font-serif">{inactiveCount}</span>
+              <span className="text-2xl font-bold text-amber-700 font-sans tabular-nums">{inactiveCount}</span>
               <span className="text-[10px] font-medium text-amber-600">Unpublished</span>
             </div>
           </div>
@@ -340,7 +340,7 @@ export default function AdminCategoriesPage() {
           <div>
             <p className="text-[11px] font-bold uppercase tracking-wider text-[#6F4B62]">Visual Coverage</p>
             <div className="flex items-baseline gap-2 mt-0.5">
-              <span className="text-2xl font-bold text-[#4A0D3F] font-serif">
+              <span className="text-2xl font-bold text-[#4A0D3F] font-sans tabular-nums">
                 {totalCount > 0 ? `${Math.round((withImageCount / totalCount) * 100)}%` : '0%'}
               </span>
               <span className="text-[10px] font-medium text-[#9B6D1B]">{withImageCount}/{totalCount} with photos</span>

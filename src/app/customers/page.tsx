@@ -132,7 +132,7 @@ export default function AdminCustomersPage() {
           <div>
             <p className="text-[11px] font-bold uppercase tracking-wider text-[#6F4B62]">Registered Clients</p>
             <div className="flex items-baseline gap-2 mt-0.5">
-              <span className="text-2xl font-bold text-[#4A0D3F] font-serif">{customers.length}</span>
+              <span className="text-2xl font-bold text-[#4A0D3F] font-sans tabular-nums">{customers.length}</span>
               <span className="text-[10px] font-semibold text-[#720156]">Active Accounts</span>
             </div>
           </div>
@@ -145,7 +145,7 @@ export default function AdminCustomersPage() {
           <div>
             <p className="text-[11px] font-bold uppercase tracking-wider text-[#6F4B62]">Email Status</p>
             <div className="flex items-baseline gap-2 mt-0.5">
-              <span className="text-2xl font-bold text-emerald-700 font-serif">100%</span>
+              <span className="text-2xl font-bold text-emerald-700 font-sans tabular-nums">100%</span>
               <span className="text-[10px] font-semibold text-emerald-600">Verified Credentials</span>
             </div>
           </div>
@@ -158,7 +158,7 @@ export default function AdminCustomersPage() {
           <div>
             <p className="text-[11px] font-bold uppercase tracking-wider text-[#6F4B62]">Account Protection</p>
             <div className="flex items-baseline gap-2 mt-0.5">
-              <span className="text-2xl font-bold text-[#4A0D3F] font-serif">Admin</span>
+              <span className="text-2xl font-bold text-[#4A0D3F] font-sans">Admin</span>
               <span className="text-[10px] font-semibold text-[#9B6D1B]">Protected Privileges</span>
             </div>
           </div>

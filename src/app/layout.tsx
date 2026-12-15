@@ -5,7 +5,7 @@ import { AdminLayoutWrapper } from '../components/layout/AdminLayoutWrapper';
 
 const playfairDisplay = Playfair_Display({
   subsets: ['latin'],
-  weight: ['400', '500', '600', '700', '800'],
+  weight: ['400', '500', '600', '700'],
   style: ['normal', 'italic'],
   variable: '--font-display',
   display: 'swap',
@@ -13,7 +13,7 @@ const playfairDisplay = Playfair_Display({
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ['latin'],
-  weight: ['400', '500', '600', '700', '800'],
+  weight: ['400', '500', '600', '700'],
   variable: '--font-sans',
   display: 'swap',
 });
@@ -48,7 +48,7 @@ export default function RootLayout({
 }) {
   return (
     <html
-      lang="en"
+      lang="en-IN"
       className={`${playfairDisplay.variable} ${plusJakartaSans.variable} ${alexBrush.variable}`}
     >
       <body className="font-sans min-h-screen text-[#2B1726] antialiased overflow-x-clip">

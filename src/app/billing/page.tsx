@@ -581,7 +581,7 @@ export default function BillingPOSPage() {
               </span>
               <IndianRupee className="w-4 h-4 text-[#720156]" />
             </div>
-            <p className="mt-2 text-2xl sm:text-3xl font-serif font-bold text-[#4A0D3F]">
+            <p className="mt-2 text-2xl sm:text-3xl font-sans font-bold tabular-nums text-[#4A0D3F]">
               {formatCurrency(summary.todayTotal)}
             </p>
             <p className="mt-1 text-[10.5px] text-[#9B6D1B] font-medium">
@@ -596,7 +596,7 @@ export default function BillingPOSPage() {
               </span>
               <Receipt className="w-4 h-4 text-[#720156]" />
             </div>
-            <p className="mt-2 text-2xl sm:text-3xl font-serif font-bold text-[#4A0D3F]">
+            <p className="mt-2 text-2xl sm:text-3xl font-sans font-bold tabular-nums text-[#4A0D3F]">
               {summary.todayCount}
             </p>
             <p className="mt-1 text-[10.5px] text-[#9B6D1B] font-medium">
@@ -611,7 +611,7 @@ export default function BillingPOSPage() {
               </span>
               <Banknote className="w-4 h-4 text-emerald-700" />
             </div>
-            <p className="mt-2 text-2xl sm:text-3xl font-serif font-bold text-emerald-700">
+            <p className="mt-2 text-2xl sm:text-3xl font-sans font-bold tabular-nums text-emerald-700">
               {formatCurrency(summary.cashTotal)}
             </p>
             <p className="mt-1 text-[10.5px] text-emerald-700 font-medium">Counter cash sales</p>
@@ -624,7 +624,7 @@ export default function BillingPOSPage() {
               </span>
               <Smartphone className="w-4 h-4 text-[#720156]" />
             </div>
-            <p className="mt-2 text-2xl sm:text-3xl font-serif font-bold text-[#720156]">
+            <p className="mt-2 text-2xl sm:text-3xl font-sans font-bold tabular-nums text-[#720156]">
               {formatCurrency(summary.upiCardTotal)}
             </p>
             <p className="mt-1 text-[10.5px] text-[#9B6D1B] font-medium">Digital counter payments</p>
@@ -644,7 +644,7 @@ export default function BillingPOSPage() {
                   <button
                     type="button"
                     onClick={() => setPickerTab('products')}
-                    className={`px-3.5 py-1.5 rounded-full text-xs font-serif font-bold flex items-center gap-1.5 cursor-pointer transition-all ${
+                    className={`px-3.5 py-1.5 rounded-full text-xs font-sans font-bold flex items-center gap-1.5 cursor-pointer transition-all ${
                       pickerTab === 'products'
                         ? 'bg-[#FCE8A8] text-[#3D0231]'
                         : 'bg-white/10 text-[#FCE8A8] hover:bg-white/20'
@@ -656,7 +656,7 @@ export default function BillingPOSPage() {
                   <button
                     type="button"
                     onClick={() => setPickerTab('stitching')}
-                    className={`px-3.5 py-1.5 rounded-full text-xs font-serif font-bold flex items-center gap-1.5 cursor-pointer transition-all ${
+                    className={`px-3.5 py-1.5 rounded-full text-xs font-sans font-bold flex items-center gap-1.5 cursor-pointer transition-all ${
                       pickerTab === 'stitching'
                         ? 'bg-[#FCE8A8] text-[#3D0231]'
                         : 'bg-white/10 text-[#FCE8A8] hover:bg-white/20'
@@ -668,7 +668,7 @@ export default function BillingPOSPage() {
                   <button
                     type="button"
                     onClick={() => setPickerTab('custom')}
-                    className={`px-3.5 py-1.5 rounded-full text-xs font-serif font-bold flex items-center gap-1.5 cursor-pointer transition-all ${
+                    className={`px-3.5 py-1.5 rounded-full text-xs font-sans font-bold flex items-center gap-1.5 cursor-pointer transition-all ${
                       pickerTab === 'custom'
                         ? 'bg-[#FCE8A8] text-[#3D0231]'
                         : 'bg-white/10 text-[#FCE8A8] hover:bg-white/20'
@@ -741,7 +741,7 @@ export default function BillingPOSPage() {
                                 )}
                               </div>
                               <div className="min-w-0 flex-1">
-                                <p className="font-serif font-bold text-xs text-[#2B1726] group-hover:text-[#720156] line-clamp-2 leading-snug">
+                                <p className="font-sans font-bold text-xs text-[#2B1726] group-hover:text-[#720156] line-clamp-2 leading-snug">
                                   {prod.name}
                                 </p>
                                 <div className="flex flex-wrap items-center gap-1 mt-0.5">
@@ -764,7 +764,7 @@ export default function BillingPOSPage() {
                             </div>
 
                             <div className="flex items-center justify-between pt-2 border-t border-[#EEDDBB]/50">
-                              <span className="font-serif font-bold text-sm text-[#4A0D3F]">
+                              <span className="font-sans font-bold tabular-nums text-sm text-[#4A0D3F]">
                                 {formatCurrency(prod.price)}
                               </span>
                               <span
@@ -806,7 +806,7 @@ export default function BillingPOSPage() {
                             <Scissors className="w-4 h-4" />
                           </div>
                           <div className="min-w-0">
-                            <p className="font-serif font-bold text-xs text-[#2B1726] group-hover:text-[#720156] truncate">
+                            <p className="font-sans font-bold text-xs text-[#2B1726] group-hover:text-[#720156] truncate">
                               {srv.name}
                             </p>
                             <span className="text-[10.5px] text-[#9A7228] font-medium">
@@ -830,7 +830,7 @@ export default function BillingPOSPage() {
                     Add any manual item, fabric cut, dupatta, embroidery add-on, or bespoke tailoring charge directly to the invoice.
                   </p>
                   <div>
-                    <label className="block font-serif font-bold text-xs text-[#4A0D3F] mb-1.5">
+                    <label className="block font-sans font-bold text-xs text-[#4A0D3F] mb-1.5">
                       Item / Service Description *
                     </label>
                     <input
@@ -845,7 +845,7 @@ export default function BillingPOSPage() {
 
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label className="block font-serif font-bold text-xs text-[#4A0D3F] mb-1.5">
+                      <label className="block font-sans font-bold text-xs text-[#4A0D3F] mb-1.5">
                         Quantity *
                       </label>
                       <input
@@ -858,7 +858,7 @@ export default function BillingPOSPage() {
                       />
                     </div>
                     <div>
-                      <label className="block font-serif font-bold text-xs text-[#4A0D3F] mb-1.5">
+                      <label className="block font-sans font-bold text-xs text-[#4A0D3F] mb-1.5">
                         Unit Price (₹) *
                       </label>
                       <input
@@ -875,7 +875,7 @@ export default function BillingPOSPage() {
 
                   <button
                     type="submit"
-                    className="royal-btn-shine px-6 py-2.5 rounded-full bg-gradient-to-r from-[#7B0A60] via-[#5B0446] to-[#3A012C] text-[#FCE8A8] border border-[#E2BF71] text-xs font-serif font-bold uppercase tracking-wider shadow-md cursor-pointer inline-flex items-center gap-2"
+                    className="royal-btn-shine px-6 py-2.5 rounded-full bg-gradient-to-r from-[#7B0A60] via-[#5B0446] to-[#3A012C] text-[#FCE8A8] border border-[#E2BF71] text-xs font-sans font-bold uppercase tracking-wider shadow-md cursor-pointer inline-flex items-center gap-2"
                   >
                     <Plus className="w-4 h-4" />
                     <span>Add Item to Bill</span>
@@ -941,7 +941,7 @@ export default function BillingPOSPage() {
                       >
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0 flex-1">
-                            <p className="font-serif font-bold text-xs text-[#2B1726] leading-snug">
+                            <p className="font-sans font-bold text-xs text-[#2B1726] leading-snug">
                               {item.name}
                             </p>
                             <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
@@ -998,7 +998,7 @@ export default function BillingPOSPage() {
                             />
                           </div>
 
-                          <span className="font-serif font-bold text-xs text-[#2B1726] min-w-[64px] text-right">
+                          <span className="font-sans font-bold tabular-nums text-xs text-[#2B1726] min-w-[64px] text-right">
                             {formatCurrency(item.lineTotal)}
                           </span>
                         </div>
@@ -1120,7 +1120,7 @@ export default function BillingPOSPage() {
                         <span className="text-[10px] font-semibold text-emerald-700">
                           Change Due
                         </span>
-                        <span className="font-serif font-bold text-sm text-emerald-800">
+                        <span className="font-sans font-bold tabular-nums text-sm text-emerald-800">
                           {formatCurrency(cashChangeDue)}
                         </span>
                       </div>
@@ -1147,8 +1147,8 @@ export default function BillingPOSPage() {
                     </div>
                   )}
                   <div className="pt-2 border-t border-[#E2BF71]/60 flex justify-between items-baseline">
-                    <span className="font-serif font-bold text-sm text-[#4A0D3F]">Grand Total</span>
-                    <span className="font-serif font-bold text-xl text-[#720156]">
+                    <span className="font-sans font-bold text-sm text-[#4A0D3F]">Grand Total</span>
+                    <span className="font-sans font-bold tabular-nums text-xl text-[#720156]">
                       {formatCurrency(grandTotal)}
                     </span>
                   </div>
@@ -1158,7 +1158,7 @@ export default function BillingPOSPage() {
                   type="button"
                   disabled={isSubmittingBill || cartItems.length === 0}
                   onClick={handleGenerateBill}
-                  className="royal-btn-shine w-full py-3.5 px-6 rounded-full bg-gradient-to-r from-[#7B0A60] via-[#5B0446] to-[#3A012C] hover:brightness-110 text-[#FCE8A8] border-[1.5px] border-[#E7C065] font-serif font-bold text-xs sm:text-sm uppercase tracking-[0.16em] shadow-[0_12px_28px_rgba(92,8,72,0.3)] transition-all cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50"
+                  className="royal-btn-shine w-full py-3.5 px-6 rounded-full bg-gradient-to-r from-[#7B0A60] via-[#5B0446] to-[#3A012C] hover:brightness-110 text-[#FCE8A8] border-[1.5px] border-[#E7C065] font-sans font-bold text-xs sm:text-sm uppercase tracking-[0.16em] shadow-[0_12px_28px_rgba(92,8,72,0.3)] transition-all cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50"
                 >
                   {isSubmittingBill ? (
                     <>
@@ -1198,7 +1198,7 @@ export default function BillingPOSPage() {
                     key={pm}
                     type="button"
                     onClick={() => setHistoryPaymentFilter(pm)}
-                    className={`px-3.5 py-1.5 rounded-full text-xs font-serif font-bold cursor-pointer border transition-all ${
+                    className={`px-3.5 py-1.5 rounded-full text-xs font-sans font-bold cursor-pointer border transition-all ${
                       historyPaymentFilter === pm
                         ? 'bg-gradient-to-b from-[#7B0A60] to-[#4A0238] text-[#FCE8A8] border-[#E7C065]'
                         : 'bg-[#FFFDF8] text-[#4A0D3F] border-[#E2BF71]/80'
@@ -1259,7 +1259,7 @@ export default function BillingPOSPage() {
                               </p>
                             </td>
                             <td className="py-3.5 px-4">
-                              <p className="font-serif font-bold text-[#2B1726]">
+                              <p className="font-sans font-bold text-[#2B1726]">
                                 {inv.customerName}
                               </p>
                               {inv.customerPhone && (
@@ -1269,7 +1269,7 @@ export default function BillingPOSPage() {
                             <td className="py-3.5 px-4 font-semibold text-[#5B4152]">
                               {inv.items.length} line(s)
                             </td>
-                            <td className="py-3.5 px-4 font-serif font-bold text-sm text-[#4A0D3F]">
+                            <td className="py-3.5 px-4 font-sans font-bold tabular-nums text-sm text-[#4A0D3F]">
                               {formatCurrency(inv.grandTotal)}
                             </td>
                             <td className="py-3.5 px-4">
@@ -1356,7 +1356,7 @@ export default function BillingPOSPage() {
                 <button
                   type="button"
                   onClick={() => setPrintFormat('a4')}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-serif font-bold transition-all cursor-pointer ${
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-sans font-bold transition-all cursor-pointer ${
                     printFormat === 'a4'
                       ? 'bg-gradient-to-r from-[#FFF6D6] to-[#E2BF71] text-[#3D0231] shadow-sm'
                       : 'text-[#FCE8A8]/85 hover:text-white'
@@ -1367,7 +1367,7 @@ export default function BillingPOSPage() {
                 <button
                   type="button"
                   onClick={() => setPrintFormat('thermal')}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-serif font-bold transition-all cursor-pointer ${
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-sans font-bold transition-all cursor-pointer ${
                     printFormat === 'thermal'
                       ? 'bg-gradient-to-r from-[#FFF6D6] to-[#E2BF71] text-[#3D0231] shadow-sm'
                       : 'text-[#FCE8A8]/85 hover:text-white'
@@ -1507,7 +1507,7 @@ export default function BillingPOSPage() {
                           <span className="block text-[9.5px] font-bold uppercase tracking-[0.2em] text-[#9A7228]">
                             Billed To
                           </span>
-                          <p className="font-serif font-bold text-base text-[#4A0D3F]">
+                          <p className="font-sans font-bold text-base text-[#4A0D3F]">
                             {activeInvoice.customerName}
                           </p>
                           <div className="text-xs text-[#5B4152] space-y-0.5">
@@ -1570,7 +1570,7 @@ export default function BillingPOSPage() {
                                   {String(idx + 1).padStart(2, '0')}
                                 </td>
                                 <td className="py-3.5 px-3">
-                                  <p className="font-serif font-bold text-[13px] text-[#2B1726]">
+                                  <p className="font-sans font-bold text-[13px] text-[#2B1726]">
                                     {it.name}
                                   </p>
                                   <div className="flex flex-wrap items-center gap-2 mt-0.5">
@@ -1595,7 +1595,7 @@ export default function BillingPOSPage() {
                                 <td className="py-3.5 px-3 text-right whitespace-nowrap tabular-nums text-[#5B4152]">
                                   {formatCurrency(it.unitPrice)}
                                 </td>
-                                <td className="py-3.5 px-4 text-right whitespace-nowrap tabular-nums font-serif font-bold text-sm text-[#4A0D3F]">
+                                <td className="py-3.5 px-4 text-right whitespace-nowrap tabular-nums font-sans font-bold text-sm text-[#4A0D3F]">
                                   {formatCurrency(it.lineTotal)}
                                 </td>
                               </tr>
@@ -1666,10 +1666,10 @@ export default function BillingPOSPage() {
 
                           {/* Royal Plum Grand Total Pill */}
                           <div className="mt-2 rounded-xl bg-gradient-to-r from-[#4A0D3F] via-[#720156] to-[#3D0231] border border-[#E2BF71] text-[#FCE8A8] px-4 py-3 flex items-center justify-between shadow-sm">
-                            <span className="font-serif font-bold text-sm uppercase tracking-wider">
+                            <span className="font-sans font-bold text-sm uppercase tracking-wider">
                               Grand Total
                             </span>
-                            <span className="font-serif font-bold text-lg text-white tabular-nums">
+                            <span className="font-sans font-bold text-lg text-white tabular-nums">
                               {formatCurrency(activeInvoice.grandTotal)}
                             </span>
                           </div>
@@ -1822,7 +1822,7 @@ export default function BillingPOSPage() {
 
                         {activeInvoice.items.map((it, idx) => (
                           <div key={idx} className="space-y-0.5">
-                            <p className="font-serif font-bold text-xs text-[#2B1726] leading-snug">
+                            <p className="font-sans font-bold text-xs text-[#2B1726] leading-snug">
                               {it.name}
                             </p>
                             {it.variantLabel && (
@@ -1874,10 +1874,10 @@ export default function BillingPOSPage() {
                         )}
 
                         <div className="mt-2 rounded-xl bg-gradient-to-r from-[#4A0D3F] to-[#720156] border border-[#E2BF71] text-[#FCE8A8] px-3.5 py-2.5 flex items-center justify-between">
-                          <span className="font-serif font-bold text-xs uppercase tracking-wider">
+                          <span className="font-sans font-bold text-xs uppercase tracking-wider">
                             Grand Total
                           </span>
-                          <span className="font-serif font-bold text-base text-white tabular-nums">
+                          <span className="font-sans font-bold text-base text-white tabular-nums">
                             {formatCurrency(activeInvoice.grandTotal)}
                           </span>
                         </div>
@@ -1988,14 +1988,14 @@ export default function BillingPOSPage() {
                     )}
                   </div>
                   <div className="min-w-0 flex-1 space-y-1">
-                    <p className="font-serif font-bold text-sm text-[#4A0D3F] line-clamp-2">
+                    <p className="font-sans font-bold text-sm text-[#4A0D3F] line-clamp-2">
                       {variantModalProduct.name}
                     </p>
                     <p className="font-mono text-[10.5px] text-[#8A6020]">
                       SKU: {selectedVariant?.sku || variantModalProduct.sku}
                     </p>
                     <div className="flex items-center gap-2.5">
-                      <span className="font-serif font-bold text-base text-[#720156]">
+                      <span className="font-sans font-bold tabular-nums text-base text-[#720156]">
                         {formatCurrency(activePrice)}
                       </span>
                       <span
@@ -2047,7 +2047,7 @@ export default function BillingPOSPage() {
                                     style={{ backgroundColor: colorHex }}
                                   />
                                 )}
-                                <span className="font-serif font-bold text-xs text-[#2B1726] truncate">
+                                <span className="font-sans font-bold text-xs text-[#2B1726] truncate">
                                   {formatVariantLabel(v)}
                                 </span>
                               </div>
@@ -2099,7 +2099,7 @@ export default function BillingPOSPage() {
                                     [attrKey]: val,
                                   }))
                                 }
-                                className={`px-3.5 py-1.5 rounded-full text-xs font-serif font-bold border transition-all cursor-pointer ${
+                                className={`px-3.5 py-1.5 rounded-full text-xs font-sans font-bold border transition-all cursor-pointer ${
                                   active
                                     ? 'bg-gradient-to-b from-[#7B0A60] to-[#4A0238] text-[#FCE8A8] border-[#E7C065] shadow-xs'
                                     : 'bg-white text-[#4A0D3F] border-[#E2BF71] hover:border-[#720156]'
@@ -2117,7 +2117,7 @@ export default function BillingPOSPage() {
 
                 {/* Quantity Selector */}
                 <div className="flex items-center justify-between rounded-2xl bg-[#FFFDF8] border border-[#E2BF71]/80 px-4 py-3">
-                  <span className="font-serif font-bold text-xs text-[#4A0D3F]">
+                  <span className="font-sans font-bold text-xs text-[#4A0D3F]">
                     Billing Quantity
                   </span>
                   <div className="flex items-center gap-2 bg-[#FAF3E6] rounded-xl border border-[#E2BF71]/70 p-1">
@@ -2164,7 +2164,7 @@ export default function BillingPOSPage() {
                       );
                       setVariantModalProduct(null);
                     }}
-                    className="royal-btn-shine px-6 py-2.5 rounded-full bg-gradient-to-r from-[#7B0A60] via-[#5B0446] to-[#3A012C] text-[#FCE8A8] border border-[#E2BF71] text-xs font-serif font-bold uppercase tracking-wider shadow-md hover:brightness-110 disabled:opacity-50 cursor-pointer flex items-center gap-2"
+                    className="royal-btn-shine px-6 py-2.5 rounded-full bg-gradient-to-r from-[#7B0A60] via-[#5B0446] to-[#3A012C] text-[#FCE8A8] border border-[#E2BF71] text-xs font-sans font-bold uppercase tracking-wider shadow-md hover:brightness-110 disabled:opacity-50 cursor-pointer flex items-center gap-2"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Add to Bill ({formatCurrency(activePrice * variantQty)})</span>

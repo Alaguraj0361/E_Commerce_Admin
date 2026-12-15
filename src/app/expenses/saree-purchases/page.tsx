@@ -452,7 +452,7 @@ export default function SareePurchasesPage() {
               <Calendar className="w-4 h-4" />
             </div>
           </div>
-          <p className="mt-3 text-3xl font-serif font-bold tracking-tight text-[#720156]">
+          <p className="mt-3 text-3xl font-sans font-bold tabular-nums tracking-tight text-[#720156]">
             {formatCurrency(summary.thisMonthTotal)}
           </p>
           <p className="mt-2 text-[10.5px] text-[#9B6D1B] font-medium">
@@ -469,7 +469,7 @@ export default function SareePurchasesPage() {
               <ShoppingBag className="w-4 h-4" />
             </div>
           </div>
-          <p className="mt-3 text-3xl font-serif font-bold tracking-tight text-[#4A0D3F]">
+          <p className="mt-3 text-3xl font-sans font-bold tabular-nums tracking-tight text-[#4A0D3F]">
             {summary.totalSareesCount} <span className="text-sm font-sans font-medium">pcs</span>
           </p>
           <p className="mt-2 text-[10.5px] text-[#9B6D1B] font-medium">
@@ -486,7 +486,7 @@ export default function SareePurchasesPage() {
               <AlertCircle className="w-4 h-4" />
             </div>
           </div>
-          <p className="mt-3 text-3xl font-serif font-bold tracking-tight text-rose-700">
+          <p className="mt-3 text-3xl font-sans font-bold tabular-nums tracking-tight text-rose-700">
             {formatCurrency(summary.totalBalanceDue)}
           </p>
           <p className="mt-2 text-[10.5px] text-[#6F4B62] font-medium">
@@ -503,7 +503,7 @@ export default function SareePurchasesPage() {
               <IndianRupee className="w-4 h-4" />
             </div>
           </div>
-          <p className="mt-3 text-3xl font-serif font-bold tracking-tight text-[#4A0D3F]">
+          <p className="mt-3 text-3xl font-sans font-bold tabular-nums tracking-tight text-[#4A0D3F]">
             {formatCurrency(summary.allTimeTotal)}
           </p>
           <p className="mt-2 text-[10.5px] text-[#9B6D1B] font-medium">
@@ -551,7 +551,7 @@ export default function SareePurchasesPage() {
                 key={st}
                 type="button"
                 onClick={() => setStatusFilter(st)}
-                className={`px-3 py-1.5 rounded-full text-xs font-serif font-bold transition-all cursor-pointer border ${
+                className={`px-3 py-1.5 rounded-full text-xs font-sans font-bold transition-all cursor-pointer border ${
                   statusFilter === st
                     ? 'bg-gradient-to-b from-[#7B0A60] to-[#4A0238] text-[#FCE8A8] border-[#E7C065]'
                     : 'bg-[#FFFDF8] text-[#4A0D3F] border-[#E2BF71]/80 hover:border-[#720156]'
@@ -586,7 +586,7 @@ export default function SareePurchasesPage() {
               <button
                 type="button"
                 onClick={openCreateModal}
-                className="px-5 py-2.5 rounded-full bg-gradient-to-r from-[#7B0A60] to-[#4A0238] text-[#FCE8A8] border border-[#E2BF71] text-xs font-serif font-bold uppercase tracking-wider cursor-pointer"
+                className="px-5 py-2.5 rounded-full bg-gradient-to-r from-[#7B0A60] to-[#4A0238] text-[#FCE8A8] border border-[#E2BF71] text-xs font-sans font-bold uppercase tracking-wider cursor-pointer"
               >
                 + Add Dress Purchase
               </button>
@@ -618,7 +618,7 @@ export default function SareePurchasesPage() {
                     </td>
 
                     <td className="py-3.5 px-4">
-                      <p className="font-serif font-bold text-sm text-[#2B1726]">
+                      <p className="font-sans font-bold text-sm text-[#2B1726]">
                         {rec.dealerName}
                       </p>
                       <div className="text-[11px] text-[#5B4152] space-x-2">
@@ -682,7 +682,7 @@ export default function SareePurchasesPage() {
                     </td>
 
                     <td className="py-3.5 px-4 text-right whitespace-nowrap">
-                      <p className="font-serif font-bold text-sm text-[#720156] tabular-nums">
+                      <p className="font-sans font-bold text-sm text-[#720156] tabular-nums">
                         {formatCurrency(rec.totalAmount)}
                       </p>
                       {(rec.transportCharge > 0 || rec.gstAmount > 0) && (
@@ -740,7 +740,7 @@ export default function SareePurchasesPage() {
           <div className="bg-[#FFFDF9] rounded-3xl border-2 border-[#E2BF71] max-w-3xl w-full my-6 shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
             <div className="p-5 sm:p-6 bg-gradient-to-r from-[#4A0D3F] via-[#720156] to-[#3D0231] text-[#FFFDF9] flex items-center justify-between border-b-2 border-[#E2BF71]">
               <div>
-                <span className="text-[10px] font-serif font-bold uppercase tracking-widest text-[#FCE8A8] flex items-center gap-1.5">
+                <span className="text-[10px] font-sans font-bold uppercase tracking-widest text-[#FCE8A8] flex items-center gap-1.5">
                   <PackagePlus className="w-3.5 h-3.5" />
                   <span>Wholesale Dress &amp; Saree Purchase</span>
                 </span>
@@ -770,7 +770,7 @@ export default function SareePurchasesPage() {
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                   <div>
-                    <label className="block font-serif font-bold text-[#2B1726] mb-1">
+                    <label className="block font-sans font-bold text-[#2B1726] mb-1">
                       Purchase Date *
                     </label>
                     <input
@@ -782,7 +782,7 @@ export default function SareePurchasesPage() {
                     />
                   </div>
                   <div className="sm:col-span-2">
-                    <label className="block font-serif font-bold text-[#2B1726] mb-1">
+                    <label className="block font-sans font-bold text-[#2B1726] mb-1">
                       Dealer Name *
                     </label>
                     <input
@@ -798,7 +798,7 @@ export default function SareePurchasesPage() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                   <div>
-                    <label className="block font-serif font-bold text-[#2B1726] mb-1">
+                    <label className="block font-sans font-bold text-[#2B1726] mb-1">
                       Supplier Bill No.
                     </label>
                     <input
@@ -810,7 +810,7 @@ export default function SareePurchasesPage() {
                     />
                   </div>
                   <div>
-                    <label className="block font-serif font-bold text-[#2B1726] mb-1">
+                    <label className="block font-sans font-bold text-[#2B1726] mb-1">
                       Dealer Phone
                     </label>
                     <input
@@ -822,7 +822,7 @@ export default function SareePurchasesPage() {
                     />
                   </div>
                   <div>
-                    <label className="block font-serif font-bold text-[#2B1726] mb-1">
+                    <label className="block font-sans font-bold text-[#2B1726] mb-1">
                       Dealer City / Market
                     </label>
                     <input
@@ -850,7 +850,7 @@ export default function SareePurchasesPage() {
                   <button
                     type="button"
                     onClick={handleAddItemRow}
-                    className="px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[#7B0A60] to-[#4A0238] text-[#FCE8A8] border border-[#E2BF71] text-xs font-serif font-bold flex items-center gap-1 cursor-pointer hover:brightness-110 transition-all"
+                    className="px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[#7B0A60] to-[#4A0238] text-[#FCE8A8] border border-[#E2BF71] text-xs font-sans font-bold flex items-center gap-1 cursor-pointer hover:brightness-110 transition-all"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Add Item</span>
@@ -921,7 +921,7 @@ export default function SareePurchasesPage() {
                         </div>
 
                         <div className="sm:col-span-2 flex items-center justify-between sm:justify-end gap-2 pb-1">
-                          <span className="font-serif font-bold text-xs text-[#4A0D3F] tabular-nums">
+                          <span className="font-sans font-bold text-xs text-[#4A0D3F] tabular-nums">
                             {formatCurrency(rowTotal)}
                           </span>
                           <button
@@ -943,7 +943,7 @@ export default function SareePurchasesPage() {
               <div className="rounded-2xl bg-[#FAF3E6]/70 border border-[#E2BF71] p-4 space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                   <div>
-                    <label className="block font-serif font-bold text-[#2B1726] mb-1">
+                    <label className="block font-sans font-bold text-[#2B1726] mb-1">
                       Transport / Coolie (₹)
                     </label>
                     <input
@@ -956,7 +956,7 @@ export default function SareePurchasesPage() {
                     />
                   </div>
                   <div>
-                    <label className="block font-serif font-bold text-[#2B1726] mb-1">
+                    <label className="block font-sans font-bold text-[#2B1726] mb-1">
                       GST / Tax (₹)
                     </label>
                     <input
@@ -969,7 +969,7 @@ export default function SareePurchasesPage() {
                     />
                   </div>
                   <div>
-                    <label className="block font-serif font-bold text-[#2B1726] mb-1">
+                    <label className="block font-sans font-bold text-[#2B1726] mb-1">
                       Dealer Discount (₹)
                     </label>
                     <input
@@ -989,11 +989,11 @@ export default function SareePurchasesPage() {
                     <span className="block text-[10px] uppercase tracking-wider text-[#EFE1BD]">
                       Items Subtotal: {formatCurrency(draftSubtotal)} ({draftTotalQty} pcs)
                     </span>
-                    <span className="font-serif font-bold text-sm uppercase tracking-wider">
+                    <span className="font-sans font-bold text-sm uppercase tracking-wider">
                       Total Purchase Amount
                     </span>
                   </div>
-                  <span className="font-serif font-bold text-xl text-white tabular-nums">
+                  <span className="font-sans font-bold text-xl text-white tabular-nums">
                     {formatCurrency(draftTotalAmount)}
                   </span>
                 </div>
@@ -1001,7 +1001,7 @@ export default function SareePurchasesPage() {
                 {/* Payment Method & Status */}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                   <div>
-                    <label className="block font-serif font-bold text-[#2B1726] mb-1">
+                    <label className="block font-sans font-bold text-[#2B1726] mb-1">
                       Payment Mode
                     </label>
                     <select
@@ -1020,7 +1020,7 @@ export default function SareePurchasesPage() {
                   </div>
 
                   <div>
-                    <label className="block font-serif font-bold text-[#2B1726] mb-1">
+                    <label className="block font-sans font-bold text-[#2B1726] mb-1">
                       Payment Status
                     </label>
                     <select
@@ -1039,7 +1039,7 @@ export default function SareePurchasesPage() {
                   </div>
 
                   <div>
-                    <label className="block font-serif font-bold text-[#2B1726] mb-1">
+                    <label className="block font-sans font-bold text-[#2B1726] mb-1">
                       {paymentStatus === 'Partial'
                         ? 'Amount Paid Now (₹)'
                         : 'Balance Due (₹)'}
@@ -1070,7 +1070,7 @@ export default function SareePurchasesPage() {
                 )}
 
                 <div>
-                  <label className="block font-serif font-bold text-[#2B1726] mb-1">
+                  <label className="block font-sans font-bold text-[#2B1726] mb-1">
                     Notes / Bundle Remarks
                   </label>
                   <textarea
@@ -1095,7 +1095,7 @@ export default function SareePurchasesPage() {
                 <button
                   type="submit"
                   disabled={isSaving}
-                  className="px-6 py-2.5 rounded-2xl bg-gradient-to-r from-[#7B0A60] via-[#5B0446] to-[#3A012C] text-[#FCE8A8] border border-[#E2BF71] text-xs font-serif font-bold uppercase tracking-wider shadow-md hover:brightness-110 disabled:opacity-60 cursor-pointer flex items-center gap-2"
+                  className="px-6 py-2.5 rounded-2xl bg-gradient-to-r from-[#7B0A60] via-[#5B0446] to-[#3A012C] text-[#FCE8A8] border border-[#E2BF71] text-xs font-sans font-bold uppercase tracking-wider shadow-md hover:brightness-110 disabled:opacity-60 cursor-pointer flex items-center gap-2"
                 >
                   {isSaving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                   <span>
@@ -1206,7 +1206,7 @@ export default function SareePurchasesPage() {
                     <span>- {formatCurrency(viewPurchase.discountAmount)}</span>
                   </div>
                 )}
-                <div className="pt-2 border-t border-[#E2BF71]/60 flex justify-between font-serif font-bold text-base text-[#4A0D3F]">
+                <div className="pt-2 border-t border-[#E2BF71]/60 flex justify-between font-sans font-bold tabular-nums text-base text-[#4A0D3F]">
                   <span>Total Amount</span>
                   <span>{formatCurrency(viewPurchase.totalAmount)}</span>
                 </div>
