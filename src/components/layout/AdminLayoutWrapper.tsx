@@ -15,6 +15,8 @@ import { canAccessRoute, getDefaultRouteForRole, ROLE_META } from '../../lib/rba
 const PAGE_TITLES: Record<string, { title: string; section: string }> = {
   '/': { title: 'Executive Overview', section: 'Command Center' },
   '/billing': { title: 'Boutique Billing & POS', section: 'POS Counter' },
+  '/expenses': { title: 'Other Expenses', section: 'Expenses' },
+  '/expenses/saree-purchases': { title: 'Dress Purchase Expenses', section: 'Expenses' },
   '/products': { title: 'Products Catalog', section: 'Storefront' },
   '/categories': { title: 'Taxonomy & Categories', section: 'Storefront' },
   '/orders': { title: 'Orders & Dispatch', section: 'Storefront' },

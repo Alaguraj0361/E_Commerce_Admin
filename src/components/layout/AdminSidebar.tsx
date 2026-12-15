@@ -21,6 +21,8 @@ import {
   Images,
   Receipt,
   UserCog,
+  Wallet,
+  PackagePlus,
 } from 'lucide-react';
 import { useAdminAuthStore } from '../../store/adminAuthStore';
 import { canAccessRoute, getDefaultRouteForRole, ROLE_META } from '../../lib/rbac';
@@ -40,6 +42,13 @@ const navGroups: { label: string; items: NavItem[] }[] = [
   {
     label: 'POS & Billing',
     items: [{ name: 'Billing / POS', href: '/billing', icon: Receipt, badge: 'POS' }],
+  },
+  {
+    label: 'Expenses',
+    items: [
+      { name: 'Dress Purchase', href: '/expenses/saree-purchases', icon: PackagePlus },
+      { name: 'Other Expenses', href: '/expenses', icon: Wallet },
+    ],
   },
   {
     label: 'Storefront',

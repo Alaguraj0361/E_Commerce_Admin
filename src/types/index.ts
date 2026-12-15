@@ -299,3 +299,92 @@ export interface BillingSummary {
   allTimeTotal: number;
   totalInvoices: number;
 }
+
+export type ExpenseCategory =
+  | 'Rent & Utilities'
+  | 'Raw Materials & Fabrics'
+  | 'Tailor & Staff Wages'
+  | 'Packaging & Courier'
+  | 'Marketing & Ads'
+  | 'Maintenance & Repairs'
+  | 'Tea, Snacks & Petty Cash'
+  | 'Other';
+
+export type ExpensePaymentMethod = 'Cash' | 'UPI' | 'Card' | 'Bank Transfer';
+
+export interface ExpenseItem {
+  _id: string;
+  title: string;
+  category: ExpenseCategory;
+  amount: number;
+  expenseDate: string;
+  paymentMethod: ExpensePaymentMethod;
+  paidTo?: string;
+  referenceNumber?: string;
+  notes?: string;
+  recordedBy?: string;
+  recordedByName: string;
+  recordedByRole: UserRole;
+  createdAt: string;
+  updatedAt?: string;
+}
+
+export interface ExpenseSummary {
+  todayTotal: number;
+  thisMonthTotal: number;
+  allTimeTotal: number;
+  totalCount: number;
+  cashTotal: number;
+  digitalTotal: number;
+  topCategory: string;
+}
+
+export type SareePurchasePaymentMethod =
+  | 'Cash'
+  | 'UPI'
+  | 'Card'
+  | 'Bank Transfer'
+  | 'Credit';
+
+export type SareePurchasePaymentStatus = 'Paid' | 'Partial' | 'Pending';
+
+export interface SareePurchaseItem {
+  sareeName: string;
+  unitPrice: number;
+  quantity: number;
+  lineTotal: number;
+}
+
+export interface SareePurchaseRecord {
+  _id: string;
+  purchaseDate: string;
+  dealerName: string;
+  dealerPhone?: string;
+  dealerLocation?: string;
+  billNumber?: string;
+  items: SareePurchaseItem[];
+  totalQuantity: number;
+  subtotal: number;
+  transportCharge: number;
+  gstAmount: number;
+  discountAmount: number;
+  totalAmount: number;
+  paymentMethod: SareePurchasePaymentMethod;
+  paymentStatus: SareePurchasePaymentStatus;
+  amountPaid: number;
+  balanceDue: number;
+  notes?: string;
+  recordedBy?: string;
+  recordedByName: string;
+  recordedByRole: UserRole;
+  createdAt: string;
+  updatedAt?: string;
+}
+
+export interface SareePurchaseSummary {
+  thisMonthTotal: number;
+  allTimeTotal: number;
+  totalSareesCount: number;
+  totalBalanceDue: number;
+  totalBillsCount: number;
+}
