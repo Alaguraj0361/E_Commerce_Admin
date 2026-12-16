@@ -23,6 +23,7 @@ export const getDefaultRouteForRole = (role?: UserRole | string | null): string 
 
 export const ROUTE_PERMISSIONS: Record<string, UserRole[]> = {
   '/': ['admin', 'manager'],
+  '/profit': ['admin', 'manager'],
   '/billing': ['admin', 'manager', 'cashier'],
   '/expenses': ['admin', 'manager', 'cashier'],
   '/expenses/saree-purchases': ['admin', 'manager', 'cashier'],

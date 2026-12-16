@@ -388,3 +388,79 @@ export interface SareePurchaseSummary {
   totalBalanceDue: number;
   totalBillsCount: number;
 }
+
+export interface ProfitReportOrderItem {
+  productId?: string;
+  itemType: 'product' | 'stitching' | 'custom';
+  name: string;
+  sku: string;
+  image: string;
+  quantity: number;
+  unitSalePrice: number;
+  unitPurchaseCost: number;
+  lineSaleTotal: number;
+  linePurchaseCost: number;
+  lineProfit: number;
+  marginPercent: number;
+  costMissing: boolean;
+}
+
+export interface ProfitReportOrder {
+  _id: string;
+  channel: 'online' | 'pos';
+  orderNumber: string;
+  customerName: string;
+  customerPhone: string;
+  createdAt: string;
+  paymentMethod: string;
+  paymentStatus: string;
+  orderStatus: string;
+  isCancelled: boolean;
+  itemsCount: number;
+  items: ProfitReportOrderItem[];
+  grossSaleAmount: number;
+  discountAmount: number;
+  netSaleAmount: number;
+  taxAmount: number;
+  shippingFee: number;
+  grandTotal: number;
+  totalPurchaseCost: number;
+  profit: number;
+  marginPercent: number;
+  hasMissingCost: boolean;
+}
+
+export interface ProfitReportProduct {
+  _id: string;
+  name: string;
+  slug: string;
+  sku: string;
+  categoryName: string;
+  image: string;
+  sellingPrice: number;
+  compareAtPrice: number;
+  costPrice: number;
+  unitProfit: number;
+  marginPercent: number;
+  hasCost: boolean;
+  stock: number;
+  isActive: boolean;
+}
+
+export interface ProfitReportSummary {
+  totalOrdersCount: number;
+  activeOrdersCount: number;
+  cancelledOrdersCount: number;
+  onlineOrdersCount: number;
+  posBillsCount: number;
+  totalSaleAmount: number;
+  totalPurchaseCost: number;
+  totalProfit: number;
+  overallMarginPercent: number;
+  profitableOrdersCount: number;
+  lossOrdersCount: number;
+  ordersMissingCostCount: number;
+  productsTotalCount: number;
+  productsWithCostCount: number;
+  productsMissingCostCount: number;
+}

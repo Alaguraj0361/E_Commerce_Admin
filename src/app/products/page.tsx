@@ -821,7 +821,22 @@ export default function AdminProductsPage() {
                   <IndianRupee className="w-3.5 h-3.5" /> 2. Pricing &amp; Base Inventory
                 </h3>
 
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+                  <div>
+                    <label className="block text-[11px] font-semibold text-[#4A0D3F] mb-1.5">
+                      Purchase Cost (₹)
+                    </label>
+                    <input
+                      type="number"
+                      step="0.01"
+                      min="0"
+                      placeholder="0.00"
+                      value={formData.costPrice}
+                      onChange={(e) => setFormData({ ...formData, costPrice: parseFloat(e.target.value) || 0 })}
+                      className="w-full bg-white border border-[#DFBE76]/85 rounded-xl px-3.5 py-2.5 text-xs font-mono text-[#2B1726] focus:outline-none focus:border-[#720156]"
+                    />
+                  </div>
+
                   <div>
                     <label className="block text-[11px] font-semibold text-[#4A0D3F] mb-1.5">
                       Selling Price (₹) *

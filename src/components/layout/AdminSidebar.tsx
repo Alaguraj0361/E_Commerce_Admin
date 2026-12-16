@@ -23,6 +23,7 @@ import {
   UserCog,
   Wallet,
   PackagePlus,
+  TrendingUp,
 } from 'lucide-react';
 import { useAdminAuthStore } from '../../store/adminAuthStore';
 import { canAccessRoute, getDefaultRouteForRole, ROLE_META } from '../../lib/rbac';
@@ -37,7 +38,10 @@ interface NavItem {
 const navGroups: { label: string; items: NavItem[] }[] = [
   {
     label: 'Overview',
-    items: [{ name: 'Dashboard', href: '/', icon: LayoutDashboard }],
+    items: [
+      { name: 'Dashboard', href: '/', icon: LayoutDashboard },
+      { name: 'Profit & Costing', href: '/profit', icon: TrendingUp, badge: 'Margin' },
+    ],
   },
   {
     label: 'POS & Billing',
