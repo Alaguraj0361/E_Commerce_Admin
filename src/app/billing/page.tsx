@@ -228,8 +228,10 @@ export default function BillingPOSPage() {
         (it) =>
           it.itemType === 'product' &&
           it.productId === prod._id &&
-          (it.variantSku || '') === resolvedVariantSku &&
-          (it.variantLabel || '') === resolvedVariantLabel
+          (variant?._id
+            ? it.variantId === variant._id
+            : (it.variantSku || '') === resolvedVariantSku &&
+              (it.variantLabel || '') === resolvedVariantLabel)
       );
 
       if (existingIdx >= 0) {
@@ -365,7 +367,9 @@ export default function BillingPOSPage() {
       if (item.itemType === 'product' && item.productId) {
         const prod = products.find((p) => p._id === item.productId);
         if (prod) {
-          const matchedVariant = item.variantSku
+          const matchedVariant = item.variantId
+            ? prod.variants?.find((v) => v._id === item.variantId)
+            : item.variantSku
             ? prod.variants?.find((v) => v.sku === item.variantSku)
             : undefined;
           const maxStock = matchedVariant ? matchedVariant.stock : prod.stock;
@@ -760,6 +764,39 @@ export default function BillingPOSPage() {
                                     </span>
                                   ) : null}
                                 </div>
+                                {hasVariants && (
+                                  <div className="flex flex-wrap items-center gap-1 mt-1.5">
+                                    {prod.variants.slice(0, 4).map((v, vIdx) => {
+                                      const vOut = (v.stock || 0) <= 0;
+                                      const vLabel = [v.attributes?.color, v.attributes?.size]
+                                        .filter(Boolean)
+                                        .join(' ');
+                                      return (
+                                        <span
+                                          key={v._id || v.sku || vIdx}
+                                          className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md border text-[9px] font-semibold ${
+                                            vOut
+                                              ? 'bg-rose-50/70 border-rose-200 text-rose-600 line-through'
+                                              : 'bg-white border-[#E2BF71]/70 text-[#4A0D3F]'
+                                          }`}
+                                        >
+                                          {v.attributes?.colorHex && (
+                                            <span
+                                              className="w-2 h-2 rounded-full border border-black/20 shrink-0"
+                                              style={{ backgroundColor: v.attributes.colorHex }}
+                                            />
+                                          )}
+                                          <span className="truncate max-w-[78px]">
+                                            {vLabel || v.sku}
+                                          </span>
+                                          <span className="font-mono text-[#720156] font-bold">
+                                            :{v.stock}
+                                          </span>
+                                        </span>
+                                      );
+                                    })}
+                                  </div>
+                                )}
                               </div>
                             </div>
 
@@ -934,9 +971,20 @@ export default function BillingPOSPage() {
                       Tap products or stitching services on the left to build a bill.
                     </div>
                   ) : (
-                    cartItems.map((item, idx) => (
+                    cartItems.map((item, idx) => {
+                      const matchedProd = item.productId
+                        ? products.find((p) => p._id === item.productId)
+                        : undefined;
+                      const matchedVar = matchedProd?.variants?.find(
+                        (v) =>
+                          (item.variantId && v._id === item.variantId) ||
+                          (item.variantSku && v.sku === item.variantSku)
+                      );
+                      const varColorHex = matchedVar?.attributes?.colorHex;
+
+                      return (
                       <div
-                        key={`${item.name}-${idx}`}
+                        key={`${item.name}-${item.variantId || item.variantSku || idx}`}
                         className="rounded-xl bg-white border border-[#EEDDBB] p-2.5 flex flex-col gap-2"
                       >
                         <div className="flex items-start justify-between gap-2">
@@ -949,8 +997,14 @@ export default function BillingPOSPage() {
                                 {item.itemType}
                               </span>
                               {item.variantLabel && (
-                                <span className="inline-block px-2 py-0.5 rounded-full bg-[#FAF0DD] border border-[#E2BF71]/70 text-[9.5px] font-semibold text-[#720156]">
-                                  {item.variantLabel}
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FAF0DD] border border-[#E2BF71]/70 text-[9.5px] font-semibold text-[#720156]">
+                                  {varColorHex && (
+                                    <span
+                                      className="w-2.5 h-2.5 rounded-full border border-black/25 shrink-0"
+                                      style={{ backgroundColor: varColorHex }}
+                                    />
+                                  )}
+                                  <span>{item.variantLabel}</span>
                                 </span>
                               )}
                             </div>
@@ -1003,7 +1057,8 @@ export default function BillingPOSPage() {
                           </span>
                         </div>
                       </div>
-                    ))
+                      );
+                    })
                   )}
                 </div>
 
@@ -1266,8 +1321,16 @@ export default function BillingPOSPage() {
                                 <p className="text-[10.5px] text-[#9A7228]">{inv.customerPhone}</p>
                               )}
                             </td>
-                            <td className="py-3.5 px-4 font-semibold text-[#5B4152]">
-                              {inv.items.length} line(s)
+                            <td className="py-3.5 px-4 font-semibold text-[#5B4152] max-w-[240px]">
+                              <p className="text-[11px] font-bold text-[#2B1726] truncate">
+                                {inv.items[0]?.name || `${inv.items.length} item(s)`}
+                                {inv.items.length > 1 ? ` +${inv.items.length - 1} more` : ''}
+                              </p>
+                              {inv.items[0]?.variantLabel && (
+                                <span className="inline-block mt-0.5 px-2 py-0.5 rounded-full bg-[#FAF0DD] border border-[#E2BF71]/70 text-[9.5px] font-semibold text-[#720156]">
+                                  {inv.items[0].variantLabel}
+                                </span>
+                              )}
                             </td>
                             <td className="py-3.5 px-4 font-sans font-bold tabular-nums text-sm text-[#4A0D3F]">
                               {formatCurrency(inv.grandTotal)}
@@ -1937,7 +2000,9 @@ export default function BillingPOSPage() {
           : variantModalProduct.stock;
         const activePrice = selectedVariant?.price ?? variantModalProduct.price;
         const activeImg =
-          selectedVariant?.images?.[0] || variantModalProduct.images?.[0]?.url;
+          selectedVariant?.images?.[0] ||
+          variantModalProduct.images?.[selectedVariantIdx]?.url ||
+          variantModalProduct.images?.[0]?.url;
 
         const customLabel =
           !hasVariants && attrOptions.length > 0
@@ -1991,6 +2056,17 @@ export default function BillingPOSPage() {
                     <p className="font-sans font-bold text-sm text-[#4A0D3F] line-clamp-2">
                       {variantModalProduct.name}
                     </p>
+                    {selectedVariant && (
+                      <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white border border-[#E2BF71] text-[10.5px] font-bold text-[#720156]">
+                        {selectedVariant.attributes?.colorHex && (
+                          <span
+                            className="w-2.5 h-2.5 rounded-full border border-black/25 shrink-0"
+                            style={{ backgroundColor: selectedVariant.attributes.colorHex }}
+                          />
+                        )}
+                        <span>{formatVariantLabel(selectedVariant)}</span>
+                      </div>
+                    )}
                     <p className="font-mono text-[10.5px] text-[#8A6020]">
                       SKU: {selectedVariant?.sku || variantModalProduct.sku}
                     </p>
