@@ -305,6 +305,7 @@ export const useStitchingStore = create<StitchingState>((set, get) => {
       try {
         const res = await api.get('/stitching/dispatch-orders');
         if (res.data?.success && Array.isArray(res.data.data)) {
+          const removedBilledIds: string[] = [];
           set((state) => {
             const serverRaw: StitchingDispatchOrder[] = res.data.data;
             const byId = new Map<string, StitchingDispatchOrder>();
@@ -325,10 +326,23 @@ export const useStitchingStore = create<StitchingState>((set, get) => {
               (o) => o._id.startsWith('stitch-') && !serverNumbers.has(o.stitchingOrderNumber)
             );
 
-            const dispatchOrders = [...unsyncedLocal, ...normalizedServer];
+            const merged = [...unsyncedLocal, ...normalizedServer];
+            for (const o of merged) {
+              if (o.posInvoiceNumber && o._id && !o._id.startsWith('stitch-')) {
+                removedBilledIds.push(o._id);
+              }
+            }
+
+            const dispatchOrders = merged.filter((o) => !o.posInvoiceNumber);
             persistState({ ...state, dispatchOrders });
             return { dispatchOrders, isLoading: false };
           });
+
+          if (removedBilledIds.length > 0) {
+            Promise.allSettled(
+              removedBilledIds.map((id) => api.delete(`/stitching/dispatch-orders/${id}`))
+            ).catch(() => {});
+          }
           return;
         }
       } catch (err) {

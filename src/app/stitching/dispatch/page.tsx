@@ -94,6 +94,20 @@ function DispatchContent() {
     fetchCategories();
   }, [fetchDispatchOrders, fetchMeasurements, fetchCategories]);
 
+  // Remove any already POS-billed orders from the Dispatch Manifest automatically
+  React.useEffect(() => {
+    const billedOrders = dispatchOrders.filter((o) => Boolean(o.posInvoiceNumber));
+    if (billedOrders.length === 0) return;
+    billedOrders.forEach((o) => {
+      deleteDispatchOrder(o._id);
+    });
+  }, [dispatchOrders, deleteDispatchOrder]);
+
+  const manifestOrders = useMemo(
+    () => dispatchOrders.filter((o) => !o.posInvoiceNumber),
+    [dispatchOrders]
+  );
+
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [categoryFilter, setCategoryFilter] = useState(initialCategory);
@@ -420,7 +434,7 @@ function DispatchContent() {
 
   // Filtered Orders
   const filteredOrders = useMemo(() => {
-    return dispatchOrders.filter((o) => {
+    return manifestOrders.filter((o) => {
       const q = searchQuery.trim().toLowerCase();
       const matchesSearch =
         !q ||
@@ -450,7 +464,7 @@ function DispatchContent() {
 
       return matchesSearch && matchesStatus && matchesCategory && matchesPriority;
     });
-  }, [dispatchOrders, searchQuery, statusFilter, categoryFilter, priorityFilter]);
+  }, [manifestOrders, searchQuery, statusFilter, categoryFilter, priorityFilter]);
 
   // Priority styling
   const renderPriorityBadge = (p: string) => {
@@ -567,7 +581,7 @@ function DispatchContent() {
         badge="Nalmara Haute Couture Atelier"
         title="Stitching Product"
         titleHighlight="Dispatch Details"
-        countBadge={`${dispatchOrders.length} Jobs`}
+        countBadge={`${manifestOrders.length} Jobs`}
         subtitle="Track custom tailoring orders, client measurements, artisan tailor allocations, priority deadlines, and courier dispatch logistics."
         actions={
           <div className="flex flex-wrap items-center gap-2.5">
@@ -640,7 +654,7 @@ function DispatchContent() {
           </div>
           <div className="mt-3 flex items-baseline gap-2">
             <p className="text-3xl font-sans font-bold tabular-nums tracking-tight">
-              {dispatchOrders.filter((o) => o.status !== 'Delivered' && o.status !== 'Dispatched').length}
+              {manifestOrders.filter((o) => o.status !== 'Delivered' && o.status !== 'Dispatched').length}
             </p>
             <span
               className={`text-xs ${
@@ -687,7 +701,7 @@ function DispatchContent() {
           </div>
           <div className="mt-3 flex items-baseline gap-2">
             <p className={`text-3xl font-sans font-bold tabular-nums tracking-tight ${statusFilter === 'ready' ? 'text-white' : 'text-amber-800'}`}>
-              {dispatchOrders.filter((o) => o.status === 'Ready for Dispatch').length}
+              {manifestOrders.filter((o) => o.status === 'Ready for Dispatch').length}
             </p>
             <span
               className={`text-xs ${
@@ -732,7 +746,7 @@ function DispatchContent() {
           </div>
           <div className="mt-3 flex items-baseline gap-2">
             <p className={`text-3xl font-sans font-bold tabular-nums tracking-tight ${priorityFilter === 'Urgent Wedding VIP' ? 'text-white' : 'text-rose-800'}`}>
-              {dispatchOrders.filter((o) => o.priority === 'Urgent Wedding VIP').length}
+              {manifestOrders.filter((o) => o.priority === 'Urgent Wedding VIP').length}
             </p>
             <span
               className={`text-xs ${
@@ -777,7 +791,7 @@ function DispatchContent() {
           </div>
           <div className="mt-3 flex items-baseline gap-2">
             <p className={`text-3xl font-sans font-bold tabular-nums tracking-tight ${statusFilter === 'dispatched' ? 'text-white' : 'text-emerald-800'}`}>
-              {dispatchOrders.filter((o) => o.status === 'Dispatched' || o.status === 'Delivered').length}
+              {manifestOrders.filter((o) => o.status === 'Dispatched' || o.status === 'Delivered').length}
             </p>
             <span
               className={`text-xs ${
@@ -807,7 +821,7 @@ function DispatchContent() {
                   : 'bg-[#FAF8F5] text-[#5B4152] hover:bg-[#FAF0DD] border border-[#E8DCC8]'
               }`}
             >
-              All Orders ({dispatchOrders.length})
+              All Orders ({manifestOrders.length})
             </button>
             <button
               onClick={() => setStatusFilter('active')}
@@ -817,7 +831,7 @@ function DispatchContent() {
                   : 'bg-[#FAF8F5] text-[#5B4152] hover:bg-[#FAF0DD] border border-[#E8DCC8]'
               }`}
             >
-              In Production ({dispatchOrders.filter((o) => o.status !== 'Delivered' && o.status !== 'Dispatched').length})
+              In Production ({manifestOrders.filter((o) => o.status !== 'Delivered' && o.status !== 'Dispatched').length})
             </button>
             <button
               onClick={() => setStatusFilter('ready')}
@@ -827,7 +841,7 @@ function DispatchContent() {
                   : 'bg-[#FAF8F5] text-[#5B4152] hover:bg-[#FAF0DD] border border-[#E8DCC8]'
               }`}
             >
-              Ready for Dispatch ({dispatchOrders.filter((o) => o.status === 'Ready for Dispatch').length})
+              Ready for Dispatch ({manifestOrders.filter((o) => o.status === 'Ready for Dispatch').length})
             </button>
             <button
               onClick={() => setStatusFilter('dispatched')}
@@ -842,7 +856,7 @@ function DispatchContent() {
           </div>
 
           <div className="text-xs font-sans text-[#8A6020]">
-            Showing <strong>{filteredOrders.length}</strong> of {dispatchOrders.length} dispatch records
+            Showing <strong>{filteredOrders.length}</strong> of {manifestOrders.length} dispatch records
           </div>
         </div>
 
@@ -875,7 +889,7 @@ function DispatchContent() {
               onChange={(e) => setStatusFilter(e.target.value)}
               className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E8DCC8] text-xs font-sans font-bold text-[#2B1726] focus:outline-none focus:ring-2 focus:ring-[#E2BF71] cursor-pointer appearance-none"
             >
-              <option value="all">Status: All Pipelines ({dispatchOrders.length})</option>
+              <option value="all">Status: All Pipelines ({manifestOrders.length})</option>
               <option value="active">Status: In Production (Active)</option>
               <option value="ready">Status: Ready for Dispatch</option>
               <option value="dispatched">Status: Dispatched / Delivered</option>
@@ -1258,11 +1272,7 @@ function DispatchContent() {
                         )}
 
                         <div className="flex flex-wrap items-center gap-1">
-                          {order.posInvoiceNumber ? (
-                            <span className="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-300">
-                              POS Billed ({order.posInvoiceNumber})
-                            </span>
-                          ) : order.status === 'Dispatched' || order.status === 'Delivered' ? (
+                          {order.status === 'Dispatched' || order.status === 'Delivered' ? (
                             <Link
                               href="/billing"
                               className="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-[#FAF0DD] text-[#720156] border border-[#E2BF71] hover:bg-[#720156] hover:text-[#FCE8A8] transition-colors"
