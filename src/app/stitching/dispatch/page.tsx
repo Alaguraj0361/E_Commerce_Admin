@@ -1262,7 +1262,7 @@ function DispatchContent() {
                             <span className="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-300">
                               POS Billed ({order.posInvoiceNumber})
                             </span>
-                          ) : order.status === 'Dispatched' ? (
+                          ) : order.status === 'Dispatched' || order.status === 'Delivered' ? (
                             <Link
                               href="/billing"
                               className="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-[#FAF0DD] text-[#720156] border border-[#E2BF71] hover:bg-[#720156] hover:text-[#FCE8A8] transition-colors"
@@ -1924,7 +1924,7 @@ function DispatchContent() {
                   </div>
                 </div>
                 <p className="text-[10.5px] text-[#6F4B62]">
-                  Garment fee is calculated automatically from Stitching Categories. When status reaches <strong>Dispatched</strong>, this job appears in POS Billing with the <strong>Advance Paid</strong> automatically deducted from the bill total.
+                  Garment fee is calculated automatically from Stitching Categories. When status reaches <strong>Dispatched</strong> or <strong>Delivered</strong>, this job appears in POS Billing with the <strong>Advance Paid</strong> automatically deducted from the bill total.
                 </p>
               </div>
 

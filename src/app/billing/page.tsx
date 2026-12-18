@@ -74,7 +74,7 @@ export default function BillingPOSPage() {
     fetchDispatchOrders,
     addCategory: addStitchingCategory,
     deleteCategory: deleteStitchingCategory,
-    updateDispatchOrder,
+    deleteDispatchOrder,
   } = useStitchingStore();
 
   const canVoidInvoices = user?.role === 'admin' || user?.role === 'manager';
@@ -193,7 +193,7 @@ export default function BillingPOSPage() {
   const dispatchedStitchingOrders = useMemo(() => {
     const q = dispatchedSearch.trim().toLowerCase();
     return dispatchOrders
-      .filter((o) => o.status === 'Dispatched' && !o.posInvoiceNumber)
+      .filter((o) => (o.status === 'Dispatched' || o.status === 'Delivered') && !o.posInvoiceNumber)
       .filter((o) => {
         if (!q) return true;
         return (
@@ -657,11 +657,7 @@ export default function BillingPOSPage() {
         toast.success(`Invoice ${created.invoiceNumber} generated!`);
         setActiveInvoice(created);
         if (linkedStitchingOrder) {
-          await updateDispatchOrder(linkedStitchingOrder.id, {
-            posInvoiceNumber: created.invoiceNumber,
-            posInvoiceId: created._id,
-            balanceDue: 0,
-          });
+          await deleteDispatchOrder(linkedStitchingOrder.id);
         }
         clearCart();
         await Promise.all([fetchInvoices(), fetchProducts(), fetchDispatchOrders()]);
@@ -869,7 +865,7 @@ export default function BillingPOSPage() {
                     }`}
                   >
                     <Truck className="w-3.5 h-3.5" />
-                    <span>Dispatched Jobs ({dispatchedStitchingOrders.length})</span>
+                    <span>Dispatched &amp; Delivered ({dispatchedStitchingOrders.length})</span>
                   </button>
                   <button
                     type="button"
@@ -1194,7 +1190,7 @@ export default function BillingPOSPage() {
                         type="text"
                         value={dispatchedSearch}
                         onChange={(e) => setDispatchedSearch(e.target.value)}
-                        placeholder="Search dispatched job #, customer name, phone, or garment..."
+                        placeholder="Search dispatched or delivered job #, customer name, phone, or garment..."
                         className="w-full pl-10 pr-4 py-2 rounded-xl bg-[#FFFDF8] border border-[#E2BF71] text-xs font-medium text-[#2B1726] placeholder-[#6F4B62]/65 focus:outline-none focus:border-[#720156]"
                       />
                     </div>
@@ -1211,10 +1207,10 @@ export default function BillingPOSPage() {
                     <div className="py-12 px-4 text-center rounded-2xl border border-dashed border-[#E2BF71] bg-[#FFFDF8] space-y-2">
                       <Truck className="w-8 h-8 mx-auto text-[#C8942D]" />
                       <p className="font-serif font-bold text-sm text-[#4A0D3F]">
-                        No dispatched stitching jobs pending billing
+                        No dispatched or delivered stitching jobs pending billing
                       </p>
                       <p className="text-xs text-[#6F4B62] max-w-sm mx-auto">
-                        When a stitching order status is changed to <strong>Dispatched</strong> in Stitching &amp; Dispatch, it automatically appears here for final counter billing with advance deduction.
+                        When a stitching order status is changed to <strong>Dispatched</strong> or <strong>Delivered</strong> in Stitching &amp; Dispatch, it automatically appears here for final counter billing with advance deduction.
                       </p>
                     </div>
                   ) : (
@@ -1235,12 +1231,23 @@ export default function BillingPOSPage() {
                                 <span className="font-mono font-bold text-[11px] px-2 py-0.5 rounded bg-[#FAF0DD] text-[#720156] border border-[#E2BF71]/70">
                                   {ord.stitchingOrderNumber}
                                 </span>
+                                <span
+                                  className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                                    ord.status === 'Delivered'
+                                      ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
+                                      : 'bg-[#FAF3E6] text-[#720156] border-[#E2BF71]'
+                                  }`}
+                                >
+                                  {ord.status}
+                                </span>
                                 <span className="font-sans font-bold text-xs text-[#2B1726]">
                                   {ord.customerName}
                                 </span>
-                                <span className="text-[11px] text-[#6F4B62]">
-                                  {ord.customerPhone}
-                                </span>
+                                {ord.customerPhone && (
+                                  <span className="text-[11px] text-[#6F4B62]">
+                                    {ord.customerPhone}
+                                  </span>
+                                )}
                               </div>
 
                               <div className="flex flex-wrap gap-1.5">
