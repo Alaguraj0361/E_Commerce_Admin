@@ -206,6 +206,14 @@ export interface StitchingMeasurement {
   updatedAt?: string;
 }
 
+export interface StitchingOrderGarment {
+  categorySlug: string;
+  categoryName: string;
+  quantity: number;
+  unitPrice: number;
+  lineTotal: number;
+}
+
 export interface StitchingDispatchOrder {
   _id: string;
   stitchingOrderNumber: string; // e.g. "STITCH-1001"
@@ -215,6 +223,7 @@ export interface StitchingDispatchOrder {
   customerAddress?: string;
   categorySlug: string;
   categoryName: string;
+  garments?: StitchingOrderGarment[];
   measurementId?: string; // Reference to StitchingMeasurement._id
   measurementCode?: string; // e.g. "MEAS-1001"
   measurementSummary?: string; // e.g. "Bust: 36\", Length: 14.5\""
@@ -241,6 +250,9 @@ export interface StitchingDispatchOrder {
   balanceDue: number;
   courierPartner?: string;
   trackingNumber?: string;
+  posInvoiceId?: string;
+  posInvoiceNumber?: string;
+  posBilledAt?: string;
   notes?: string;
   createdAt?: string;
   updatedAt?: string;
@@ -278,7 +290,10 @@ export interface BillInvoice {
   discountAmount: number;
   taxRate: number;
   taxAmount: number;
+  advancePaid?: number;
   grandTotal: number;
+  stitchingOrderId?: string;
+  stitchingOrderNumber?: string;
   paymentMethod: BillPaymentMethod;
   amountReceived: number;
   changeDue: number;

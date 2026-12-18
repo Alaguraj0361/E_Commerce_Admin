@@ -188,7 +188,7 @@ const STORAGE_KEY = 'nalmara_stitching_atelier_v2';
 function loadStoredState() {
   if (typeof window === 'undefined') {
     return {
-      categories: INITIAL_CATEGORIES,
+      categories: [] as StitchingCategory[],
       measurements: INITIAL_MEASUREMENTS,
       dispatchOrders: INITIAL_DISPATCH_ORDERS,
     };
@@ -199,11 +199,13 @@ function loadStoredState() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
+      const cleanCategories = Array.isArray(parsed.categories)
+        ? parsed.categories.filter(
+            (c: StitchingCategory) => !(c._id && /^scat-[1-9]$/.test(c._id))
+          )
+        : [];
       return {
-        categories:
-          Array.isArray(parsed.categories) && parsed.categories.length > 0
-            ? parsed.categories
-            : INITIAL_CATEGORIES,
+        categories: cleanCategories,
         measurements: Array.isArray(parsed.measurements) ? parsed.measurements : [],
         dispatchOrders: Array.isArray(parsed.dispatchOrders) ? parsed.dispatchOrders : [],
       };
@@ -213,7 +215,7 @@ function loadStoredState() {
   }
 
   return {
-    categories: INITIAL_CATEGORIES,
+    categories: [] as StitchingCategory[],
     measurements: INITIAL_MEASUREMENTS,
     dispatchOrders: INITIAL_DISPATCH_ORDERS,
   };
@@ -232,6 +234,26 @@ function persistState(state: {
   }
 }
 
+function normalizeOrderFromServer(
+  serverOrder: StitchingDispatchOrder,
+  existing?: Partial<StitchingDispatchOrder>
+): StitchingDispatchOrder {
+  const rawPhone = typeof serverOrder.customerPhone === 'string' ? serverOrder.customerPhone.trim() : '';
+  return {
+    ...serverOrder,
+    customerPhone: rawPhone === '-' ? '' : rawPhone,
+    garments:
+      serverOrder.garments && serverOrder.garments.length > 0
+        ? serverOrder.garments
+        : existing?.garments && existing.garments.length > 0
+        ? existing.garments
+        : serverOrder.garments,
+    posInvoiceNumber: serverOrder.posInvoiceNumber || existing?.posInvoiceNumber,
+    posInvoiceId: serverOrder.posInvoiceId || existing?.posInvoiceId,
+    posBilledAt: serverOrder.posBilledAt || existing?.posBilledAt,
+  };
+}
+
 export const useStitchingStore = create<StitchingState>((set, get) => {
   const initial = loadStoredState();
 
@@ -247,7 +269,7 @@ export const useStitchingStore = create<StitchingState>((set, get) => {
     fetchCategories: async () => {
       try {
         const res = await api.get('/stitching/categories');
-        if (res.data?.success && Array.isArray(res.data.data) && res.data.data.length > 0) {
+        if (res.data?.success && Array.isArray(res.data.data)) {
           set((state) => {
             const categories = res.data.data;
             persistState({ ...state, categories });
@@ -284,7 +306,26 @@ export const useStitchingStore = create<StitchingState>((set, get) => {
         const res = await api.get('/stitching/dispatch-orders');
         if (res.data?.success && Array.isArray(res.data.data)) {
           set((state) => {
-            const dispatchOrders: StitchingDispatchOrder[] = res.data.data;
+            const serverRaw: StitchingDispatchOrder[] = res.data.data;
+            const byId = new Map<string, StitchingDispatchOrder>();
+            const byNumber = new Map<string, StitchingDispatchOrder>();
+            for (const item of state.dispatchOrders) {
+              if (item._id) byId.set(item._id, item);
+              if (item.stitchingOrderNumber) byNumber.set(item.stitchingOrderNumber, item);
+            }
+
+            const normalizedServer = serverRaw.map((srv) =>
+              normalizeOrderFromServer(
+                srv,
+                byId.get(srv._id) || byNumber.get(srv.stitchingOrderNumber)
+              )
+            );
+            const serverNumbers = new Set(normalizedServer.map((o) => o.stitchingOrderNumber));
+            const unsyncedLocal = state.dispatchOrders.filter(
+              (o) => o._id.startsWith('stitch-') && !serverNumbers.has(o.stitchingOrderNumber)
+            );
+
+            const dispatchOrders = [...unsyncedLocal, ...normalizedServer];
             persistState({ ...state, dispatchOrders });
             return { dispatchOrders, isLoading: false };
           });
@@ -487,10 +528,24 @@ export const useStitchingStore = create<StitchingState>((set, get) => {
         return { dispatchOrders: next.dispatchOrders };
       });
 
+      let finalOrder = created;
       try {
-        const res = await api.post('/stitching/dispatch-orders', data);
-        if (res.data?.success && res.data.data?._id) {
-          const serverCreated = res.data.data;
+        let res;
+        try {
+          res = await api.post('/stitching/dispatch-orders', data);
+        } catch (err: any) {
+          if (err?.response?.status === 400 && !data.customerPhone?.trim()) {
+            res = await api.post('/stitching/dispatch-orders', {
+              ...data,
+              customerPhone: '-',
+            });
+          } else {
+            throw err;
+          }
+        }
+        if (res?.data?.success && res.data.data?._id) {
+          const serverCreated = normalizeOrderFromServer(res.data.data, data);
+          finalOrder = serverCreated;
           set((state) => {
             const updated = state.dispatchOrders.map((o) => (o._id === id ? serverCreated : o));
             persistState({ ...state, dispatchOrders: updated });
@@ -501,7 +556,7 @@ export const useStitchingStore = create<StitchingState>((set, get) => {
         console.warn('Order recorded locally; server sync deferred:', err);
       }
 
-      return created;
+      return finalOrder;
     },
 
     updateDispatchOrder: async (id, updates) => {
@@ -515,8 +570,15 @@ export const useStitchingStore = create<StitchingState>((set, get) => {
         return { dispatchOrders: updated };
       });
 
+      if (id.startsWith('stitch-')) return;
+
+      const payload =
+        updates.customerPhone === ''
+          ? { ...updates, customerPhone: '-' }
+          : updates;
+
       try {
-        await api.put(`/stitching/dispatch-orders/${id}`, updates);
+        await api.put(`/stitching/dispatch-orders/${id}`, payload);
       } catch (err) {
         console.warn('Order updated locally; server sync deferred:', err);
       }
@@ -530,6 +592,8 @@ export const useStitchingStore = create<StitchingState>((set, get) => {
         persistState({ ...state, dispatchOrders: filtered });
         return { dispatchOrders: filtered };
       });
+
+      if (id.startsWith('stitch-')) return;
 
       try {
         await api.delete(`/stitching/dispatch-orders/${id}`);
@@ -558,6 +622,8 @@ export const useStitchingStore = create<StitchingState>((set, get) => {
         persistState({ ...state, dispatchOrders: updated });
         return { dispatchOrders: updated };
       });
+
+      if (id.startsWith('stitch-')) return;
 
       try {
         await api.put(`/stitching/dispatch-orders/${id}`, {

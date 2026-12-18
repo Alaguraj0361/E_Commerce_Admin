@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import {
   Scissors,
@@ -22,8 +22,12 @@ import { StitchingCategory, MeasurementFieldDef } from '../../../types';
 import { AdminPageBanner } from '../../../components/layout/AdminPageBanner';
 
 export default function StitchingCategoriesPage() {
-  const { categories, addCategory, updateCategory, deleteCategory, resetToDefaults } =
+  const { categories, fetchCategories, addCategory, updateCategory, deleteCategory } =
     useStitchingStore();
+
+  useEffect(() => {
+    fetchCategories();
+  }, [fetchCategories]);
 
   const [searchQuery, setSearchQuery] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -33,6 +37,7 @@ export default function StitchingCategoriesPage() {
   // Form State
   const [name, setName] = useState('');
   const [slug, setSlug] = useState('');
+  const [basePrice, setBasePrice] = useState<number>(450);
   const [description, setDescription] = useState('');
   const [isActive, setIsActive] = useState(true);
   const [fields, setFields] = useState<MeasurementFieldDef[]>([]);
@@ -53,6 +58,7 @@ export default function StitchingCategoriesPage() {
     setEditingCategory(null);
     setName('');
     setSlug('');
+    setBasePrice(450);
     setDescription('');
     setIsActive(true);
     setFields([
@@ -68,6 +74,7 @@ export default function StitchingCategoriesPage() {
     setEditingCategory(cat);
     setName(cat.name);
     setSlug(cat.slug);
+    setBasePrice(Number(cat.basePrice) || 0);
     setDescription(cat.description || '');
     setIsActive(cat.isActive);
     setFields([...(cat.fields || [])]);
@@ -119,11 +126,14 @@ export default function StitchingCategoriesPage() {
         .replace(/[^a-z0-9]+/g, '-')
         .replace(/(^-|-$)/g, '');
 
+    const safeRate = Math.max(0, Number(basePrice) || 0);
+
     if (editingCategory) {
       updateCategory(editingCategory._id, {
         name: name.trim(),
         slug: cleanSlug,
         description: description.trim(),
+        basePrice: safeRate,
         isActive,
         fields,
       });
@@ -134,7 +144,7 @@ export default function StitchingCategoriesPage() {
         slug: cleanSlug,
         description: description.trim(),
         isActive,
-        basePrice: 0,
+        basePrice: safeRate,
         estimatedTurnaroundDays: 3,
         fields,
       });
@@ -275,12 +285,12 @@ export default function StitchingCategoriesPage() {
         </div>
 
         <button
-          onClick={resetToDefaults}
-          title="Reset to default couture categories"
+          onClick={() => fetchCategories()}
+          title="Refresh categories from database"
           className="text-xs text-[#4A0D3F] hover:text-[#720156] flex items-center gap-1.5 font-semibold cursor-pointer px-4 py-2.5 rounded-full bg-[#FAF3E6] hover:bg-[#F3E4C8] border border-[#E2BF71] transition-colors"
         >
           <RotateCcw className="w-3.5 h-3.5 text-[#720156]" />
-          <span>Restore Default Master Categories</span>
+          <span>Refresh Live Categories</span>
         </button>
       </div>
 
@@ -302,9 +312,14 @@ export default function StitchingCategoriesPage() {
                     <h3 className="font-serif font-bold text-base text-[#2B1726] leading-snug truncate">
                       {cat.name}
                     </h3>
-                    <span className="inline-block mt-1 font-mono text-[10.5px] text-[#8A6020] bg-[#FAF0DD] px-2 py-0.5 rounded-md border border-[#E2BF71]/40 truncate max-w-full">
-                      {cat.slug}
-                    </span>
+                    <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                      <span className="inline-block font-mono text-[10.5px] text-[#8A6020] bg-[#FAF0DD] px-2 py-0.5 rounded-md border border-[#E2BF71]/40 truncate max-w-full">
+                        {cat.slug}
+                      </span>
+                      <span className="inline-block font-mono text-[10.5px] font-bold text-[#720156] bg-[#FAF3E6] px-2 py-0.5 rounded-md border border-[#E2BF71]/60">
+                        POS Rate: ₹{Number(cat.basePrice) || 0}
+                      </span>
+                    </div>
                   </div>
                 </div>
 
@@ -495,6 +510,24 @@ export default function StitchingCategoriesPage() {
                     className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E2BF71]/70 text-xs font-mono text-[#2B1726] focus:outline-none focus:ring-2 focus:ring-[#720156]/20 focus:border-[#720156]"
                   />
                 </div>
+              </div>
+
+              <div>
+                <label className="block font-sans font-bold text-[#2B1726] mb-1.5">
+                  Default POS Rate (₹)
+                </label>
+                <input
+                  type="number"
+                  min="0"
+                  step="any"
+                  value={basePrice}
+                  onChange={(e) => setBasePrice(Number(e.target.value))}
+                  placeholder="e.g. 450"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E2BF71]/70 text-xs font-bold text-[#4A0D3F] focus:outline-none focus:ring-2 focus:ring-[#720156]/20 focus:border-[#720156]"
+                />
+                <p className="text-[11px] text-[#5B4152] mt-1">
+                  Auto-filled as the default tailoring price in POS Billing when this service is selected.
+                </p>
               </div>
 
               <div>

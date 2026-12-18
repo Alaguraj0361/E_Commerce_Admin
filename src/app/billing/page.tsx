@@ -26,6 +26,7 @@ import {
   Loader2,
   FileText,
   Layers,
+  Truck,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { api } from '../../lib/api';
@@ -41,16 +42,8 @@ import {
   BillingSummary,
   Product,
   ProductVariant,
+  StitchingDispatchOrder,
 } from '../../types';
-
-const STITCHING_POS_PRESETS = [
-  { id: 'preset-prepleating', name: 'Saree Pre-Pleating & Box Folding', price: 350 },
-  { id: 'preset-normal-blouse', name: 'Normal Blouse Stitching', price: 450 },
-  { id: 'preset-trending-blouse', name: 'Trending Princess Cut Blouse', price: 750 },
-  { id: 'preset-aari-blouse', name: 'Bridal Aari Work Blouse', price: 1800 },
-  { id: 'preset-fall-pico', name: 'Saree Fall & Pico Finishing', price: 250 },
-  { id: 'preset-alteration', name: 'Custom Fit / Saree Alteration', price: 200 },
-];
 
 const formatVariantLabel = (v: ProductVariant): string => {
   const attrs = v.attributes || {};
@@ -74,14 +67,21 @@ const getProductAttributeOptions = (prod: Product): Array<[string, string[]]> =>
 
 export default function BillingPOSPage() {
   const { user } = useAdminAuthStore();
-  const { categories: stitchingCategories, fetchCategories: fetchStitchingCategories } =
-    useStitchingStore();
+  const {
+    categories: stitchingCategories,
+    dispatchOrders,
+    fetchCategories: fetchStitchingCategories,
+    fetchDispatchOrders,
+    addCategory: addStitchingCategory,
+    deleteCategory: deleteStitchingCategory,
+    updateDispatchOrder,
+  } = useStitchingStore();
 
   const canVoidInvoices = user?.role === 'admin' || user?.role === 'manager';
 
   // Active Page View Tab
   const [activeTab, setActiveTab] = useState<'pos' | 'history'>('pos');
-  const [pickerTab, setPickerTab] = useState<'products' | 'stitching' | 'custom'>('products');
+  const [pickerTab, setPickerTab] = useState<'products' | 'stitching' | 'dispatched' | 'custom'>('products');
 
   // Data States
   const [products, setProducts] = useState<Product[]>([]);
@@ -99,12 +99,20 @@ export default function BillingPOSPage() {
 
   // Picker Search & Custom Item Inputs
   const [productSearch, setProductSearch] = useState('');
+  const [stitchingSearch, setStitchingSearch] = useState('');
+  const [isAddServiceOpen, setIsAddServiceOpen] = useState(false);
+  const [newServiceName, setNewServiceName] = useState('');
+  const [newServiceRate, setNewServiceRate] = useState<string>('');
+  const [isSavingService, setIsSavingService] = useState(false);
   const [customItemName, setCustomItemName] = useState('');
   const [customItemQty, setCustomItemQty] = useState(1);
   const [customItemPrice, setCustomItemPrice] = useState<number>(0);
 
   // Active Bill State
   const [cartItems, setCartItems] = useState<BillItem[]>([]);
+  const [quickExtraItems, setQuickExtraItems] = useState<
+    Array<{ id: string; name: string; price: string }>
+  >([]);
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
   const [customerGstin, setCustomerGstin] = useState('');
@@ -112,6 +120,12 @@ export default function BillingPOSPage() {
   const [discountType, setDiscountType] = useState<BillDiscountType>('flat');
   const [discountValue, setDiscountValue] = useState<number>(0);
   const [taxRate, setTaxRate] = useState<number>(0);
+  const [advancePaid, setAdvancePaid] = useState<number>(0);
+  const [linkedStitchingOrder, setLinkedStitchingOrder] = useState<{
+    id: string;
+    orderNumber: string;
+  } | null>(null);
+  const [dispatchedSearch, setDispatchedSearch] = useState('');
   const [paymentMethod, setPaymentMethod] = useState<BillPaymentMethod>('Cash');
   const [amountReceived, setAmountReceived] = useState<string>('');
   const [isSubmittingBill, setIsSubmittingBill] = useState(false);
@@ -172,7 +186,66 @@ export default function BillingPOSPage() {
     fetchProducts();
     fetchInvoices();
     fetchStitchingCategories();
-  }, [fetchProducts, fetchInvoices, fetchStitchingCategories]);
+    fetchDispatchOrders();
+  }, [fetchProducts, fetchInvoices, fetchStitchingCategories, fetchDispatchOrders]);
+
+  // Dispatched stitching orders ready for POS billing (unbilled)
+  const dispatchedStitchingOrders = useMemo(() => {
+    const q = dispatchedSearch.trim().toLowerCase();
+    return dispatchOrders
+      .filter((o) => o.status === 'Dispatched' && !o.posInvoiceNumber)
+      .filter((o) => {
+        if (!q) return true;
+        return (
+          o.stitchingOrderNumber.toLowerCase().includes(q) ||
+          o.customerName.toLowerCase().includes(q) ||
+          (o.customerPhone || '').toLowerCase().includes(q) ||
+          o.categoryName.toLowerCase().includes(q)
+        );
+      });
+  }, [dispatchOrders, dispatchedSearch]);
+
+  const handleLoadDispatchedOrder = (order: StitchingDispatchOrder) => {
+    const garmentBillItems: BillItem[] =
+      order.garments && order.garments.length > 0
+        ? order.garments.map((g) => {
+            const qty = Math.max(1, Number(g.quantity) || 1);
+            const unitPrice = Math.max(0, Number(g.unitPrice) || 0);
+            return {
+              itemType: 'stitching',
+              name: `${g.categoryName} (${order.stitchingOrderNumber})`,
+              quantity: qty,
+              unitPrice,
+              lineTotal: Math.round(qty * unitPrice * 100) / 100,
+            };
+          })
+        : [
+            {
+              itemType: 'stitching',
+              name: `${order.categoryName} (${order.stitchingOrderNumber})`,
+              quantity: 1,
+              unitPrice: Math.max(0, Number(order.stitchingCharge) || 0),
+              lineTotal: Math.max(0, Number(order.stitchingCharge) || 0),
+            },
+          ];
+
+    setCartItems(garmentBillItems);
+    setCustomerName(order.customerName || '');
+    setCustomerPhone(order.customerPhone || '');
+    setLinkedStitchingOrder({
+      id: order._id,
+      orderNumber: order.stitchingOrderNumber,
+    });
+    setAdvancePaid(Math.max(0, Number(order.advancePaid) || 0));
+    if (order.additionalInformation) {
+      setBillNotes(order.additionalInformation.slice(0, 120));
+    }
+    toast.success(
+      `Loaded ${order.stitchingOrderNumber} (${garmentBillItems.length} item${
+        garmentBillItems.length > 1 ? 's' : ''
+      }) with ₹${Number(order.advancePaid) || 0} advance deducted`
+    );
+  };
 
   // Filtered Product Picker
   const filteredProducts = useMemo(() => {
@@ -186,21 +259,68 @@ export default function BillingPOSPage() {
     );
   }, [products, productSearch]);
 
-  // Combined Stitching POS Choices (categories + quick presets)
+  // Dynamic Stitching POS Choices exclusively from live database categories
   const stitchingChoices = useMemo(() => {
-    const fromStore = stitchingCategories
+    const q = stitchingSearch.trim().toLowerCase();
+    return stitchingCategories
       .filter((c) => c.isActive)
+      .filter((c) => !q || c.name.toLowerCase().includes(q) || c.slug.toLowerCase().includes(q))
       .map((c) => ({
-        id: `cat-${c.slug}`,
+        id: c._id,
         name: c.name,
-        price: c.basePrice > 0 ? c.basePrice : 450,
+        price: Math.max(0, Number(c.basePrice) || 0),
       }));
-    const existingNames = new Set(fromStore.map((s) => s.name.toLowerCase()));
-    const extraPresets = STITCHING_POS_PRESETS.filter(
-      (p) => !existingNames.has(p.name.toLowerCase())
-    );
-    return [...fromStore, ...extraPresets];
-  }, [stitchingCategories]);
+  }, [stitchingCategories, stitchingSearch]);
+
+  const handleQuickAddStitchingService = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleanName = newServiceName.trim();
+    if (!cleanName) {
+      toast.error('Please enter a stitching service name');
+      return;
+    }
+
+    const baseSlug = cleanName
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/(^-|-$)/g, '');
+    const slugExists = stitchingCategories.some((c) => c.slug === baseSlug);
+    const uniqueSlug = slugExists
+      ? `${baseSlug || 'service'}-${Date.now().toString().slice(-4)}`
+      : baseSlug || `service-${Date.now()}`;
+    const rate = Math.max(0, Number(newServiceRate) || 0);
+
+    try {
+      setIsSavingService(true);
+      await addStitchingCategory({
+        name: cleanName,
+        slug: uniqueSlug,
+        description: '',
+        basePrice: rate,
+        estimatedTurnaroundDays: 3,
+        isActive: true,
+        fields: [],
+      });
+      await fetchStitchingCategories();
+      setNewServiceName('');
+      setNewServiceRate('');
+      setIsAddServiceOpen(false);
+      toast.success(`"${cleanName}" added to POS Stitching Services`);
+    } catch {
+      toast.error('Failed to add stitching service');
+    } finally {
+      setIsSavingService(false);
+    }
+  };
+
+  const handleRemoveDynamicService = async (id: string, name: string) => {
+    try {
+      await deleteStitchingCategory(id);
+      toast.success(`Removed "${name}" from POS Stitching Services`);
+    } catch {
+      toast.error('Failed to remove stitching service');
+    }
+  };
 
   // Add Product (or Specific Variant) to Active Bill
   const addProductToBill = (
@@ -407,22 +527,67 @@ export default function BillingPOSPage() {
     setCartItems((prev) => prev.filter((_, i) => i !== idx));
   };
 
+  const handleAddQuickExtraRow = () => {
+    setQuickExtraItems((prev) => [
+      ...prev,
+      { id: `extra-${Date.now()}-${prev.length}`, name: '', price: '' },
+    ]);
+  };
+
+  const handleUpdateQuickExtraRow = (
+    id: string,
+    field: 'name' | 'price',
+    value: string
+  ) => {
+    setQuickExtraItems((prev) =>
+      prev.map((row) => (row.id === id ? { ...row, [field]: value } : row))
+    );
+  };
+
+  const handleRemoveQuickExtraRow = (id: string) => {
+    setQuickExtraItems((prev) => prev.filter((row) => row.id !== id));
+  };
+
   const clearCart = () => {
     setCartItems([]);
+    setQuickExtraItems([]);
     setCustomerName('');
     setCustomerPhone('');
     setCustomerGstin('');
     setBillNotes('');
     setDiscountValue(0);
     setTaxRate(0);
+    setAdvancePaid(0);
+    setLinkedStitchingOrder(null);
     setPaymentMethod('Cash');
     setAmountReceived('');
   };
 
+  const quickExtraBillItems = useMemo<BillItem[]>(() => {
+    return quickExtraItems
+      .filter((row) => row.name.trim().length > 0)
+      .map((row) => {
+        const unitPrice = Math.max(0, Number(row.price) || 0);
+        const rounded = Math.round(unitPrice * 100) / 100;
+        return {
+          itemType: 'custom',
+          name: row.name.trim(),
+          quantity: 1,
+          unitPrice: rounded,
+          lineTotal: rounded,
+        };
+      });
+  }, [quickExtraItems]);
+
+  const allBillItems = useMemo<BillItem[]>(
+    () => [...cartItems, ...quickExtraBillItems],
+    [cartItems, quickExtraBillItems]
+  );
+
   // Totals Calculation
   const subtotal = useMemo(
-    () => Math.round(cartItems.reduce((acc, it) => acc + it.lineTotal, 0) * 100) / 100,
-    [cartItems]
+    () => Math.round(allBillItems.reduce((acc, it) => acc + it.lineTotal, 0) * 100) / 100,
+    [allBillItems]
   );
 
   const discountAmount = useMemo(() => {
@@ -435,7 +600,11 @@ export default function BillingPOSPage() {
 
   const taxableAmount = Math.max(0, subtotal - discountAmount);
   const taxAmount = Math.round(((taxableAmount * taxRate) / 100) * 100) / 100;
-  const grandTotal = Math.round((taxableAmount + taxAmount) * 100) / 100;
+  const totalBeforeAdvance = Math.round((taxableAmount + taxAmount) * 100) / 100;
+  const safeAdvancePaid = Math.round(
+    Math.min(totalBeforeAdvance, Math.max(0, Number(advancePaid) || 0)) * 100
+  ) / 100;
+  const grandTotal = Math.round(Math.max(0, totalBeforeAdvance - safeAdvancePaid) * 100) / 100;
 
   const parsedTendered = parseFloat(amountReceived);
   const cashChangeDue =
@@ -444,7 +613,15 @@ export default function BillingPOSPage() {
       : 0;
 
   const handleGenerateBill = async () => {
-    if (cartItems.length === 0) {
+    const missingNameRow = quickExtraItems.find(
+      (row) => !row.name.trim() && (Number(row.price) || 0) > 0
+    );
+    if (missingNameRow) {
+      toast.error('Please enter the item name for every added extra item.');
+      return;
+    }
+
+    if (allBillItems.length === 0) {
       toast.error('Add at least one product, stitching service, or custom item first.');
       return;
     }
@@ -455,10 +632,16 @@ export default function BillingPOSPage() {
         customerName: customerName.trim() || 'Walk-in Customer',
         customerPhone: customerPhone.trim(),
         customerGstin: customerGstin.trim(),
-        items: cartItems,
+        items: allBillItems,
         discountType,
         discountValue,
         taxRate,
+        advancePaid: safeAdvancePaid,
+        stitchingOrderId:
+          linkedStitchingOrder?.id && !linkedStitchingOrder.id.startsWith('stitch-')
+            ? linkedStitchingOrder.id
+            : undefined,
+        stitchingOrderNumber: linkedStitchingOrder?.orderNumber,
         paymentMethod,
         amountReceived:
           paymentMethod === 'Cash' && !Number.isNaN(parsedTendered) && parsedTendered > 0
@@ -473,8 +656,15 @@ export default function BillingPOSPage() {
         const created: BillInvoice = res.data.data.invoice;
         toast.success(`Invoice ${created.invoiceNumber} generated!`);
         setActiveInvoice(created);
+        if (linkedStitchingOrder) {
+          await updateDispatchOrder(linkedStitchingOrder.id, {
+            posInvoiceNumber: created.invoiceNumber,
+            posInvoiceId: created._id,
+            balanceDue: 0,
+          });
+        }
         clearCart();
-        await Promise.all([fetchInvoices(), fetchProducts()]);
+        await Promise.all([fetchInvoices(), fetchProducts(), fetchDispatchOrders()]);
       }
     } catch (error: any) {
       toast.error(error?.customMessage || 'Failed to generate invoice');
@@ -492,7 +682,7 @@ export default function BillingPOSPage() {
         if (activeInvoice?._id === invoice._id && res.data.data?.invoice) {
           setActiveInvoice(res.data.data.invoice);
         }
-        await Promise.all([fetchInvoices(), fetchProducts()]);
+        await Promise.all([fetchInvoices(), fetchProducts(), fetchDispatchOrders()]);
       }
     } catch (error: any) {
       toast.error(error?.customMessage || 'Could not void invoice');
@@ -510,7 +700,7 @@ export default function BillingPOSPage() {
           setActiveInvoice(null);
         }
         setDeleteInvoiceTarget(null);
-        await Promise.all([fetchInvoices(), fetchProducts()]);
+        await Promise.all([fetchInvoices(), fetchProducts(), fetchDispatchOrders()]);
       }
     } catch (error: any) {
       toast.error(error?.customMessage || 'Could not delete invoice');
@@ -671,6 +861,18 @@ export default function BillingPOSPage() {
                   </button>
                   <button
                     type="button"
+                    onClick={() => setPickerTab('dispatched')}
+                    className={`px-3.5 py-1.5 rounded-full text-xs font-sans font-bold flex items-center gap-1.5 cursor-pointer transition-all ${
+                      pickerTab === 'dispatched'
+                        ? 'bg-[#FCE8A8] text-[#3D0231]'
+                        : 'bg-white/10 text-[#FCE8A8] hover:bg-white/20'
+                    }`}
+                  >
+                    <Truck className="w-3.5 h-3.5" />
+                    <span>Dispatched Jobs ({dispatchedStitchingOrders.length})</span>
+                  </button>
+                  <button
+                    type="button"
                     onClick={() => setPickerTab('custom')}
                     className={`px-3.5 py-1.5 rounded-full text-xs font-sans font-bold flex items-center gap-1.5 cursor-pointer transition-all ${
                       pickerTab === 'custom'
@@ -824,43 +1026,279 @@ export default function BillingPOSPage() {
                 </div>
               )}
 
-              {/* Picker Tab 2: Stitching Services */}
+              {/* Picker Tab 2: Dynamic Stitching Services */}
               {pickerTab === 'stitching' && (
-                <div className="p-4 sm:p-5 space-y-3">
-                  <p className="text-xs text-[#5B4152]">
-                    Tap any tailoring service to add it to the bill. You can adjust the exact agreed tailoring fee directly inside the bill cart.
-                  </p>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[520px] overflow-y-auto pr-1">
-                    {stitchingChoices.map((srv) => (
-                      <button
-                        key={srv.id}
-                        type="button"
-                        onClick={() => addStitchingToBill(srv.name, srv.price)}
-                        className="text-left rounded-2xl bg-[#FFFDF8] border border-[#E2BF71]/80 hover:border-[#720156] hover:shadow-md p-3.5 transition-all cursor-pointer flex items-center justify-between gap-3 group"
-                      >
-                        <div className="flex items-center gap-3 min-w-0">
-                          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#720156] to-[#3D0231] text-[#FCE8A8] flex items-center justify-center shrink-0">
-                            <Scissors className="w-4 h-4" />
-                          </div>
-                          <div className="min-w-0">
-                            <p className="font-sans font-bold text-xs text-[#2B1726] group-hover:text-[#720156] truncate">
-                              {srv.name}
-                            </p>
-                            <span className="text-[10.5px] text-[#9A7228] font-medium">
-                              Default Rate: {formatCurrency(srv.price)}
-                            </span>
-                          </div>
-                        </div>
-                        <span className="px-2.5 py-1 rounded-full bg-[#FAF0DD] text-[#720156] text-[10px] font-bold shrink-0">
-                          + Add
-                        </span>
-                      </button>
-                    ))}
+                <div className="p-4 sm:p-5 space-y-3.5">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                    <div className="relative flex-1">
+                      <Search className="w-4 h-4 text-[#720156] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                      <input
+                        type="text"
+                        value={stitchingSearch}
+                        onChange={(e) => setStitchingSearch(e.target.value)}
+                        placeholder="Search dynamic stitching services..."
+                        className="w-full pl-10 pr-4 py-2 rounded-xl bg-[#FFFDF8] border border-[#E2BF71] text-xs font-medium text-[#2B1726] placeholder-[#6F4B62]/65 focus:outline-none focus:border-[#720156]"
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setIsAddServiceOpen((prev) => !prev)}
+                      className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#7B0A60] to-[#4A0238] text-[#FCE8A8] border border-[#E2BF71] text-xs font-bold inline-flex items-center justify-center gap-1.5 shadow-sm hover:brightness-110 transition-all cursor-pointer shrink-0"
+                    >
+                      {isAddServiceOpen ? (
+                        <>
+                          <X className="w-3.5 h-3.5" />
+                          <span>Close</span>
+                        </>
+                      ) : (
+                        <>
+                          <Plus className="w-3.5 h-3.5" />
+                          <span>Add New Service</span>
+                        </>
+                      )}
+                    </button>
                   </div>
+
+                  {/* Quick-Add Dynamic Stitching Service Form */}
+                  {isAddServiceOpen && (
+                    <form
+                      onSubmit={handleQuickAddStitchingService}
+                      className="rounded-2xl bg-[#FAF3E6]/75 border border-[#E2BF71] p-3.5 space-y-3"
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-[#4A0D3F]">
+                          New Dynamic POS Stitching Service
+                        </span>
+                        <span className="text-[10.5px] text-[#6F4B62]">
+                          Saves directly to Stitching Categories
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        <input
+                          type="text"
+                          required
+                          value={newServiceName}
+                          onChange={(e) => setNewServiceName(e.target.value)}
+                          placeholder="Service Name (e.g. Normal Blouse Stitching)"
+                          className="sm:col-span-2 px-3 py-2 rounded-xl bg-white border border-[#DFBE76] text-xs font-medium text-[#2B1726] focus:outline-none focus:border-[#720156]"
+                        />
+                        <input
+                          type="number"
+                          min="0"
+                          step="any"
+                          value={newServiceRate}
+                          onChange={(e) => setNewServiceRate(e.target.value)}
+                          placeholder="Default Rate (₹)"
+                          className="px-3 py-2 rounded-xl bg-white border border-[#DFBE76] text-xs font-bold text-[#4A0D3F] focus:outline-none focus:border-[#720156]"
+                        />
+                      </div>
+                      <div className="flex justify-end gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setIsAddServiceOpen(false)}
+                          className="px-3 py-1.5 rounded-xl border border-[#DFBE76] bg-white text-xs font-semibold text-[#5B4152] hover:bg-[#FAF3E6] cursor-pointer"
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          type="submit"
+                          disabled={isSavingService}
+                          className="px-4 py-1.5 rounded-xl bg-[#720156] hover:bg-[#580142] text-white text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-60 cursor-pointer"
+                        >
+                          {isSavingService ? (
+                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          ) : (
+                            <Plus className="w-3.5 h-3.5" />
+                          )}
+                          <span>Save Service</span>
+                        </button>
+                      </div>
+                    </form>
+                  )}
+
+                  {stitchingChoices.length === 0 ? (
+                    <div className="py-12 px-4 text-center rounded-2xl border border-dashed border-[#E2BF71] bg-[#FFFDF8] space-y-2.5">
+                      <Scissors className="w-8 h-8 mx-auto text-[#C8942D]" />
+                      <p className="font-serif font-bold text-sm text-[#4A0D3F]">
+                        {stitchingSearch
+                          ? `No stitching services match "${stitchingSearch}"`
+                          : 'No dynamic stitching services added yet'}
+                      </p>
+                      <p className="text-xs text-[#6F4B62] max-w-sm mx-auto">
+                        Add your tailoring services and rates using the button above or under Stitching Studio → Stitching Categories.
+                      </p>
+                      {!isAddServiceOpen && !stitchingSearch && (
+                        <button
+                          type="button"
+                          onClick={() => setIsAddServiceOpen(true)}
+                          className="mt-1 px-4 py-2 rounded-xl bg-[#720156] text-[#FCE8A8] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                        >
+                          <Plus className="w-3.5 h-3.5" />
+                          <span>Add First Stitching Service</span>
+                        </button>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[520px] overflow-y-auto pr-1">
+                      {stitchingChoices.map((srv) => (
+                        <div
+                          key={srv.id}
+                          className="rounded-2xl bg-[#FFFDF8] border border-[#E2BF71]/80 hover:border-[#720156] hover:shadow-md transition-all flex items-center justify-between gap-2 group p-1.5"
+                        >
+                          <button
+                            type="button"
+                            onClick={() => addStitchingToBill(srv.name, srv.price)}
+                            className="flex-1 min-w-0 text-left p-2 rounded-xl cursor-pointer flex items-center justify-between gap-2.5"
+                          >
+                            <div className="flex items-center gap-3 min-w-0">
+                              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#720156] to-[#3D0231] text-[#FCE8A8] flex items-center justify-center shrink-0">
+                                <Scissors className="w-4 h-4" />
+                              </div>
+                              <div className="min-w-0">
+                                <p className="font-sans font-bold text-xs text-[#2B1726] group-hover:text-[#720156] truncate">
+                                  {srv.name}
+                                </p>
+                                <span className="text-[10.5px] text-[#9A7228] font-medium">
+                                  Default Rate: {formatCurrency(srv.price)}
+                                </span>
+                              </div>
+                            </div>
+                            <span className="px-2.5 py-1 rounded-full bg-[#FAF0DD] text-[#720156] text-[10px] font-bold shrink-0">
+                              + Add
+                            </span>
+                          </button>
+                          {canVoidInvoices && (
+                            <button
+                              type="button"
+                              onClick={() => handleRemoveDynamicService(srv.id, srv.name)}
+                              title={`Remove ${srv.name}`}
+                              className="p-2 mr-1 rounded-lg text-rose-500 hover:bg-rose-50 hover:text-rose-700 transition-colors cursor-pointer shrink-0"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               )}
 
-              {/* Picker Tab 3: Custom Walk-in Item */}
+              {/* Picker Tab 3: Dispatched Stitching Jobs Ready for Billing */}
+              {pickerTab === 'dispatched' && (
+                <div className="p-4 sm:p-5 space-y-3.5">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                    <div className="relative flex-1">
+                      <Search className="w-4 h-4 text-[#720156] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                      <input
+                        type="text"
+                        value={dispatchedSearch}
+                        onChange={(e) => setDispatchedSearch(e.target.value)}
+                        placeholder="Search dispatched job #, customer name, phone, or garment..."
+                        className="w-full pl-10 pr-4 py-2 rounded-xl bg-[#FFFDF8] border border-[#E2BF71] text-xs font-medium text-[#2B1726] placeholder-[#6F4B62]/65 focus:outline-none focus:border-[#720156]"
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => fetchDispatchOrders()}
+                      className="px-3.5 py-2 rounded-xl bg-[#FAF0DD] hover:bg-[#FFE59E] text-[#720156] border border-[#E2BF71] text-xs font-bold cursor-pointer shrink-0"
+                    >
+                      Refresh List
+                    </button>
+                  </div>
+
+                  {dispatchedStitchingOrders.length === 0 ? (
+                    <div className="py-12 px-4 text-center rounded-2xl border border-dashed border-[#E2BF71] bg-[#FFFDF8] space-y-2">
+                      <Truck className="w-8 h-8 mx-auto text-[#C8942D]" />
+                      <p className="font-serif font-bold text-sm text-[#4A0D3F]">
+                        No dispatched stitching jobs pending billing
+                      </p>
+                      <p className="text-xs text-[#6F4B62] max-w-sm mx-auto">
+                        When a stitching order status is changed to <strong>Dispatched</strong> in Stitching &amp; Dispatch, it automatically appears here for final counter billing with advance deduction.
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="space-y-2.5 max-h-[520px] overflow-y-auto pr-1">
+                      {dispatchedStitchingOrders.map((ord) => {
+                        const isLoaded = linkedStitchingOrder?.id === ord._id;
+                        return (
+                          <div
+                            key={ord._id}
+                            className={`rounded-2xl border p-3.5 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+                              isLoaded
+                                ? 'bg-[#FAF3E6] border-[#720156] ring-1 ring-[#720156]/25'
+                                : 'bg-[#FFFDF8] border-[#E2BF71]/80 hover:border-[#720156]'
+                            }`}
+                          >
+                            <div className="space-y-1.5 min-w-0 flex-1">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className="font-mono font-bold text-[11px] px-2 py-0.5 rounded bg-[#FAF0DD] text-[#720156] border border-[#E2BF71]/70">
+                                  {ord.stitchingOrderNumber}
+                                </span>
+                                <span className="font-sans font-bold text-xs text-[#2B1726]">
+                                  {ord.customerName}
+                                </span>
+                                <span className="text-[11px] text-[#6F4B62]">
+                                  {ord.customerPhone}
+                                </span>
+                              </div>
+
+                              <div className="flex flex-wrap gap-1.5">
+                                {ord.garments && ord.garments.length > 0 ? (
+                                  ord.garments.map((g, gIdx) => (
+                                    <span
+                                      key={`${ord._id}-g-${gIdx}`}
+                                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white border border-[#E2BF71]/70 text-[10.5px] font-semibold text-[#4A0D3F]"
+                                    >
+                                      <span>
+                                        {g.categoryName}
+                                        {g.quantity > 1 ? ` ×${g.quantity}` : ''}
+                                      </span>
+                                      <span className="text-[#9A7228]">
+                                        ({formatCurrency(g.lineTotal)})
+                                      </span>
+                                    </span>
+                                  ))
+                                ) : (
+                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white border border-[#E2BF71]/70 text-[10.5px] font-semibold text-[#4A0D3F]">
+                                    {ord.categoryName} ({formatCurrency(ord.stitchingCharge)})
+                                  </span>
+                                )}
+                              </div>
+
+                              <div className="flex flex-wrap items-center gap-3 text-[11px]">
+                                <span className="text-[#5B4152]">
+                                  Total: <strong className="text-[#2B1726]">{formatCurrency(ord.stitchingCharge)}</strong>
+                                </span>
+                                <span className="text-emerald-700 font-semibold">
+                                  Advance Paid: -{formatCurrency(ord.advancePaid)}
+                                </span>
+                                <span className="text-[#720156] font-bold">
+                                  Net Payable: {formatCurrency(ord.balanceDue)}
+                                </span>
+                              </div>
+                            </div>
+
+                            <button
+                              type="button"
+                              onClick={() => handleLoadDispatchedOrder(ord)}
+                              className={`px-4 py-2 rounded-xl text-xs font-bold shrink-0 cursor-pointer transition-all ${
+                                isLoaded
+                                  ? 'bg-emerald-700 text-white'
+                                  : 'bg-gradient-to-r from-[#7B0A60] to-[#4A0238] text-[#FCE8A8] border border-[#E2BF71] hover:brightness-110'
+                              }`}
+                            >
+                              {isLoaded ? 'Loaded in Bill ✓' : 'Load to Bill'}
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Picker Tab 4: Custom Walk-in Item */}
               {pickerTab === 'custom' && (
                 <form onSubmit={handleAddCustomItem} className="p-5 sm:p-6 space-y-4">
                   <p className="text-xs text-[#5B4152]">
@@ -928,7 +1366,7 @@ export default function BillingPOSPage() {
                   <Receipt className="w-4 h-4 text-[#FCE8A8]" />
                   <h2 className="font-serif font-bold text-base">Current Counter Bill</h2>
                 </div>
-                {cartItems.length > 0 && (
+                {(cartItems.length > 0 || quickExtraItems.length > 0) && (
                   <button
                     type="button"
                     onClick={clearCart}
@@ -1062,6 +1500,68 @@ export default function BillingPOSPage() {
                   )}
                 </div>
 
+                {/* Inline Quick Add Items (Above Discount) */}
+                <div className="space-y-2 pt-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[10.5px] font-bold uppercase tracking-wider text-[#720156]">
+                      Extra Items {quickExtraItems.length > 0 ? `(${quickExtraItems.length})` : ''}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={handleAddQuickExtraRow}
+                      className="px-3 py-1.5 rounded-xl bg-[#FAF0DD] hover:bg-[#720156] border border-[#E2BF71] text-[#720156] hover:text-[#FCE8A8] text-[11px] font-bold inline-flex items-center gap-1 transition-all cursor-pointer"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      <span>Add Items</span>
+                    </button>
+                  </div>
+
+                  {quickExtraItems.length > 0 && (
+                    <div className="space-y-2">
+                      {quickExtraItems.map((row) => (
+                        <div
+                          key={row.id}
+                          className="flex items-center gap-2 rounded-xl bg-[#FFFDF8] border border-[#E2BF71]/80 p-2 text-xs"
+                        >
+                          <input
+                            type="text"
+                            value={row.name}
+                            onChange={(e) =>
+                              handleUpdateQuickExtraRow(row.id, 'name', e.target.value)
+                            }
+                            placeholder="Item Name (e.g. Piping / Lining)"
+                            className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-white border border-[#DFBE76]/85 text-xs font-medium text-[#2B1726] focus:outline-none focus:border-[#720156]"
+                          />
+                          <div className="flex items-center rounded-lg bg-white border border-[#DFBE76]/85 px-2 py-1.5 w-24 shrink-0 focus-within:border-[#720156]">
+                            <span className="text-[11px] font-semibold text-[#6F4B62] mr-1">
+                              ₹
+                            </span>
+                            <input
+                              type="number"
+                              min="0"
+                              step="any"
+                              value={row.price}
+                              onChange={(e) =>
+                                handleUpdateQuickExtraRow(row.id, 'price', e.target.value)
+                              }
+                              placeholder="0"
+                              className="w-full text-right text-xs font-bold text-[#4A0D3F] bg-transparent focus:outline-none"
+                            />
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveQuickExtraRow(row.id)}
+                            title="Remove extra item"
+                            className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer shrink-0"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
                 {/* Discount & GST Controls */}
                 <div className="grid grid-cols-2 gap-3 text-xs">
                   <div>
@@ -1104,22 +1604,60 @@ export default function BillingPOSPage() {
                   </div>
                 </div>
 
-                {/* Optional GSTIN & Bill Notes */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-                  <input
-                    type="text"
-                    value={customerGstin}
-                    onChange={(e) => setCustomerGstin(e.target.value.toUpperCase())}
-                    placeholder="Customer GSTIN (Optional)"
-                    className="w-full px-3 py-2 rounded-xl bg-[#FFFDF8] border border-[#E2BF71]/70 text-xs text-[#2B1726] focus:outline-none focus:border-[#720156]"
-                  />
-                  <input
-                    type="text"
-                    value={billNotes}
-                    onChange={(e) => setBillNotes(e.target.value)}
-                    placeholder="Bill note / alteration ref..."
-                    className="w-full px-3 py-2 rounded-xl bg-[#FFFDF8] border border-[#E2BF71]/70 text-xs text-[#2B1726] focus:outline-none focus:border-[#720156]"
-                  />
+                {/* Optional GSTIN, Advance Paid & Bill Notes */}
+                <div className="space-y-2.5 text-xs">
+                  {linkedStitchingOrder && (
+                    <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900">
+                      <span className="font-semibold">
+                        Linked Dispatched Job: <strong>{linkedStitchingOrder.orderNumber}</strong>
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setLinkedStitchingOrder(null);
+                          setAdvancePaid(0);
+                        }}
+                        className="text-[11px] font-bold text-rose-700 hover:underline cursor-pointer"
+                      >
+                        Unlink
+                      </button>
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <div>
+                      <label className="block text-[10px] font-bold uppercase tracking-wider text-emerald-800 mb-1">
+                        Advance Paid (₹)
+                      </label>
+                      <input
+                        type="number"
+                        min="0"
+                        step="any"
+                        value={advancePaid}
+                        onChange={(e) => setAdvancePaid(Math.max(0, Number(e.target.value) || 0))}
+                        placeholder="0"
+                        className="w-full px-3 py-2 rounded-xl bg-emerald-50/60 border border-emerald-300 text-xs font-bold text-emerald-900 focus:outline-none focus:border-[#720156]"
+                      />
+                    </div>
+                    <div className="flex flex-col justify-end">
+                      <input
+                        type="text"
+                        value={customerGstin}
+                        onChange={(e) => setCustomerGstin(e.target.value.toUpperCase())}
+                        placeholder="Customer GSTIN (Opt.)"
+                        className="w-full px-3 py-2 rounded-xl bg-[#FFFDF8] border border-[#E2BF71]/70 text-xs text-[#2B1726] focus:outline-none focus:border-[#720156]"
+                      />
+                    </div>
+                    <div className="flex flex-col justify-end">
+                      <input
+                        type="text"
+                        value={billNotes}
+                        onChange={(e) => setBillNotes(e.target.value)}
+                        placeholder="Bill note / ref..."
+                        className="w-full px-3 py-2 rounded-xl bg-[#FFFDF8] border border-[#E2BF71]/70 text-xs text-[#2B1726] focus:outline-none focus:border-[#720156]"
+                      />
+                    </div>
+                  </div>
                 </div>
 
                 {/* Payment Method Pills */}
@@ -1201,8 +1739,16 @@ export default function BillingPOSPage() {
                       <span className="font-semibold text-[#2B1726]">{formatCurrency(taxAmount)}</span>
                     </div>
                   )}
+                  {safeAdvancePaid > 0 && (
+                    <div className="flex justify-between text-emerald-700 font-semibold">
+                      <span>Less: Advance Paid</span>
+                      <span>- {formatCurrency(safeAdvancePaid)}</span>
+                    </div>
+                  )}
                   <div className="pt-2 border-t border-[#E2BF71]/60 flex justify-between items-baseline">
-                    <span className="font-sans font-bold text-sm text-[#4A0D3F]">Grand Total</span>
+                    <span className="font-sans font-bold text-sm text-[#4A0D3F]">
+                      {safeAdvancePaid > 0 ? 'Net Payable' : 'Grand Total'}
+                    </span>
                     <span className="font-sans font-bold tabular-nums text-xl text-[#720156]">
                       {formatCurrency(grandTotal)}
                     </span>
@@ -1211,7 +1757,7 @@ export default function BillingPOSPage() {
 
                 <button
                   type="button"
-                  disabled={isSubmittingBill || cartItems.length === 0}
+                  disabled={isSubmittingBill || allBillItems.length === 0}
                   onClick={handleGenerateBill}
                   className="royal-btn-shine w-full py-3.5 px-6 rounded-full bg-gradient-to-r from-[#7B0A60] via-[#5B0446] to-[#3A012C] hover:brightness-110 text-[#FCE8A8] border-[1.5px] border-[#E7C065] font-sans font-bold text-xs sm:text-sm uppercase tracking-[0.16em] shadow-[0_12px_28px_rgba(92,8,72,0.3)] transition-all cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50"
                 >
@@ -1726,11 +2272,24 @@ export default function BillingPOSPage() {
                               </span>
                             </div>
                           )}
+                          {(activeInvoice.advancePaid || 0) > 0 && (
+                            <div className="flex justify-between text-emerald-700 font-semibold">
+                              <span>
+                                Less: Advance Paid
+                                {activeInvoice.stitchingOrderNumber
+                                  ? ` (${activeInvoice.stitchingOrderNumber})`
+                                  : ''}
+                              </span>
+                              <span className="tabular-nums">
+                                - {formatCurrency(activeInvoice.advancePaid || 0)}
+                              </span>
+                            </div>
+                          )}
 
                           {/* Royal Plum Grand Total Pill */}
                           <div className="mt-2 rounded-xl bg-gradient-to-r from-[#4A0D3F] via-[#720156] to-[#3D0231] border border-[#E2BF71] text-[#FCE8A8] px-4 py-3 flex items-center justify-between shadow-sm">
                             <span className="font-sans font-bold text-sm uppercase tracking-wider">
-                              Grand Total
+                              {(activeInvoice.advancePaid || 0) > 0 ? 'Net Payable' : 'Grand Total'}
                             </span>
                             <span className="font-sans font-bold text-lg text-white tabular-nums">
                               {formatCurrency(activeInvoice.grandTotal)}
@@ -1935,10 +2494,23 @@ export default function BillingPOSPage() {
                             </span>
                           </div>
                         )}
+                        {(activeInvoice.advancePaid || 0) > 0 && (
+                          <div className="flex justify-between text-emerald-700 font-semibold">
+                            <span>
+                              Less: Advance Paid
+                              {activeInvoice.stitchingOrderNumber
+                                ? ` (${activeInvoice.stitchingOrderNumber})`
+                                : ''}
+                            </span>
+                            <span className="tabular-nums">
+                              - {formatCurrency(activeInvoice.advancePaid || 0)}
+                            </span>
+                          </div>
+                        )}
 
                         <div className="mt-2 rounded-xl bg-gradient-to-r from-[#4A0D3F] to-[#720156] border border-[#E2BF71] text-[#FCE8A8] px-3.5 py-2.5 flex items-center justify-between">
                           <span className="font-sans font-bold text-xs uppercase tracking-wider">
-                            Grand Total
+                            {(activeInvoice.advancePaid || 0) > 0 ? 'Net Payable' : 'Grand Total'}
                           </span>
                           <span className="font-sans font-bold text-base text-white tabular-nums">
                             {formatCurrency(activeInvoice.grandTotal)}

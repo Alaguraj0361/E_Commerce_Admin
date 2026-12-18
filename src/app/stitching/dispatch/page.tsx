@@ -43,7 +43,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useStitchingStore } from '../../../store/stitchingStore';
-import { StitchingDispatchOrder, StitchingCategory } from '../../../types';
+import { StitchingDispatchOrder, StitchingCategory, StitchingOrderGarment } from '../../../types';
 import { formatCurrency } from '../../../lib/utils';
 import { PremiumLoader } from '../../../components/ui/PremiumLoader';
 import { AdminPageBanner } from '../../../components/layout/AdminPageBanner';
@@ -111,7 +111,9 @@ function DispatchContent() {
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
   const [customerAddress, setCustomerAddress] = useState('');
-  const [categorySlug, setCategorySlug] = useState('');
+  const [garmentRows, setGarmentRows] = useState<
+    Array<{ id: string; categorySlug: string; quantity: number }>
+  >([]);
   const [selectedMeasurementId, setSelectedMeasurementId] = useState('');
   const [estimatedDispatchDate, setEstimatedDispatchDate] = useState('');
   const [additionalInformation, setAdditionalInformation] = useState('');
@@ -120,8 +122,7 @@ function DispatchContent() {
   const [assignedTailor, setAssignedTailor] = useState('Master Murugan (Atelier 1)');
   const [priority, setPriority] = useState<'Normal' | 'Express (48h)' | 'Urgent Wedding VIP'>('Normal');
   const [status, setStatus] = useState<StitchingDispatchOrder['status']>('Order Confirmed');
-  const [stitchingCharge, setStitchingCharge] = useState<number>(550);
-  const [advancePaid, setAdvancePaid] = useState<number>(300);
+  const [advancePaid, setAdvancePaid] = useState<number>(0);
   const [courierPartner, setCourierPartner] = useState('ST Courier Express');
   const [trackingNumber, setTrackingNumber] = useState('');
   const [notes, setNotes] = useState('');
@@ -147,23 +148,72 @@ function DispatchContent() {
     }
   };
 
+  const autoStitchingTotal = useMemo(() => {
+    return garmentRows.reduce((sum, row) => {
+      const cat = categories.find((c) => c.slug === row.categorySlug);
+      const unitPrice = Math.max(0, Number(cat?.basePrice) || 0);
+      const qty = Math.max(1, Math.round(Number(row.quantity) || 1));
+      return sum + unitPrice * qty;
+    }, 0);
+  }, [garmentRows, categories]);
+
+  const handleAddGarmentRow = () => {
+    const defaultSlug = categories[0]?.slug || '';
+    setGarmentRows((prev) => [
+      ...prev,
+      { id: `garment-${Date.now()}-${prev.length}`, categorySlug: defaultSlug, quantity: 1 },
+    ]);
+  };
+
+  const handleUpdateGarmentRow = (
+    rowId: string,
+    field: 'categorySlug' | 'quantity',
+    value: string | number
+  ) => {
+    setGarmentRows((prev) => {
+      const next = prev.map((row) =>
+        row.id === rowId
+          ? {
+              ...row,
+              [field]:
+                field === 'quantity' ? Math.max(1, Math.round(Number(value) || 1)) : String(value),
+            }
+          : row
+      );
+
+      if (field === 'categorySlug' && !editingOrder && next[0]?.id === rowId) {
+        const cat = categories.find((c) => c.slug === String(value));
+        if (cat) {
+          const est = new Date();
+          est.setDate(est.getDate() + (cat.estimatedTurnaroundDays || 3));
+          setEstimatedDispatchDate(est.toISOString().split('T')[0]);
+        }
+      }
+      return next;
+    });
+  };
+
+  const handleRemoveGarmentRow = (rowId: string) => {
+    setGarmentRows((prev) => (prev.length > 1 ? prev.filter((row) => row.id !== rowId) : prev));
+  };
+
   const openCreateModalWithMeasurement = (m: any) => {
     setEditingOrder(null);
     setDate(new Date().toISOString().split('T')[0]);
     setCustomerName(m.customerName);
     setCustomerPhone(m.customerPhone);
     setCustomerAddress(m.customerCity ? `${m.customerCity}` : '');
-    setCategorySlug(m.categorySlug);
+    const initialSlug = m.categorySlug || categories[0]?.slug || '';
+    setGarmentRows([{ id: `garment-${Date.now()}`, categorySlug: initialSlug, quantity: 1 }]);
     setSelectedMeasurementId(m._id);
 
-    const cat = categories.find((c) => c.slug === m.categorySlug);
+    const cat = categories.find((c) => c.slug === initialSlug);
     const turnaround = cat?.estimatedTurnaroundDays || 3;
     const estDate = new Date();
     estDate.setDate(estDate.getDate() + turnaround);
     setEstimatedDispatchDate(estDate.toISOString().split('T')[0]);
 
-    setStitchingCharge(cat?.basePrice || 500);
-    setAdvancePaid(cat ? Math.round(cat.basePrice / 2) : 250);
+    setAdvancePaid(0);
     setAdditionalInformation(`Measurements pre-filled from ${m.measurementCode}. ${m.specialInstructions || ''}`);
     setIsFormModalOpen(true);
   };
@@ -174,8 +224,8 @@ function DispatchContent() {
     setCustomerName('');
     setCustomerPhone('');
     setCustomerAddress('');
-    const firstCat = categories[0]?.slug || 'saree-blouse-stitching';
-    setCategorySlug(firstCat);
+    const firstCat = categories[0]?.slug || '';
+    setGarmentRows([{ id: `garment-${Date.now()}`, categorySlug: firstCat, quantity: 1 }]);
     setSelectedMeasurementId('');
 
     const cat = categories.find((c) => c.slug === firstCat);
@@ -189,8 +239,7 @@ function DispatchContent() {
     setAssignedTailor('Master Murugan (Atelier 1)');
     setPriority('Normal');
     setStatus('Order Confirmed');
-    setStitchingCharge(cat?.basePrice || 500);
-    setAdvancePaid(cat ? Math.round(cat.basePrice / 2) : 250);
+    setAdvancePaid(0);
     setCourierPartner('ST Courier Express');
     setTrackingNumber('');
     setNotes('');
@@ -201,9 +250,25 @@ function DispatchContent() {
     setEditingOrder(order);
     setDate(order.date);
     setCustomerName(order.customerName);
-    setCustomerPhone(order.customerPhone);
+    setCustomerPhone(order.customerPhone || '');
     setCustomerAddress(order.customerAddress || '');
-    setCategorySlug(order.categorySlug);
+    if (order.garments && order.garments.length > 0) {
+      setGarmentRows(
+        order.garments.map((g, i) => ({
+          id: `garment-edit-${i}-${Date.now()}`,
+          categorySlug: g.categorySlug,
+          quantity: Math.max(1, g.quantity || 1),
+        }))
+      );
+    } else {
+      setGarmentRows([
+        {
+          id: `garment-edit-0-${Date.now()}`,
+          categorySlug: order.categorySlug || categories[0]?.slug || '',
+          quantity: 1,
+        },
+      ]);
+    }
     setSelectedMeasurementId(order.measurementId || '');
     setEstimatedDispatchDate(order.estimatedDispatchDate);
     setAdditionalInformation(order.additionalInformation || '');
@@ -212,7 +277,6 @@ function DispatchContent() {
     setAssignedTailor(order.assignedTailor || 'Master Murugan (Atelier 1)');
     setPriority(order.priority || 'Normal');
     setStatus(order.status);
-    setStitchingCharge(order.stitchingCharge || 0);
     setAdvancePaid(order.advancePaid || 0);
     setCourierPartner(order.courierPartner || 'ST Courier Express');
     setTrackingNumber(order.trackingNumber || '');
@@ -237,21 +301,41 @@ function DispatchContent() {
     if (found) {
       if (!customerName) setCustomerName(found.customerName);
       if (!customerPhone) setCustomerPhone(found.customerPhone);
-      if (found.categorySlug && found.categorySlug !== categorySlug) {
-        setCategorySlug(found.categorySlug);
+      if (found.categorySlug && garmentRows.length === 1 && !garmentRows[0].categorySlug) {
+        setGarmentRows([{ ...garmentRows[0], categorySlug: found.categorySlug }]);
       }
     }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!customerName.trim() || !customerPhone.trim() || !categorySlug || !estimatedDispatchDate) {
-      toast.error('Please fill in required fields: Customer Name, Phone, Category, and Estimated Date');
+    const validGarmentRows = garmentRows.filter((r) => Boolean(r.categorySlug));
+    if (!customerName.trim() || validGarmentRows.length === 0 || !estimatedDispatchDate) {
+      toast.error('Please fill in Customer Name, at least 1 Garment Category, and Est. Dispatch Date');
       return;
     }
 
-    const cat = categories.find((c) => c.slug === categorySlug);
-    const categoryName = cat?.name || categorySlug;
+    const normalizedGarments: StitchingOrderGarment[] = validGarmentRows.map((row) => {
+      const cat = categories.find((c) => c.slug === row.categorySlug);
+      const qty = Math.max(1, Math.round(Number(row.quantity) || 1));
+      const unitPrice = Math.max(0, Number(cat?.basePrice) || 0);
+      return {
+        categorySlug: row.categorySlug,
+        categoryName: cat?.name || row.categorySlug,
+        quantity: qty,
+        unitPrice,
+        lineTotal: Math.round(qty * unitPrice * 100) / 100,
+      };
+    });
+
+    const primaryCategorySlug = normalizedGarments[0].categorySlug;
+    const joinedCategoryName = normalizedGarments
+      .map((g) => (g.quantity > 1 ? `${g.categoryName} ×${g.quantity}` : g.categoryName))
+      .join(', ');
+    const computedCharge =
+      Math.round(normalizedGarments.reduce((sum, g) => sum + g.lineTotal, 0) * 100) / 100;
+    const cleanAdvance = Math.max(0, Number(advancePaid) || 0);
+    const balanceDue = Math.round(Math.max(0, computedCharge - cleanAdvance) * 100) / 100;
 
     let measurementCode: string | undefined = undefined;
     let measurementSummary: string | undefined = undefined;
@@ -268,16 +352,15 @@ function DispatchContent() {
       }
     }
 
-    const balanceDue = Math.max(0, Number(stitchingCharge) - Number(advancePaid));
-
     if (editingOrder) {
       await updateDispatchOrder(editingOrder._id, {
         date,
         customerName: customerName.trim(),
         customerPhone: customerPhone.trim(),
         customerAddress: customerAddress.trim(),
-        categorySlug,
-        categoryName,
+        categorySlug: primaryCategorySlug,
+        categoryName: joinedCategoryName,
+        garments: normalizedGarments,
         measurementId: selectedMeasurementId || undefined,
         measurementCode,
         measurementSummary,
@@ -288,8 +371,8 @@ function DispatchContent() {
         assignedTailor,
         priority,
         status,
-        stitchingCharge: Number(stitchingCharge) || 0,
-        advancePaid: Number(advancePaid) || 0,
+        stitchingCharge: computedCharge,
+        advancePaid: cleanAdvance,
         balanceDue,
         courierPartner,
         trackingNumber: trackingNumber.trim(),
@@ -302,8 +385,9 @@ function DispatchContent() {
         customerName: customerName.trim(),
         customerPhone: customerPhone.trim(),
         customerAddress: customerAddress.trim(),
-        categorySlug,
-        categoryName,
+        categorySlug: primaryCategorySlug,
+        categoryName: joinedCategoryName,
+        garments: normalizedGarments,
         measurementId: selectedMeasurementId || undefined,
         measurementCode,
         measurementSummary,
@@ -314,8 +398,8 @@ function DispatchContent() {
         assignedTailor,
         priority,
         status,
-        stitchingCharge: Number(stitchingCharge) || 0,
-        advancePaid: Number(advancePaid) || 0,
+        stitchingCharge: computedCharge,
+        advancePaid: cleanAdvance,
         balanceDue,
         courierPartner,
         trackingNumber: trackingNumber.trim(),
@@ -341,7 +425,7 @@ function DispatchContent() {
       const matchesSearch =
         !q ||
         o.customerName.toLowerCase().includes(q) ||
-        o.customerPhone.includes(q) ||
+        (o.customerPhone || '').includes(q) ||
         o.stitchingOrderNumber.toLowerCase().includes(q) ||
         (o.measurementCode && o.measurementCode.toLowerCase().includes(q)) ||
         (o.assignedTailor && o.assignedTailor.toLowerCase().includes(q)) ||
@@ -358,7 +442,10 @@ function DispatchContent() {
         matchesStatus = o.status === statusFilter;
       }
 
-      const matchesCategory = !categoryFilter || o.categorySlug === categoryFilter;
+      const matchesCategory =
+        !categoryFilter ||
+        o.categorySlug === categoryFilter ||
+        Boolean(o.garments?.some((g) => g.categorySlug === categoryFilter));
       const matchesPriority = priorityFilter === 'all' || o.priority === priorityFilter;
 
       return matchesSearch && matchesStatus && matchesCategory && matchesPriority;
@@ -980,20 +1067,22 @@ function DispatchContent() {
                             {order.customerName}
                           </h4>
 
-                          <div className="flex items-center gap-2 text-xs">
-                            <span className="font-medium text-[#5B4152]">{order.customerPhone}</span>
-                            <a
-                              href={`https://wa.me/${order.customerPhone.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(
-                                `Namaste ${order.customerName}, this is Nalmara Fashion Atelier regarding your ${order.categoryName} order (${order.stitchingOrderNumber}). Current status: ${order.status}. Estimated dispatch date: ${order.estimatedDispatchDate}.`
-                              )}`}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="p-1 rounded-md text-emerald-700 hover:bg-emerald-50 transition-colors"
-                              title="Chat on WhatsApp"
-                            >
-                              <MessageCircle className="w-3.5 h-3.5 text-emerald-700" />
-                            </a>
-                          </div>
+                          {order.customerPhone && (
+                            <div className="flex items-center gap-2 text-xs">
+                              <span className="font-medium text-[#5B4152]">{order.customerPhone}</span>
+                              <a
+                                href={`https://wa.me/${order.customerPhone.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(
+                                  `Namaste ${order.customerName}, this is Nalmara Fashion Atelier regarding your ${order.categoryName} order (${order.stitchingOrderNumber}). Current status: ${order.status}. Estimated dispatch date: ${order.estimatedDispatchDate}.`
+                                )}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="p-1 rounded-md text-emerald-700 hover:bg-emerald-50 transition-colors"
+                                title="Chat on WhatsApp"
+                              >
+                                <MessageCircle className="w-3.5 h-3.5 text-emerald-700" />
+                              </a>
+                            </div>
+                          )}
 
                           {order.customerAddress && (
                             <p
@@ -1008,18 +1097,35 @@ function DispatchContent() {
                       </div>
                     </td>
 
-                    {/* Column 3: Category (Master) */}
+                    {/* Column 3: Garment Categories (Multi-Garment) */}
                     <td className="py-4 px-5 align-top">
                       <div className="space-y-1.5">
-                        <Link
-                          href={`/stitching/categories`}
-                          title="Open Category Master to inspect standard turnaround & templates"
-                          className="inline-flex items-center gap-1.5 font-sans font-bold text-xs text-[#720156] hover:text-[#4A0D3F] bg-[#FAF0DD] hover:bg-[#FFE59E] px-3 py-1 rounded-full border border-[#E2BF71]/70 group transition-all shadow-2xs"
-                        >
-                          <Scissors className="w-3 h-3 text-[#720156]" />
-                          <span>{order.categoryName}</span>
-                          <ArrowUpRight className="w-3 h-3 text-[#720156] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-                        </Link>
+                        {order.garments && order.garments.length > 0 ? (
+                          <div className="flex flex-wrap gap-1">
+                            {order.garments.map((g, gIdx) => (
+                              <span
+                                key={`${order._id}-g-${gIdx}`}
+                                className="inline-flex items-center gap-1 font-sans font-bold text-[11px] text-[#720156] bg-[#FAF0DD] px-2.5 py-0.5 rounded-full border border-[#E2BF71]/70"
+                              >
+                                <Scissors className="w-2.5 h-2.5 text-[#720156]" />
+                                <span>
+                                  {g.categoryName}
+                                  {g.quantity > 1 ? ` ×${g.quantity}` : ''}
+                                </span>
+                              </span>
+                            ))}
+                          </div>
+                        ) : (
+                          <Link
+                            href={`/stitching/categories`}
+                            title="Open Category Master to inspect standard turnaround & templates"
+                            className="inline-flex items-center gap-1.5 font-sans font-bold text-xs text-[#720156] hover:text-[#4A0D3F] bg-[#FAF0DD] hover:bg-[#FFE59E] px-3 py-1 rounded-full border border-[#E2BF71]/70 group transition-all shadow-2xs"
+                          >
+                            <Scissors className="w-3 h-3 text-[#720156]" />
+                            <span>{order.categoryName}</span>
+                            <ArrowUpRight className="w-3 h-3 text-[#720156] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                          </Link>
+                        )}
 
                         <div className="text-[10.5px] text-[#5B4152]">
                           Fabric: <strong className="text-[#2B1726]">{order.fabricProvidedBy || 'Customer'}</strong>
@@ -1145,9 +1251,25 @@ function DispatchContent() {
                         <div className="text-xs font-semibold text-[#5B4152]">
                           Total: <strong className="text-[#2B1726]">{formatCurrency(order.stitchingCharge)}</strong>
                         </div>
+                        {(order.advancePaid || 0) > 0 && (
+                          <div className="text-[10.5px] font-semibold text-emerald-700">
+                            Adv: {formatCurrency(order.advancePaid)}
+                          </div>
+                        )}
 
-                        <div>
-                          {order.balanceDue > 0 ? (
+                        <div className="flex flex-wrap items-center gap-1">
+                          {order.posInvoiceNumber ? (
+                            <span className="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-300">
+                              POS Billed ({order.posInvoiceNumber})
+                            </span>
+                          ) : order.status === 'Dispatched' ? (
+                            <Link
+                              href="/billing"
+                              className="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-[#FAF0DD] text-[#720156] border border-[#E2BF71] hover:bg-[#720156] hover:text-[#FCE8A8] transition-colors"
+                            >
+                              Ready in POS • Bal: ₹{order.balanceDue}
+                            </Link>
+                          ) : order.balanceDue > 0 ? (
                             <span className="inline-block px-2 py-0.5 rounded text-[10.5px] font-bold bg-amber-50 text-amber-900 border border-amber-300">
                               Bal: ₹{order.balanceDue}
                             </span>
@@ -1264,7 +1386,9 @@ function DispatchContent() {
                     Customer Information
                   </span>
                   <p className="font-bold text-sm text-[#2B1726]">{viewingOrder.customerName}</p>
-                  <p className="text-xs text-[#5B4152] mt-0.5">Phone: {viewingOrder.customerPhone}</p>
+                  <p className="text-xs text-[#5B4152] mt-0.5">
+                    Phone: {viewingOrder.customerPhone || 'Not provided'}
+                  </p>
                   {viewingOrder.customerAddress && (
                     <p className="text-[11px] text-[#8A6020] mt-1">{viewingOrder.customerAddress}</p>
                   )}
@@ -1360,17 +1484,21 @@ function DispatchContent() {
 
               {/* Footer Actions */}
               <div className="pt-4 border-t border-[#E8DCC8] flex flex-wrap items-center justify-between gap-3">
-                <a
-                  href={`https://wa.me/${viewingOrder.customerPhone.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(
-                    `Namaste ${viewingOrder.customerName}, this is Nalmara Fashion Atelier Thoothukudi regarding your ${viewingOrder.categoryName} order (${viewingOrder.stitchingOrderNumber}). Status: ${viewingOrder.status}. Estimated dispatch date: ${viewingOrder.estimatedDispatchDate}. Thank you!`
-                  )}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="px-4 py-2.5 rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs flex items-center gap-2 shadow-sm"
-                >
-                  <MessageCircle className="w-4 h-4" />
-                  <span>Notify via WhatsApp</span>
-                </a>
+                {viewingOrder.customerPhone ? (
+                  <a
+                    href={`https://wa.me/${viewingOrder.customerPhone.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(
+                      `Namaste ${viewingOrder.customerName}, this is Nalmara Fashion Atelier Thoothukudi regarding your ${viewingOrder.categoryName} order (${viewingOrder.stitchingOrderNumber}). Status: ${viewingOrder.status}. Estimated dispatch date: ${viewingOrder.estimatedDispatchDate}. Thank you!`
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-4 py-2.5 rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs flex items-center gap-2 shadow-sm"
+                  >
+                    <MessageCircle className="w-4 h-4" />
+                    <span>Notify via WhatsApp</span>
+                  </a>
+                ) : (
+                  <div />
+                )}
 
                 <div className="flex items-center gap-2">
                   <button
@@ -1395,7 +1523,7 @@ function DispatchContent() {
                               <p style="margin: 3px 0 10px 0; font-size: 11px; color: #555;">Store &amp; Atelier: Q4R8+3FC, 3rd Mile, Near Bus Stop, Thoothukudi, 628008</p>
                               <p>Job #: <strong>${viewingOrder.stitchingOrderNumber}</strong> | Date: <strong>${viewingOrder.date}</strong> | Priority: <strong>${viewingOrder.priority}</strong></p>
                               <div class="border-box">
-                                <p>Client: <strong>${viewingOrder.customerName}</strong> (${viewingOrder.customerPhone})</p>
+                                <p>Client: <strong>${viewingOrder.customerName}</strong>${viewingOrder.customerPhone ? ` (${viewingOrder.customerPhone})` : ''}</p>
                                 <p>Garment: <strong>${viewingOrder.categoryName}</strong> | Master: <strong>${viewingOrder.assignedTailor}</strong></p>
                                 <p>Est. Dispatch Deadline: <strong>${viewingOrder.estimatedDispatchDate}</strong></p>
                                 <p>Measurement Code: <strong>${viewingOrder.measurementCode || 'N/A'}</strong></p>
@@ -1457,7 +1585,7 @@ function DispatchContent() {
             </div>
 
             <form onSubmit={handleSubmit} className="p-6 space-y-5 overflow-y-auto flex-1 text-xs">
-              {/* Row 1: Booking Date & Category (Master) */}
+              {/* Row 1: Booking Date & Customer Name */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block font-sans font-bold text-[#2B1726] mb-1">
@@ -1471,48 +1599,6 @@ function DispatchContent() {
                     className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E8DCC8] text-xs font-medium text-[#2B1726] focus:outline-none focus:ring-2 focus:ring-[#E2BF71]"
                   />
                 </div>
-
-                <div>
-                  <div className="flex items-center justify-between mb-1">
-                    <label className="block font-sans font-bold text-[#2B1726]">
-                      Garment Category (Master) *
-                    </label>
-                    <Link
-                      href="/stitching/categories"
-                      target="_blank"
-                      className="text-[10px] font-sans font-bold text-[#8A6020] hover:underline flex items-center gap-0.5"
-                    >
-                      <span>Category Master</span>
-                      <ExternalLink className="w-2.5 h-2.5" />
-                    </Link>
-                  </div>
-                  <select
-                    value={categorySlug}
-                    onChange={(e) => {
-                      setCategorySlug(e.target.value);
-                      const cat = categories.find((c) => c.slug === e.target.value);
-                      if (cat) {
-                        const turnaround = cat.estimatedTurnaroundDays || 3;
-                        const est = new Date();
-                        est.setDate(est.getDate() + turnaround);
-                        setEstimatedDispatchDate(est.toISOString().split('T')[0]);
-                        setStitchingCharge(cat.basePrice || 500);
-                        setAdvancePaid(Math.round(cat.basePrice / 2));
-                      }
-                    }}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E8DCC8] text-xs font-sans font-bold text-[#2B1726] focus:outline-none focus:ring-2 focus:ring-[#E2BF71] cursor-pointer"
-                  >
-                    {categories.map((c) => (
-                      <option key={c.slug} value={c.slug}>
-                        {c.name} (from ₹{c.basePrice})
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              {/* Row 2: Customer Name & Phone */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block font-sans font-bold text-[#2B1726] mb-1">
                     Customer Name *
@@ -1526,32 +1612,139 @@ function DispatchContent() {
                     className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E8DCC8] text-xs font-medium text-[#2B1726] focus:outline-none focus:ring-2 focus:ring-[#E2BF71]"
                   />
                 </div>
+              </div>
+
+              {/* Row 2: Phone & Delivery Address */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block font-sans font-bold text-[#2B1726] mb-1">
-                    Mobile / WhatsApp Phone *
+                    Mobile / WhatsApp Phone
                   </label>
                   <input
                     type="text"
-                    required
                     value={customerPhone}
                     onChange={(e) => setCustomerPhone(e.target.value)}
                     placeholder="+91 98421 55678"
                     className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E8DCC8] text-xs font-medium text-[#2B1726] focus:outline-none focus:ring-2 focus:ring-[#E2BF71]"
                   />
                 </div>
+                <div>
+                  <label className="block font-sans font-bold text-[#2B1726] mb-1">
+                    Delivery / Shipping Address
+                  </label>
+                  <input
+                    type="text"
+                    value={customerAddress}
+                    onChange={(e) => setCustomerAddress(e.target.value)}
+                    placeholder="Door No, Street, Landmark, City & PIN code..."
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E8DCC8] text-xs text-[#2B1726] focus:outline-none focus:ring-2 focus:ring-[#E2BF71]"
+                  />
+                </div>
               </div>
 
-              <div>
-                <label className="block font-sans font-bold text-[#2B1726] mb-1">
-                  Delivery / Shipping Address
-                </label>
-                <input
-                  type="text"
-                  value={customerAddress}
-                  onChange={(e) => setCustomerAddress(e.target.value)}
-                  placeholder="Door No, Street, Landmark, City & PIN code..."
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E8DCC8] text-xs text-[#2B1726] focus:outline-none focus:ring-2 focus:ring-[#E2BF71]"
-                />
+              {/* Row 3: Multi-Garment Categories */}
+              <div className="space-y-3">
+                <div className="flex items-end justify-between gap-2">
+                  <div>
+                    <span className="block font-sans font-bold text-[#2B1726]">
+                      Garment Categories (Multi-Garment) *
+                    </span>
+                    <span className="text-[10.5px] text-[#6F4B62]">
+                      Add 1 or multiple garments for the same customer
+                    </span>
+                  </div>
+                  <Link
+                    href="/stitching/categories"
+                    target="_blank"
+                    className="text-[10px] font-sans font-bold text-[#8A6020] hover:underline flex items-center gap-0.5 shrink-0"
+                  >
+                    <span>Category Master</span>
+                    <ExternalLink className="w-2.5 h-2.5" />
+                  </Link>
+                </div>
+
+                <div className="rounded-2xl bg-[#FAF3E6]/65 border border-[#E2BF71]/80 p-3.5 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-[#720156]">
+                      Garments in This Job ({garmentRows.reduce((s, r) => s + (r.quantity || 1), 0)} pcs)
+                    </span>
+                    <button
+                      type="button"
+                      onClick={handleAddGarmentRow}
+                      className="px-3 py-1.5 rounded-xl bg-[#720156] hover:bg-[#580142] text-[#FCE8A8] text-[11px] font-bold inline-flex items-center gap-1 shadow-xs transition-colors cursor-pointer"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      <span>Add Garment</span>
+                    </button>
+                  </div>
+
+                  <div className="space-y-2">
+                    {garmentRows.map((row, rIdx) => {
+                      const matchedCat = categories.find((c) => c.slug === row.categorySlug);
+                      const unitRate = Math.max(0, Number(matchedCat?.basePrice) || 0);
+                      const rowTotal = unitRate * Math.max(1, row.quantity || 1);
+                      return (
+                        <div
+                          key={row.id}
+                          className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-white p-2.5 rounded-xl border border-[#E2BF71]/70"
+                        >
+                          <div className="sm:col-span-6">
+                            <select
+                              value={row.categorySlug}
+                              required
+                              onChange={(e) =>
+                                handleUpdateGarmentRow(row.id, 'categorySlug', e.target.value)
+                              }
+                              className="w-full px-3 py-2 rounded-lg bg-[#FAF8F5] border border-[#E8DCC8] text-xs font-sans font-bold text-[#2B1726] focus:outline-none focus:border-[#720156] cursor-pointer"
+                            >
+                              {categories.length === 0 ? (
+                                <option value="">No categories configured</option>
+                              ) : (
+                                categories.map((c) => (
+                                  <option key={`${row.id}-${c.slug}`} value={c.slug}>
+                                    {c.name} (₹{Number(c.basePrice) || 0})
+                                  </option>
+                                ))
+                              )}
+                            </select>
+                          </div>
+
+                          <div className="sm:col-span-3 flex items-center gap-1.5">
+                            <span className="text-[10.5px] font-bold text-[#6F4B62] shrink-0">
+                              Qty:
+                            </span>
+                            <input
+                              type="number"
+                              min="1"
+                              value={row.quantity}
+                              onChange={(e) =>
+                                handleUpdateGarmentRow(row.id, 'quantity', e.target.value)
+                              }
+                              aria-label={`Garment ${rIdx + 1} quantity`}
+                              className="w-full px-2.5 py-2 rounded-lg bg-[#FAF8F5] border border-[#E8DCC8] text-xs font-bold text-center text-[#4A0D3F] focus:outline-none focus:border-[#720156]"
+                            />
+                          </div>
+
+                          <div className="sm:col-span-3 flex items-center justify-between sm:justify-end gap-2">
+                            <span className="font-mono font-bold text-xs text-[#720156]">
+                              {formatCurrency(rowTotal)}
+                            </span>
+                            {garmentRows.length > 1 && (
+                              <button
+                                type="button"
+                                onClick={() => handleRemoveGarmentRow(row.id)}
+                                title="Remove garment"
+                                className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
               </div>
 
               {/* Row 3: LINK CLIENT MEASUREMENT */}
@@ -1695,42 +1888,44 @@ function DispatchContent() {
                 </div>
               </div>
 
-              {/* Row 7: Pricing & Advance */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-[#FAF0DD]/40 p-3.5 rounded-2xl border border-[#E2BF71]/50">
-                <div>
-                  <label className="block font-sans font-bold text-[#2B1726] mb-1">
-                    Stitching Fee (₹)
-                  </label>
-                  <input
-                    type="number"
-                    min="0"
-                    value={stitchingCharge}
-                    onChange={(e) => setStitchingCharge(Number(e.target.value))}
-                    className="w-full px-3.5 py-2 rounded-xl bg-white border border-[#E2BF71]/60 text-xs font-bold text-[#2B1726]"
-                  />
-                </div>
+              {/* Row 7: Auto Garments Total & Advance Paid */}
+              <div className="space-y-2 bg-[#FAF0DD]/45 p-3.5 rounded-2xl border border-[#E2BF71]/60">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div>
+                    <label className="block font-sans font-bold text-[#2B1726] mb-1">
+                      Auto Garments Total (₹)
+                    </label>
+                    <div className="px-3.5 py-2 rounded-xl bg-[#FAF8F5] border border-[#E2BF71]/70 text-xs font-black text-[#4A0D3F]">
+                      {formatCurrency(autoStitchingTotal)}
+                    </div>
+                  </div>
 
-                <div>
-                  <label className="block font-sans font-bold text-[#2B1726] mb-1">
-                    Advance Paid (₹)
-                  </label>
-                  <input
-                    type="number"
-                    min="0"
-                    value={advancePaid}
-                    onChange={(e) => setAdvancePaid(Number(e.target.value))}
-                    className="w-full px-3.5 py-2 rounded-xl bg-white border border-[#E2BF71]/60 text-xs font-bold text-emerald-800"
-                  />
-                </div>
+                  <div>
+                    <label className="block font-sans font-bold text-[#2B1726] mb-1">
+                      Advance Paid (₹)
+                    </label>
+                    <input
+                      type="number"
+                      min="0"
+                      value={advancePaid}
+                      onChange={(e) => setAdvancePaid(Math.max(0, Number(e.target.value) || 0))}
+                      placeholder="0"
+                      className="w-full px-3.5 py-2 rounded-xl bg-white border border-[#E2BF71]/80 text-xs font-bold text-emerald-800 focus:outline-none focus:border-[#720156]"
+                    />
+                  </div>
 
-                <div>
-                  <label className="block font-sans font-bold text-[#2B1726] mb-1">
-                    Balance Due (₹)
-                  </label>
-                  <div className="px-3.5 py-2 rounded-xl bg-white border border-[#E2BF71] text-xs font-black text-rose-800">
-                    ₹{Math.max(0, Number(stitchingCharge) - Number(advancePaid))}
+                  <div>
+                    <label className="block font-sans font-bold text-[#2B1726] mb-1">
+                      Balance Due (₹)
+                    </label>
+                    <div className="px-3.5 py-2 rounded-xl bg-white border border-[#E2BF71] text-xs font-black text-rose-800">
+                      {formatCurrency(Math.max(0, autoStitchingTotal - (Number(advancePaid) || 0)))}
+                    </div>
                   </div>
                 </div>
+                <p className="text-[10.5px] text-[#6F4B62]">
+                  Garment fee is calculated automatically from Stitching Categories. When status reaches <strong>Dispatched</strong>, this job appears in POS Billing with the <strong>Advance Paid</strong> automatically deducted from the bill total.
+                </p>
               </div>
 
               {/* Row 8: Courier Partner & AWB Tracking */}
