@@ -234,6 +234,26 @@ function persistState(state: {
   }
 }
 
+function getNextSequenceNumber(
+  codes: Array<string | undefined>,
+  prefix: string,
+  base: number
+): number {
+  let maxSeq = base;
+  const regex = new RegExp(`^${prefix}(\\d+)$`);
+  for (const code of codes) {
+    if (!code) continue;
+    const match = code.match(regex);
+    if (match) {
+      const parsed = parseInt(match[1], 10);
+      if (!Number.isNaN(parsed) && parsed > maxSeq) {
+        maxSeq = parsed;
+      }
+    }
+  }
+  return maxSeq + 1;
+}
+
 function normalizeOrderFromServer(
   serverOrder: StitchingDispatchOrder,
   existing?: Partial<StitchingDispatchOrder>
@@ -431,8 +451,12 @@ export const useStitchingStore = create<StitchingState>((set, get) => {
     // Measurement Actions
     // -------------------------------------------------------------
     addMeasurement: async (data) => {
-      const count = get().measurements.length + 1001;
-      const code = `MEAS-${count}`;
+      const nextNum = getNextSequenceNumber(
+        get().measurements.map((m) => m.measurementCode),
+        'MEAS-',
+        1000
+      );
+      const code = `MEAS-${nextNum}`;
       const id = `meas-${Date.now()}`;
 
       const created: StitchingMeasurement = {
@@ -524,8 +548,12 @@ export const useStitchingStore = create<StitchingState>((set, get) => {
     // Dispatch Order Actions
     // -------------------------------------------------------------
     addDispatchOrder: async (data) => {
-      const count = get().dispatchOrders.length + 2001;
-      const number = `STITCH-${count}`;
+      const nextNum = getNextSequenceNumber(
+        get().dispatchOrders.map((o) => o.stitchingOrderNumber),
+        'STITCH-',
+        2000
+      );
+      const number = `STITCH-${nextNum}`;
       const id = `stitch-${Date.now()}`;
 
       const created: StitchingDispatchOrder = {
