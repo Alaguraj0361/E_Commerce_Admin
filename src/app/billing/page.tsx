@@ -685,6 +685,22 @@ export default function BillingPOSPage() {
     }
   };
 
+  const handleMarkInvoicePaid = async (invoice: BillInvoice) => {
+    if (!canVoidInvoices) return;
+    try {
+      const res = await api.patch(`/billing/invoices/${invoice._id}/paid`);
+      if (res.data?.success) {
+        toast.success(`Invoice ${invoice.invoiceNumber} restored to Paid`);
+        if (activeInvoice?._id === invoice._id && res.data.data?.invoice) {
+          setActiveInvoice(res.data.data.invoice);
+        }
+        await Promise.all([fetchInvoices(), fetchProducts(), fetchDispatchOrders()]);
+      }
+    } catch (error: any) {
+      toast.error(error?.customMessage || 'Could not restore invoice to Paid');
+    }
+  };
+
   const handleDeleteInvoice = async () => {
     if (!canVoidInvoices || !deleteInvoiceTarget) return;
     setIsDeletingInvoice(true);
@@ -1930,6 +1946,17 @@ export default function BillingPOSPage() {
                                     title="Void Invoice"
                                   >
                                     <Ban className="w-4 h-4" />
+                                  </button>
+                                )}
+                                {canVoidInvoices && isVoided && (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleMarkInvoicePaid(inv)}
+                                    className="px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold text-[11px] inline-flex items-center gap-1 cursor-pointer transition-colors"
+                                    title="Restore Voided Invoice to Paid"
+                                  >
+                                    <CheckCircle2 className="w-3.5 h-3.5" />
+                                    <span>Mark Paid</span>
                                   </button>
                                 )}
                                 {canVoidInvoices && (
