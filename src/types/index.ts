@@ -481,3 +481,51 @@ export interface ProfitReportSummary {
   productsWithCostCount: number;
   productsMissingCostCount: number;
 }
+
+export type TailorCostWorkerType = 'Blouse Tailor' | 'Aari Designer' | 'Own Tailor';
+
+export type TailorCostPaymentMethod = 'Cash' | 'UPI' | 'Bank Transfer' | 'Card';
+
+export type TailorCostPaymentStatus = 'Paid' | 'Partial' | 'Pending';
+
+export interface TailorCostItem {
+  itemName: string;
+  workDescription?: string;
+  customerRef?: string;
+  stitchingOrderNumber?: string;
+  quantity: number;
+  rate: number;
+  lineTotal: number;
+}
+
+export interface TailorCostRecord {
+  _id: string;
+  entryDate: string;
+  workerType: TailorCostWorkerType;
+  workerName: string;
+  workerPhone?: string;
+  stitchingOrderNumber?: string;
+  customerName?: string;
+  items: TailorCostItem[];
+  totalPieces: number;
+  totalAmount: number;
+  paymentMethod: TailorCostPaymentMethod;
+  paymentStatus: TailorCostPaymentStatus;
+  amountPaid: number;
+  balanceDue: number;
+  notes?: string;
+  recordedByName?: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface TailorCostSummary {
+  thisMonthTotal: number;
+  allTimeTotal: number;
+  blouseTailorTotal: number;
+  aariDesignerTotal: number;
+  ownTailorTotal: number;
+  totalBalanceDue: number;
+  totalPieces: number;
+  totalCount: number;
+}

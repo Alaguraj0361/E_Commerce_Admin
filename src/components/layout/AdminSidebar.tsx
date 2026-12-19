@@ -55,6 +55,7 @@ const navGroups: { label: string; items: NavItem[] }[] = [
     label: 'Expenses',
     items: [
       { name: 'Dress Purchase', href: '/expenses/saree-purchases', icon: PackagePlus },
+      { name: 'Tailor & Aari Cost', href: '/expenses/tailor-costs', icon: Scissors, badge: 'Stitch' },
       { name: 'Other Expenses', href: '/expenses', icon: Wallet },
     ],
   },
