@@ -47,6 +47,12 @@ import { StitchingDispatchOrder, StitchingCategory, StitchingOrderGarment } from
 import { formatCurrency } from '../../../lib/utils';
 import { PremiumLoader } from '../../../components/ui/PremiumLoader';
 import { AdminPageBanner } from '../../../components/layout/AdminPageBanner';
+import {
+  ReferenceLightboxState,
+  ReferencePhotoLightbox,
+  ReferencePhotoStrip,
+  ReferencePhotoUploader,
+} from '../../../components/stitching/ReferencePhotoViewer';
 
 const STATUS_PIPELINE: StitchingDispatchOrder['status'][] = [
   'Order Confirmed',
@@ -119,6 +125,7 @@ function DispatchContent() {
   const [editingOrder, setEditingOrder] = useState<StitchingDispatchOrder | null>(null);
   const [viewingOrder, setViewingOrder] = useState<StitchingDispatchOrder | null>(null);
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
+  const [lightboxState, setLightboxState] = useState<ReferenceLightboxState | null>(null);
 
   // Form Fields
   const [date, setDate] = useState(() => new Date().toISOString().split('T')[0]);
@@ -140,6 +147,7 @@ function DispatchContent() {
   const [courierPartner, setCourierPartner] = useState('ST Courier Express');
   const [trackingNumber, setTrackingNumber] = useState('');
   const [notes, setNotes] = useState('');
+  const [referenceImages, setReferenceImages] = useState<string[]>([]);
 
   // Auto-open create modal if measurementId is in query params
   React.useEffect(() => {
@@ -228,6 +236,7 @@ function DispatchContent() {
     setEstimatedDispatchDate(estDate.toISOString().split('T')[0]);
 
     setAdvancePaid(0);
+    setReferenceImages([]);
     setAdditionalInformation(`Measurements pre-filled from ${m.measurementCode}. ${m.specialInstructions || ''}`);
     setIsFormModalOpen(true);
   };
@@ -257,6 +266,7 @@ function DispatchContent() {
     setCourierPartner('ST Courier Express');
     setTrackingNumber('');
     setNotes('');
+    setReferenceImages([]);
     setIsFormModalOpen(true);
   };
 
@@ -295,6 +305,7 @@ function DispatchContent() {
     setCourierPartner(order.courierPartner || 'ST Courier Express');
     setTrackingNumber(order.trackingNumber || '');
     setNotes(order.notes || '');
+    setReferenceImages(order.referenceImages || []);
     setIsFormModalOpen(true);
   };
 
@@ -391,6 +402,7 @@ function DispatchContent() {
         courierPartner,
         trackingNumber: trackingNumber.trim(),
         notes: notes.trim(),
+        referenceImages,
       });
       toast.success(`Job ${editingOrder.stitchingOrderNumber} updated successfully!`);
     } else {
@@ -418,6 +430,7 @@ function DispatchContent() {
         courierPartner,
         trackingNumber: trackingNumber.trim(),
         notes: notes.trim(),
+        referenceImages,
       });
       toast.success(`Stitching job ${created?.stitchingOrderNumber || 'Order'} created successfully!`);
     }
@@ -1150,6 +1163,18 @@ function DispatchContent() {
                             Lining: {order.liningType}
                           </div>
                         )}
+
+                        <ReferencePhotoStrip
+                          images={order.referenceImages}
+                          compact
+                          onPreview={(images, index) =>
+                            setLightboxState({
+                              images,
+                              index,
+                              label: `${order.customerName} • ${order.stitchingOrderNumber}`,
+                            })
+                          }
+                        />
                       </div>
                     </td>
 
@@ -1457,6 +1482,23 @@ function DispatchContent() {
                 </div>
               )}
 
+              {/* Design Reference Photos */}
+              {viewingOrder.referenceImages && viewingOrder.referenceImages.length > 0 && (
+                <div className="bg-white p-4 rounded-2xl border border-[#E2BF71]/80">
+                  <ReferencePhotoStrip
+                    images={viewingOrder.referenceImages}
+                    title="Customer Design Reference Photos"
+                    onPreview={(images, index) =>
+                      setLightboxState({
+                        images,
+                        index,
+                        label: `${viewingOrder.customerName} • ${viewingOrder.stitchingOrderNumber}`,
+                      })
+                    }
+                  />
+                </div>
+              )}
+
               {/* Financials & Courier */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="bg-white p-4 rounded-2xl border border-[#E8DCC8]">
@@ -1541,6 +1583,16 @@ function DispatchContent() {
                               </div>
                               <h3>Instructions:</h3>
                               <p>${viewingOrder.additionalInformation || 'None'}</p>
+                              ${
+                                viewingOrder.referenceImages && viewingOrder.referenceImages.length > 0
+                                  ? `<h3>Design Reference Photos:</h3><div style="display:flex;flex-wrap:wrap;gap:10px;">${viewingOrder.referenceImages
+                                      .map(
+                                        (src) =>
+                                          `<img src="${src}" style="width:140px;height:140px;object-fit:cover;border:1px solid #E2BF71;border-radius:8px;" />`
+                                      )
+                                      .join('')}</div>`
+                                  : ''
+                              }
                               <h3>Financials:</h3>
                               <p>Stitching Fee: ₹${viewingOrder.stitchingCharge} | Advance: ₹${viewingOrder.advancePaid} | Balance Due: <strong>₹${viewingOrder.balanceDue}</strong></p>
                             </body>
@@ -1854,6 +1906,13 @@ function DispatchContent() {
                 />
               </div>
 
+              {/* Design Reference Photos Upload */}
+              <ReferencePhotoUploader
+                images={referenceImages}
+                onChange={setReferenceImages}
+                maxImages={4}
+              />
+
               {/* Row 6: Fabric Source, Lining, Master Tailor */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
@@ -2012,6 +2071,14 @@ function DispatchContent() {
           </div>
         </div>
       )}
+
+      <ReferencePhotoLightbox
+        state={lightboxState}
+        onClose={() => setLightboxState(null)}
+        onChangeIndex={(index) =>
+          setLightboxState((prev) => (prev ? { ...prev, index } : null))
+        }
+      />
     </div>
   );
 }

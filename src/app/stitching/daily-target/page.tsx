@@ -30,6 +30,11 @@ import {
 import { toast } from 'sonner';
 import { useStitchingStore } from '../../../store/stitchingStore';
 import { AdminPageBanner } from '../../../components/layout/AdminPageBanner';
+import {
+  ReferenceLightboxState,
+  ReferencePhotoLightbox,
+  ReferencePhotoStrip,
+} from '../../../components/stitching/ReferencePhotoViewer';
 import { StitchingDispatchOrder, StitchingMeasurement } from '../../../types';
 import {
   STATUS_PIPELINE,
@@ -63,6 +68,7 @@ export default function DailyTargetPage() {
   const [priorityFilter, setPriorityFilter] = useState('all');
   const [showMobileFilters, setShowMobileFilters] = useState(false);
   const [viewingMeasurement, setViewingMeasurement] = useState<StitchingMeasurement | null>(null);
+  const [lightboxState, setLightboxState] = useState<ReferenceLightboxState | null>(null);
   const [notifPermission, setNotifPermission] = useState<NotificationPermission | 'unsupported'>(
     'default'
   );
@@ -241,6 +247,16 @@ export default function DailyTargetPage() {
           ${
             meas && measRows
               ? `<h3 style="margin-top:16px;">Measurements (${meas.measurementCode} • ${meas.fitPreference})</h3><table><thead><tr><th>Parameter</th><th>Value</th></tr></thead><tbody>${measRows}</tbody></table>`
+              : ''
+          }
+          ${
+            order.referenceImages && order.referenceImages.length > 0
+              ? `<h3 style="margin-top:16px;">Design Reference Photos</h3><div style="display:flex;flex-wrap:wrap;gap:10px;">${order.referenceImages
+                  .map(
+                    (src) =>
+                      `<img src="${src}" style="width:140px;height:140px;object-fit:cover;border:1px solid #E2BF71;border-radius:8px;" />`
+                  )
+                  .join('')}</div>`
               : ''
           }
           <script>window.print();</script>
@@ -1077,6 +1093,18 @@ export default function DailyTargetPage() {
                     </div>
                   )}
 
+                  {/* Design Reference Photos */}
+                  <ReferencePhotoStrip
+                    images={order.referenceImages}
+                    onPreview={(images, index) =>
+                      setLightboxState({
+                        images,
+                        index,
+                        label: `${order.customerName} • ${order.stitchingOrderNumber}`,
+                      })
+                    }
+                  />
+
                   {/* Linked Measurements */}
                   <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pt-0.5">
                     {linkedMeas ? (
@@ -1285,6 +1313,14 @@ export default function DailyTargetPage() {
           </div>
         </div>
       )}
+
+      <ReferencePhotoLightbox
+        state={lightboxState}
+        onClose={() => setLightboxState(null)}
+        onChangeIndex={(index) =>
+          setLightboxState((prev) => (prev ? { ...prev, index } : null))
+        }
+      />
     </div>
   );
 }

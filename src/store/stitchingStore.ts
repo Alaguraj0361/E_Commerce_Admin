@@ -268,6 +268,12 @@ function normalizeOrderFromServer(
         : existing?.garments && existing.garments.length > 0
         ? existing.garments
         : serverOrder.garments,
+    referenceImages:
+      serverOrder.referenceImages && serverOrder.referenceImages.length > 0
+        ? serverOrder.referenceImages
+        : existing?.referenceImages && existing.referenceImages.length > 0
+        ? existing.referenceImages
+        : serverOrder.referenceImages,
     posInvoiceNumber: serverOrder.posInvoiceNumber || existing?.posInvoiceNumber,
     posInvoiceId: serverOrder.posInvoiceId || existing?.posInvoiceId,
     posBilledAt: serverOrder.posBilledAt || existing?.posBilledAt,

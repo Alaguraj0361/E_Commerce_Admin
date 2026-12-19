@@ -250,6 +250,7 @@ export interface StitchingDispatchOrder {
   balanceDue: number;
   courierPartner?: string;
   trackingNumber?: string;
+  referenceImages?: string[];
   posInvoiceId?: string;
   posInvoiceNumber?: string;
   posBilledAt?: string;
