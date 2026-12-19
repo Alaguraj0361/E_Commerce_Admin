@@ -4,7 +4,6 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Scissors,
   Sparkles,
-  Users,
   Plus,
   Search,
   Edit2,
@@ -35,7 +34,7 @@ import {
   TailorCostWorkerType,
 } from '../../../types';
 
-const WORKER_TYPES: TailorCostWorkerType[] = ['Blouse Tailor', 'Aari Designer', 'Own Tailor'];
+const WORKER_TYPES: TailorCostWorkerType[] = ['Blouse Tailor', 'Aari Designer'];
 const PAYMENT_METHODS: TailorCostPaymentMethod[] = ['Cash', 'UPI', 'Bank Transfer', 'Card'];
 const PAYMENT_STATUSES: TailorCostPaymentStatus[] = ['Paid', 'Partial', 'Pending'];
 const LOCAL_STORAGE_KEY = 'nalmara_tailor_costs_local_v1';
@@ -653,7 +652,7 @@ export default function TailorCostsPage() {
           title="Tailor &"
           titleHighlight="Aari Work Cost"
           countBadge={`${summary.totalCount} Entries`}
-          subtitle="Track own tailor wages, blouse piece-rate tailor charges, and bridal Aari designer work costs per blouse and customer."
+          subtitle="Track blouse piece-rate tailor charges and bridal Aari designer work costs per blouse and customer."
           actions={
             <div className="flex flex-wrap items-center gap-2.5">
               <button
@@ -779,20 +778,20 @@ export default function TailorCostsPage() {
         </div>
 
         <div
-          onClick={() => setWorkerTab('Own Tailor')}
-          className="cursor-pointer rounded-2xl sm:rounded-[22px] p-3.5 sm:p-5 bg-white border-[1.5px] border-[#E2BF71] hover:border-sky-400 shadow-[0_14px_34px_-8px_rgba(128,88,32,0.12)]"
+          onClick={() => setStatusFilter('Pending')}
+          className="cursor-pointer rounded-2xl sm:rounded-[22px] p-3.5 sm:p-5 bg-white border-[1.5px] border-[#E2BF71] hover:border-rose-400 shadow-[0_14px_34px_-8px_rgba(128,88,32,0.12)]"
         >
           <div className="flex items-center justify-between gap-1">
-            <span className="text-[10px] sm:text-[10.5px] font-bold uppercase tracking-wider text-sky-800">
-              Own Tailor
+            <span className="text-[10px] sm:text-[10.5px] font-bold uppercase tracking-wider text-rose-800">
+              Pending Due
             </span>
-            <Users className="w-4 h-4 text-sky-700" />
+            <Clock className="w-4 h-4 text-rose-700" />
           </div>
-          <p className="mt-2 text-xl sm:text-2xl font-bold tabular-nums text-sky-900">
-            {formatCurrency(summary.ownTailorTotal)}
+          <p className="mt-2 text-xl sm:text-2xl font-bold tabular-nums text-rose-700">
+            {formatCurrency(summary.totalBalanceDue)}
           </p>
-          <p className="text-[10.5px] font-bold text-rose-700 mt-1">
-            Pending Due: {formatCurrency(summary.totalBalanceDue)}
+          <p className="text-[10.5px] text-[#6F4B62] mt-1">
+            Balance to pay tailors
           </p>
         </div>
       </div>
@@ -887,7 +886,7 @@ export default function TailorCostsPage() {
             No tailor or Aari work cost entries yet
           </h3>
           <p className="text-xs text-[#6F4B62] max-w-md mx-auto">
-            Click <strong>Add Tailor / Aari Cost</strong> to record own tailor salaries, blouse piece-rate tailor charges, and Aari work designer fees.
+            Click <strong>Add Tailor / Aari Cost</strong> to record blouse piece-rate tailor charges and Aari work designer fees.
           </p>
         </div>
       ) : (
@@ -1172,7 +1171,7 @@ export default function TailorCostsPage() {
               {/* Worker Type Selector */}
               <div className="space-y-1.5">
                 <label className="block font-bold text-[#2B1726]">Select Worker Type *</label>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {(
                     [
                       {
@@ -1184,11 +1183,6 @@ export default function TailorCostsPage() {
                         type: 'Aari Designer' as const,
                         sub: 'Bridal & Aari work charge',
                         icon: Sparkles,
-                      },
-                      {
-                        type: 'Own Tailor' as const,
-                        sub: 'In-house salary / weekly wage',
-                        icon: Users,
                       },
                     ]
                   ).map(({ type, sub, icon: Icon }) => {
