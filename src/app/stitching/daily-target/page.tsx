@@ -9,7 +9,6 @@ import {
   RotateCcw,
   Calendar,
   Clock,
-  AlertTriangle,
   CheckCircle2,
   Scissors,
   Ruler,
@@ -19,7 +18,7 @@ import {
   Search,
   Crown,
   Zap,
-  Sparkles,
+  Layers,
   X,
   ArrowRight,
   ChevronDown,
@@ -45,7 +44,7 @@ import {
   isTailorWorkDone,
 } from '../../../lib/dailyTarget';
 
-type TargetTab = 'action' | 'today' | 'overdue' | 'tomorrow' | 'completed';
+type TargetTab = 'today' | 'tomorrow' | 'completed';
 
 const STAGE_INDEX = (status: StitchingDispatchOrder['status']) =>
   STATUS_PIPELINE.indexOf(status);
@@ -62,7 +61,7 @@ export default function DailyTargetPage() {
 
   const todayStr = getLocalDateString();
   const [selectedDate, setSelectedDate] = useState<string>(todayStr);
-  const [activeTab, setActiveTab] = useState<TargetTab>('action');
+  const [activeTab, setActiveTab] = useState<TargetTab>('today');
   const [searchQuery, setSearchQuery] = useState('');
   const [tailorFilter, setTailorFilter] = useState('all');
   const [priorityFilter, setPriorityFilter] = useState('all');
@@ -106,20 +105,26 @@ export default function DailyTargetPage() {
     return Math.round((stats.dueTodayCompleted.length / stats.dueTodayAll.length) * 100);
   }, [stats.dueTodayAll.length, stats.dueTodayCompleted.length]);
 
+  const todayTotalPieces = useMemo(() => {
+    return stats.dueTodayAll.reduce((total, o) => {
+      const pcs =
+        o.garments && o.garments.length > 0
+          ? o.garments.reduce((sum, g) => sum + Math.max(1, g.quantity || 1), 0)
+          : 1;
+      return total + pcs;
+    }, 0);
+  }, [stats.dueTodayAll]);
+
   const tabOrders = useMemo(() => {
     switch (activeTab) {
-      case 'action':
-        return [...stats.overdue, ...stats.dueTodayPending];
       case 'today':
         return stats.dueTodayPending;
-      case 'overdue':
-        return stats.overdue;
       case 'tomorrow':
         return stats.tomorrowPending;
       case 'completed':
         return stats.dueTodayCompleted;
       default:
-        return [...stats.overdue, ...stats.dueTodayPending];
+        return stats.dueTodayPending;
     }
   }, [activeTab, stats]);
 
@@ -165,8 +170,8 @@ export default function DailyTargetPage() {
         toast.success('Daily target desktop alerts enabled!');
         try {
           new Notification('Nalmara Tailor Alerts Active', {
-            body: `${stats.alertCount} customer order${
-              stats.alertCount === 1 ? '' : 's'
+            body: `${stats.dueTodayPending.length} customer order${
+              stats.dueTodayPending.length === 1 ? '' : 's'
             } pending completion for ${formatDisplayDate(selectedDate)}.`,
             icon: '/images/nalmara_logo.png',
           });
@@ -293,11 +298,6 @@ export default function DailyTargetPage() {
 
   const isViewingToday = selectedDate === todayStr;
 
-  const urgentActionList = useMemo(
-    () => [...stats.overdue, ...stats.dueTodayPending],
-    [stats.overdue, stats.dueTodayPending]
-  );
-
   const hasActiveDropdownFilter = tailorFilter !== 'all' || priorityFilter !== 'all';
 
   return (
@@ -318,7 +318,7 @@ export default function DailyTargetPage() {
               {isViewingToday ? "Today's Target" : formatDisplayDate(selectedDate)}
             </h1>
             <p className="text-[11px] text-[#FCE8A8]/85 mt-0.5">
-              {stats.dueTodayAll.length} due • {stats.overdue.length} late
+              {stats.dueTodayPending.length} pending • {stats.dueTodayCompleted.length} done
             </p>
           </div>
 
@@ -552,30 +552,32 @@ export default function DailyTargetPage() {
           </p>
         </div>
 
-        {/* Overdue Tile -> Separate Overdue Page */}
-        <Link
-          href="/stitching/overdue"
-          className="cursor-pointer rounded-2xl sm:rounded-[22px] p-3.5 sm:p-5 border-[1.5px] transition-all duration-200 shadow-[0_14px_34px_-8px_rgba(128,88,32,0.14)] atelier-card-sheen bg-white hover:bg-rose-50/60 border-[#E2BF71] hover:border-rose-400 text-[#4A0D3F] block"
+        {/* Today's Pieces Tile */}
+        <div
+          onClick={() => setActiveTab('today')}
+          className="cursor-pointer rounded-2xl sm:rounded-[22px] p-3.5 sm:p-5 border-[1.5px] transition-all duration-200 shadow-[0_14px_34px_-8px_rgba(128,88,32,0.14)] atelier-card-sheen bg-white hover:bg-[#FAF3E6]/60 border-[#E2BF71] text-[#4A0D3F]"
         >
           <div className="flex items-center justify-between gap-1">
-            <span className="text-[10px] sm:text-[10.5px] font-bold uppercase tracking-wider truncate text-rose-800">
-              Overdue
+            <span className="text-[10px] sm:text-[10.5px] font-bold uppercase tracking-wider truncate text-[#720156]">
+              {isViewingToday ? "Today's Pieces" : 'Target Pieces'}
             </span>
-            <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl flex items-center justify-center shrink-0 bg-rose-50 text-rose-800 border border-rose-200">
-              <AlertTriangle className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+            <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl flex items-center justify-center shrink-0 bg-[#FAF3E6] text-[#720156] border border-[#E2BF71]">
+              <Layers className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             </div>
           </div>
           <div className="mt-2 sm:mt-3 flex items-baseline gap-1.5 sm:gap-2">
-            <p className="text-2xl sm:text-3xl font-sans font-bold tabular-nums tracking-tight text-rose-700">
-              {stats.overdue.length}
+            <p className="text-2xl sm:text-3xl font-sans font-bold tabular-nums tracking-tight text-[#4A0D3F]">
+              {todayTotalPieces}
             </p>
-            <span className="text-[11px] sm:text-xs text-[#6F4B62]">late →</span>
+            <span className="text-[11px] sm:text-xs text-[#6F4B62]">
+              {todayTotalPieces === 1 ? 'garment' : 'garments'}
+            </span>
           </div>
-          <p className="hidden sm:flex mt-2 text-[10.5px] items-center gap-1 text-rose-700 font-semibold">
-            <Sparkles className="w-3 h-3" />
-            <span>Open Overdue Page</span>
+          <p className="hidden sm:flex mt-2 text-[10.5px] items-center gap-1 text-[#8A6020]">
+            <Scissors className="w-3 h-3 text-[#C8942D]" />
+            <span>Total pieces scheduled</span>
           </p>
-        </Link>
+        </div>
 
         {/* Tomorrow Preview Tile */}
         <div
@@ -627,65 +629,41 @@ export default function DailyTargetPage() {
         </div>
       </div>
 
-      {/* Urgent Customer Alert Strip */}
-      {urgentActionList.length > 0 && (
-        <div
-          className={`rounded-2xl px-3.5 py-3 sm:p-4 border-[1.5px] flex items-center justify-between gap-3 ${
-            stats.overdue.length > 0
-              ? 'bg-rose-50/90 border-rose-300 text-rose-950'
-              : 'bg-[#FAF3E6] border-[#E2BF71] text-[#3D0231]'
-          }`}
-        >
+      {/* Today's Target Checklist Strip */}
+      {stats.dueTodayPending.length > 0 && (
+        <div className="rounded-2xl px-3.5 py-3 sm:p-4 border-[1.5px] flex items-center justify-between gap-3 bg-[#FAF3E6] border-[#E2BF71] text-[#3D0231]">
           <div className="flex items-center sm:items-start gap-2.5 sm:gap-3 min-w-0">
-            <div
-              className={`w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center shrink-0 ${
-                stats.overdue.length > 0
-                  ? 'bg-rose-600 text-white'
-                  : 'bg-[#720156] text-[#FCE8A8]'
-              }`}
-            >
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center shrink-0 bg-[#720156] text-[#FCE8A8]">
               <BellRing className="w-4 h-4 animate-pulse" />
             </div>
             <div className="min-w-0">
               <p className="text-[11.5px] sm:text-xs font-extrabold leading-snug">
-                {stats.overdue.length > 0
-                  ? `${stats.overdue.length} Overdue • ${stats.dueTodayPending.length} Due ${
-                      isViewingToday ? 'Today' : formatDisplayDate(selectedDate)
-                    }`
-                  : `${stats.dueTodayPending.length} Customer${
-                      stats.dueTodayPending.length > 1 ? 's' : ''
-                    } to finish ${isViewingToday ? 'today' : 'on this date'}`}
+                {stats.dueTodayPending.length} Customer
+                {stats.dueTodayPending.length > 1 ? 's' : ''} to finish{' '}
+                {isViewingToday ? 'today' : `on ${formatDisplayDate(selectedDate)}`}
               </p>
               <p className="hidden sm:block text-xs mt-0.5 font-medium opacity-90">
                 Complete orders for:{' '}
                 <strong>
-                  {urgentActionList
+                  {stats.dueTodayPending
                     .slice(0, 6)
                     .map((o) => `${o.customerName} (${o.stitchingOrderNumber})`)
                     .join(', ')}
-                  {urgentActionList.length > 6 ? ` +${urgentActionList.length - 6} more` : ''}
+                  {stats.dueTodayPending.length > 6
+                    ? ` +${stats.dueTodayPending.length - 6} more`
+                    : ''}
                 </strong>
               </p>
             </div>
           </div>
 
-          {stats.overdue.length > 0 ? (
-            <Link
-              href="/stitching/overdue"
-              className="px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-bold shrink-0 transition-colors bg-rose-700 hover:bg-rose-800 text-white inline-flex items-center gap-1"
-            >
-              <span>Overdue ({stats.overdue.length})</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setActiveTab('action')}
-              className="px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-bold shrink-0 cursor-pointer transition-colors bg-[#720156] hover:bg-[#580142] text-[#FCE8A8]"
-            >
-              View ({urgentActionList.length})
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={() => setActiveTab('today')}
+            className="px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-bold shrink-0 cursor-pointer transition-colors bg-[#720156] hover:bg-[#580142] text-[#FCE8A8]"
+          >
+            View ({stats.dueTodayPending.length})
+          </button>
         </div>
       )}
 
@@ -696,22 +674,10 @@ export default function DailyTargetPage() {
             {(
               [
                 {
-                  key: 'action',
-                  mobileLabel: 'All Due',
-                  desktopLabel: 'Today & Overdue',
-                  count: stats.overdue.length + stats.dueTodayPending.length,
-                },
-                {
                   key: 'today',
                   mobileLabel: 'Today',
                   desktopLabel: 'Pending Today',
                   count: stats.dueTodayPending.length,
-                },
-                {
-                  key: 'overdue',
-                  mobileLabel: 'Late',
-                  desktopLabel: 'Overdue',
-                  count: stats.overdue.length,
                 },
                 {
                   key: 'tomorrow',
@@ -733,11 +699,9 @@ export default function DailyTargetPage() {
                 onClick={() => setActiveTab(tab.key)}
                 className={`px-3 sm:px-3.5 py-1.5 rounded-xl text-[11.5px] sm:text-xs font-sans font-bold whitespace-nowrap cursor-pointer transition-all inline-flex items-center gap-1.5 ${
                   activeTab === tab.key
-                    ? tab.key === 'overdue'
-                      ? 'bg-rose-800 text-white shadow-sm'
-                      : tab.key === 'completed'
-                        ? 'bg-emerald-800 text-white shadow-sm'
-                        : 'bg-gradient-to-r from-[#720156] to-[#9E0277] text-[#FCE8A8] shadow-md border border-[#E2BF71]/50'
+                    ? tab.key === 'completed'
+                      ? 'bg-emerald-800 text-white shadow-sm'
+                      : 'bg-gradient-to-r from-[#720156] to-[#9E0277] text-[#FCE8A8] shadow-md border border-[#E2BF71]/50'
                     : 'bg-[#FAF8F5] text-[#5B4152] hover:bg-[#FAF0DD] border border-[#E8DCC8]'
                 }`}
               >
@@ -868,18 +832,16 @@ export default function DailyTargetPage() {
         <div className="bg-white rounded-[24px] p-12 border-[1.5px] border-dashed border-[#E2BF71] text-center space-y-2.5 shadow-sm">
           <CheckCircle2 className="w-10 h-10 text-emerald-600 mx-auto" />
           <h3 className="font-serif font-bold text-lg text-[#4A0D3F]">
-            {activeTab === 'action' || activeTab === 'today'
+            {activeTab === 'today'
               ? 'All caught up for this date!'
-              : activeTab === 'overdue'
-                ? 'No overdue stitching orders'
-                : activeTab === 'tomorrow'
-                  ? 'No pending orders due tomorrow'
-                  : 'No completed target orders yet'}
+              : activeTab === 'tomorrow'
+                ? 'No pending orders due tomorrow'
+                : 'No completed target orders yet'}
           </h3>
           <p className="text-xs text-[#6F4B62] max-w-md mx-auto">
             {searchQuery || tailorFilter !== 'all' || priorityFilter !== 'all'
               ? 'Try clearing your search or filter selections to see all target orders.'
-              : 'Whenever a stitching job has its Est. Dispatch Date set to today or earlier, it automatically appears here with a live notification alert.'}
+              : 'Whenever a stitching job has its Est. Dispatch Date set to this date, it automatically appears here.'}
           </p>
         </div>
       ) : (
@@ -890,7 +852,6 @@ export default function DailyTargetPage() {
               selectedDate
             );
             const done = isTailorWorkDone(order.status);
-            const isOverdue = !done && diff < 0;
             const isTomorrow = !done && diff === 1;
             const linkedMeas = findLinkedMeasurement(order);
             const stageIdx = STAGE_INDEX(order.status);
@@ -903,23 +864,17 @@ export default function DailyTargetPage() {
               <div
                 key={order._id}
                 className={`rounded-[22px] bg-white border-[1.5px] overflow-hidden shadow-[0_14px_34px_-12px_rgba(74,13,63,0.16)] flex flex-col ${
-                  isOverdue
-                    ? 'border-rose-300 ring-1 ring-rose-200/70'
-                    : done
-                      ? 'border-emerald-300'
-                      : 'border-[#E2BF71]'
+                  done ? 'border-emerald-300' : 'border-[#E2BF71]'
                 }`}
               >
                 {/* Top Urgency Strip */}
                 <div
                   className={`px-4 sm:px-5 py-2.5 sm:py-3 flex items-center justify-between gap-2 border-b ${
-                    isOverdue
-                      ? 'bg-rose-50 border-rose-200'
-                      : done
-                        ? 'bg-emerald-50 border-emerald-200'
-                        : isTomorrow
-                          ? 'bg-[#FAF8F5] border-[#E8DCC8]'
-                          : 'bg-[#FAF3E6] border-[#E2BF71]/60'
+                    done
+                      ? 'bg-emerald-50 border-emerald-200'
+                      : isTomorrow
+                        ? 'bg-[#FAF8F5] border-[#E8DCC8]'
+                        : 'bg-[#FAF3E6] border-[#E2BF71]/60'
                   }`}
                 >
                   <div className="flex flex-wrap items-center gap-1.5 min-w-0">
@@ -928,11 +883,6 @@ export default function DailyTargetPage() {
                         <CheckCircle2 className="w-3 h-3" />
                         <span className="sm:hidden">Done</span>
                         <span className="hidden sm:inline">Completed ({order.status})</span>
-                      </span>
-                    ) : isOverdue ? (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-rose-600 text-white animate-pulse">
-                        <AlertTriangle className="w-3 h-3" />
-                        <span>{Math.abs(diff)}d Late</span>
                       </span>
                     ) : isTomorrow ? (
                       <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-[#720156] text-[#FCE8A8]">
