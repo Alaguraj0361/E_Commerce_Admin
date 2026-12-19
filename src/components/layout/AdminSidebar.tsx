@@ -16,6 +16,7 @@ import {
   LogOut,
   X,
   Scissors,
+  Target,
   Ruler,
   Sliders,
   Images,
@@ -26,6 +27,8 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import { useAdminAuthStore } from '../../store/adminAuthStore';
+import { useStitchingStore } from '../../store/stitchingStore';
+import { classifyDailyTargetOrders } from '../../lib/dailyTarget';
 import { canAccessRoute, getDefaultRouteForRole, ROLE_META } from '../../lib/rbac';
 
 interface NavItem {
@@ -65,6 +68,7 @@ const navGroups: { label: string; items: NavItem[] }[] = [
   {
     label: 'Bespoke Atelier',
     items: [
+      { name: 'Daily Target', href: '/stitching/daily-target', icon: Target, badge: 'Target' },
       { name: 'Stitching & Dispatch', href: '/stitching/dispatch', icon: Scissors, badge: 'Atelier' },
       { name: 'Customer Measurements', href: '/stitching/measurements', icon: Ruler },
       { name: 'Stitching Categories', href: '/stitching/categories', icon: Sliders },
@@ -94,6 +98,11 @@ export const AdminSidebar = ({ isOpen = false, onClose }: AdminSidebarProps) => 
   const pathname = usePathname();
   const router = useRouter();
   const { user, logout } = useAdminAuthStore();
+  const dispatchOrders = useStitchingStore((s) => s.dispatchOrders);
+  const dailyTargetAlertCount = React.useMemo(
+    () => classifyDailyTargetOrders(dispatchOrders).alertCount,
+    [dispatchOrders]
+  );
 
   const handleLogout = async () => {
     await logout();
@@ -209,7 +218,21 @@ export const AdminSidebar = ({ isOpen = false, onClose }: AdminSidebarProps) => 
                         />
                         <span className="truncate">{item.name}</span>
                       </span>
-                      {item.badge && (
+                      {item.href === '/stitching/daily-target' ? (
+                        <span
+                          className={`text-[9px] font-bold px-1.5 py-0.5 rounded-full shrink-0 tracking-wide uppercase ${
+                            dailyTargetAlertCount > 0
+                              ? isActive
+                                ? 'bg-rose-700 text-white'
+                                : 'bg-rose-600 text-white border border-rose-300/60 animate-pulse'
+                              : isActive
+                                ? 'bg-[#3D0231] text-[#FCE8A8]'
+                                : 'bg-white/10 text-[#FCE8A8] border border-[#E2BF71]/45'
+                          }`}
+                        >
+                          {dailyTargetAlertCount > 0 ? `${dailyTargetAlertCount} Due` : 'Today'}
+                        </span>
+                      ) : item.badge ? (
                         <span
                           className={`text-[9px] font-bold px-1.5 py-0.5 rounded-full shrink-0 tracking-wide uppercase ${
                             isActive
@@ -219,7 +242,7 @@ export const AdminSidebar = ({ isOpen = false, onClose }: AdminSidebarProps) => 
                         >
                           {item.badge}
                         </span>
-                      )}
+                      ) : null}
                     </Link>
                   );
                 })}

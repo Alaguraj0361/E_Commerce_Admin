@@ -12,7 +12,7 @@ export const getDefaultRouteForRole = (role?: UserRole | string | null): string 
     case 'cashier':
       return '/billing';
     case 'tailor':
-      return '/stitching/dispatch';
+      return '/stitching/daily-target';
     case 'manager':
     case 'admin':
       return '/';
@@ -30,6 +30,7 @@ export const ROUTE_PERMISSIONS: Record<string, UserRole[]> = {
   '/products': ['admin', 'manager'],
   '/categories': ['admin', 'manager'],
   '/orders': ['admin', 'manager'],
+  '/stitching/daily-target': ['admin', 'manager', 'tailor'],
   '/stitching/dispatch': ['admin', 'manager', 'tailor'],
   '/stitching/measurements': ['admin', 'manager', 'tailor'],
   '/stitching/categories': ['admin', 'manager', 'tailor'],
@@ -121,6 +122,7 @@ export const ROLE_META: Record<UserRole, RoleMetadata> = {
     badgeClass: 'bg-amber-50 text-amber-900 border border-amber-300',
     description: 'Atelier specialist dedicated to custom stitching jobs, body measurements, categories, and design gallery.',
     accessSummary: [
+      'Daily Stitching Target & Due-Today Alerts',
       'Stitching & Dispatch Workflow',
       'Customer Body Measurements',
       'Stitching Categories & Design Gallery',

@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { Menu, ExternalLink, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
 import { AdminSidebar } from './AdminSidebar';
+import { DailyTargetNotifier } from './DailyTargetNotifier';
 import { ToastProvider } from '../ui/ToastProvider';
 import { PremiumLoader } from '../ui/PremiumLoader';
 import { useAdminAuthStore } from '../../store/adminAuthStore';
@@ -20,6 +21,7 @@ const PAGE_TITLES: Record<string, { title: string; section: string }> = {
   '/products': { title: 'Products Catalog', section: 'Storefront' },
   '/categories': { title: 'Taxonomy & Categories', section: 'Storefront' },
   '/orders': { title: 'Orders & Dispatch', section: 'Storefront' },
+  '/stitching/daily-target': { title: 'Daily Stitching Target', section: 'Bespoke Atelier' },
   '/stitching/dispatch': { title: 'Stitching & Dispatch', section: 'Bespoke Atelier' },
   '/stitching/measurements': { title: 'Customer Measurements', section: 'Bespoke Atelier' },
   '/stitching/categories': { title: 'Stitching Categories', section: 'Bespoke Atelier' },
@@ -147,6 +149,10 @@ export const AdminLayoutWrapper = ({ children }: { children: React.ReactNode }) 
               <ExternalLink className="w-3.5 h-3.5 text-[#C8942D]" />
             </a>
 
+            {user && ['admin', 'manager', 'tailor'].includes(user.role) && (
+              <DailyTargetNotifier variant="desktop" />
+            )}
+
             {user && (
               <div className="flex items-center gap-2 pl-2 border-l border-[#E2BF71]/50">
                 <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#720156] to-[#3D0231] text-[#FCE8A8] flex items-center justify-center font-bold text-xs border border-[#E2BF71] shadow-xs">
@@ -209,6 +215,10 @@ export const AdminLayoutWrapper = ({ children }: { children: React.ReactNode }) 
           </div>
 
           <div className="flex items-center gap-2">
+            {user && ['admin', 'manager', 'tailor'].includes(user.role) && (
+              <DailyTargetNotifier variant="mobile" />
+            )}
+
             <a
               href={storefrontUrl}
               target="_blank"
