@@ -155,12 +155,16 @@ export default function DailyTargetPage() {
       setNotifPermission(res);
       if (res === 'granted') {
         toast.success('Daily target desktop alerts enabled!');
-        new Notification('Nalmara Tailor Alerts Active', {
-          body: `${stats.alertCount} customer order${
-            stats.alertCount === 1 ? '' : 's'
-          } pending completion for ${formatDisplayDate(selectedDate)}.`,
-          icon: '/images/nalmara_logo.png',
-        });
+        try {
+          new Notification('Nalmara Tailor Alerts Active', {
+            body: `${stats.alertCount} customer order${
+              stats.alertCount === 1 ? '' : 's'
+            } pending completion for ${formatDisplayDate(selectedDate)}.`,
+            icon: '/images/nalmara_logo.png',
+          });
+        } catch {
+          // Android Chrome may require ServiceWorkerRegistration.showNotification
+        }
       } else if (res === 'denied') {
         toast.error('Notifications blocked in browser settings. In-app alerts remain active.');
       }
@@ -815,7 +819,7 @@ export default function DailyTargetPage() {
                         {order.customerAddress && (
                           <span className="inline-flex items-center gap-1 text-[#8A6020]">
                             <MapPin className="w-3 h-3 shrink-0" />
-                            <span className="truncate max-w-[260px]">{order.customerAddress}</span>
+                            <span className="truncate max-w-full sm:max-w-[260px]">{order.customerAddress}</span>
                           </span>
                         )}
                       </div>
@@ -908,7 +912,7 @@ export default function DailyTargetPage() {
                           {linkedMeas.measurementCode}
                         </span>
                         {order.measurementSummary && (
-                          <span className="text-[11px] text-[#5B4152] truncate max-w-[200px]">
+                          <span className="text-[11px] text-[#5B4152] min-w-0 flex-1 truncate">
                             {order.measurementSummary}
                           </span>
                         )}
@@ -940,8 +944,8 @@ export default function DailyTargetPage() {
                 </div>
 
                 {/* Bottom Tailor Action Bar */}
-                <div className="px-5 py-3.5 bg-[#FAF8F5] border-t border-[#EEDDBB] flex flex-wrap items-center justify-between gap-2.5">
-                  <div className="relative flex-1 min-w-[170px]">
+                <div className="px-4 sm:px-5 py-3.5 bg-[#FAF8F5] border-t border-[#EEDDBB] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+                  <div className="relative w-full sm:flex-1 sm:min-w-[170px]">
                     <select
                       value={order.status}
                       onChange={(e) =>
