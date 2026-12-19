@@ -269,6 +269,8 @@ function normalizeOrderFromServer(
         ? existing.garments
         : serverOrder.garments,
     deliveryMode: serverOrder.deliveryMode || existing?.deliveryMode,
+    splitFromOrderNumber: serverOrder.splitFromOrderNumber || existing?.splitFromOrderNumber,
+    splitToOrderNumber: serverOrder.splitToOrderNumber || existing?.splitToOrderNumber,
     referenceImages:
       serverOrder.referenceImages && serverOrder.referenceImages.length > 0
         ? serverOrder.referenceImages

@@ -127,6 +127,12 @@ function DispatchContent() {
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
   const [lightboxState, setLightboxState] = useState<ReferenceLightboxState | null>(null);
 
+  // Split Job (partial delivery)
+  const [splitOrder, setSplitOrder] = useState<StitchingDispatchOrder | null>(null);
+  const [splitLaterQty, setSplitLaterQty] = useState<number[]>([]);
+  const [splitDueDate, setSplitDueDate] = useState('');
+  const [isSplitting, setIsSplitting] = useState(false);
+
   // Form Fields
   const [date, setDate] = useState(() => new Date().toISOString().split('T')[0]);
   const [customerName, setCustomerName] = useState('');
@@ -458,6 +464,163 @@ function DispatchContent() {
     setDeleteConfirmId(null);
     if (viewingOrder?._id === id) setViewingOrder(null);
     toast.success('Stitching dispatch record removed');
+  };
+
+  const getOrderGarmentLines = (order: StitchingDispatchOrder): StitchingOrderGarment[] => {
+    if (order.garments && order.garments.length > 0) return order.garments;
+    const charge = Math.max(0, Number(order.stitchingCharge) || 0);
+    return [
+      {
+        categorySlug: order.categorySlug,
+        categoryName: order.categoryName,
+        quantity: 1,
+        unitPrice: charge,
+        lineTotal: charge,
+      },
+    ];
+  };
+
+  const getOrderPieces = (order: StitchingDispatchOrder) =>
+    getOrderGarmentLines(order).reduce((sum, g) => sum + Math.max(1, g.quantity || 1), 0);
+
+  const openSplitModal = (order: StitchingDispatchOrder) => {
+    const lines = getOrderGarmentLines(order);
+    setSplitOrder(order);
+    setSplitLaterQty(lines.map(() => 0));
+    const later = new Date();
+    later.setDate(later.getDate() + 7);
+    setSplitDueDate(later.toISOString().split('T')[0]);
+  };
+
+  const splitPreview = useMemo(() => {
+    if (!splitOrder) return null;
+    const lines = getOrderGarmentLines(splitOrder);
+    const round2 = (n: number) => Math.round(n * 100) / 100;
+    const keep: StitchingOrderGarment[] = [];
+    const later: StitchingOrderGarment[] = [];
+
+    lines.forEach((g, idx) => {
+      const totalQty = Math.max(1, g.quantity || 1);
+      const laterQty = Math.min(totalQty, Math.max(0, Math.floor(splitLaterQty[idx] || 0)));
+      const keepQty = totalQty - laterQty;
+      const unit = Math.max(0, Number(g.unitPrice) || 0);
+      if (keepQty > 0) {
+        keep.push({ ...g, quantity: keepQty, lineTotal: round2(keepQty * unit) });
+      }
+      if (laterQty > 0) {
+        later.push({ ...g, quantity: laterQty, lineTotal: round2(laterQty * unit) });
+      }
+    });
+
+    const keepCharge = round2(keep.reduce((s, g) => s + g.lineTotal, 0));
+    const laterCharge = round2(later.reduce((s, g) => s + g.lineTotal, 0));
+    const advance = Math.max(0, Number(splitOrder.advancePaid) || 0);
+    // Option A: full advance applied to the first (now) bill; any excess carries to part 2
+    const keepAdvance = round2(Math.min(advance, keepCharge));
+    const carryAdvance = round2(Math.max(0, advance - keepAdvance));
+
+    return {
+      keep,
+      later,
+      keepPieces: keep.reduce((s, g) => s + g.quantity, 0),
+      laterPieces: later.reduce((s, g) => s + g.quantity, 0),
+      keepCharge,
+      laterCharge,
+      keepAdvance,
+      carryAdvance,
+      keepBalance: round2(Math.max(0, keepCharge - keepAdvance)),
+      laterBalance: round2(Math.max(0, laterCharge - carryAdvance)),
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [splitOrder, splitLaterQty]);
+
+  const joinGarmentNames = (list: StitchingOrderGarment[]) =>
+    list
+      .map((g) => (g.quantity > 1 ? `${g.categoryName} ×${g.quantity}` : g.categoryName))
+      .join(', ');
+
+  const handleConfirmSplit = async () => {
+    if (!splitOrder || !splitPreview) return;
+    if (splitPreview.laterPieces === 0) {
+      toast.error('Select at least 1 blouse to deliver later.');
+      return;
+    }
+    if (splitPreview.keepPieces === 0) {
+      toast.error('At least 1 blouse must stay in the current job.');
+      return;
+    }
+    if (!splitDueDate) {
+      toast.error('Please choose the due date for the later blouse(s).');
+      return;
+    }
+
+    setIsSplitting(true);
+    try {
+      const doneStages: StitchingDispatchOrder['status'][] = [
+        'Ready for Dispatch',
+        'Dispatched',
+        'Delivered',
+      ];
+      const laterStatus: StitchingDispatchOrder['status'] = doneStages.includes(splitOrder.status)
+        ? 'Stitching In Progress'
+        : splitOrder.status;
+
+      const base: any = { ...splitOrder };
+      delete base._id;
+      delete base.stitchingOrderNumber;
+      delete base.createdAt;
+      delete base.updatedAt;
+      delete base.posInvoiceId;
+      delete base.posInvoiceNumber;
+      delete base.posBilledAt;
+      delete base.actualDispatchDate;
+      delete base.splitToOrderNumber;
+
+      const created = await addDispatchOrder({
+        ...base,
+        date: new Date().toISOString().split('T')[0],
+        garments: splitPreview.later,
+        categorySlug: splitPreview.later[0].categorySlug,
+        categoryName: joinGarmentNames(splitPreview.later),
+        stitchingCharge: splitPreview.laterCharge,
+        advancePaid: splitPreview.carryAdvance,
+        balanceDue: splitPreview.laterBalance,
+        estimatedDispatchDate: splitDueDate,
+        status: laterStatus,
+        splitFromOrderNumber: splitOrder.stitchingOrderNumber,
+        notes: [
+          splitOrder.notes || '',
+          `Part 2 of ${splitOrder.stitchingOrderNumber} (partial delivery).${
+            splitPreview.carryAdvance > 0
+              ? ` Advance carried: ₹${splitPreview.carryAdvance}.`
+              : ' Advance already adjusted in part 1.'
+          }`,
+        ]
+          .filter(Boolean)
+          .join(' '),
+      });
+
+      await updateDispatchOrder(splitOrder._id, {
+        garments: splitPreview.keep,
+        categorySlug: splitPreview.keep[0].categorySlug,
+        categoryName: joinGarmentNames(splitPreview.keep),
+        stitchingCharge: splitPreview.keepCharge,
+        advancePaid: splitPreview.keepAdvance,
+        balanceDue: splitPreview.keepBalance,
+        splitToOrderNumber: created?.stitchingOrderNumber,
+      });
+
+      toast.success(
+        `Split done: ${splitOrder.stitchingOrderNumber} (${splitPreview.keepPieces} now) + ${
+          created?.stitchingOrderNumber || 'new job'
+        } (${splitPreview.laterPieces} later)`
+      );
+      setSplitOrder(null);
+    } catch {
+      toast.error('Could not split this stitching job. Please try again.');
+    } finally {
+      setIsSplitting(false);
+    }
   };
 
   // Filtered Orders
@@ -1094,6 +1257,19 @@ function DispatchContent() {
                       </div>
 
                       <div className="mt-2">{renderPriorityBadge(order.priority)}</div>
+
+                      {order.splitToOrderNumber && (
+                        <div className="mt-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-sky-50 border border-sky-200 text-[10px] font-bold text-sky-800">
+                          <Layers className="w-3 h-3" />
+                          Part 1 • rest in {order.splitToOrderNumber}
+                        </div>
+                      )}
+                      {order.splitFromOrderNumber && (
+                        <div className="mt-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-sky-50 border border-sky-200 text-[10px] font-bold text-sky-800">
+                          <Layers className="w-3 h-3" />
+                          Part 2 of {order.splitFromOrderNumber}
+                        </div>
+                      )}
                     </td>
 
                     {/* Column 2: Customer Info */}
@@ -1349,6 +1525,17 @@ function DispatchContent() {
                         >
                           <Edit2 className="w-4 h-4" />
                         </button>
+                        {getOrderPieces(order) > 1 &&
+                          order.status !== 'Dispatched' &&
+                          order.status !== 'Delivered' && (
+                            <button
+                              onClick={() => openSplitModal(order)}
+                              title="Split Job (Partial Delivery)"
+                              className="p-2 rounded-xl text-sky-700 hover:bg-sky-50 transition-colors"
+                            >
+                              <Layers className="w-4 h-4" />
+                            </button>
+                          )}
                         <button
                           onClick={() => setDeleteConfirmId(order._id)}
                           title="Delete Order"
@@ -2129,6 +2316,141 @@ function DispatchContent() {
           setLightboxState((prev) => (prev ? { ...prev, index } : null))
         }
       />
+
+      {/* Split Job (Partial Delivery) Modal */}
+      {splitOrder && splitPreview && (
+        <div className="fixed inset-0 z-50 bg-[#2B0021]/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+          <div className="w-full max-w-xl max-h-[92vh] rounded-[24px] bg-[#FFFDF9] border-[1.5px] border-[#E2BF71] shadow-2xl overflow-hidden flex flex-col text-xs">
+            <div
+              className="px-5 py-4 text-white flex items-center justify-between shrink-0"
+              style={{ background: 'linear-gradient(135deg, #3D0231 0%, #580142 58%, #2B0021 100%)' }}
+            >
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#FCE8A8]">
+                  Partial Delivery
+                </p>
+                <h3 className="font-serif font-bold text-lg">
+                  Split {splitOrder.stitchingOrderNumber} • {splitOrder.customerName}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSplitOrder(null)}
+                className="p-1.5 rounded-full hover:bg-white/15 text-[#FCE8A8] cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="p-5 space-y-4 overflow-y-auto">
+              <p className="text-[#5B4152]">
+                Choose how many blouses the customer will collect <strong>later</strong>. They move to a new
+                linked job with its own due date. The rest stay in this job for billing now.
+              </p>
+
+              <div className="space-y-2">
+                {getOrderGarmentLines(splitOrder).map((g, idx) => {
+                  const totalQty = Math.max(1, g.quantity || 1);
+                  const laterQty = splitLaterQty[idx] || 0;
+                  return (
+                    <div
+                      key={`split-${idx}`}
+                      className="flex items-center justify-between gap-3 p-3 rounded-xl bg-white border border-[#E8DCC8]"
+                    >
+                      <div className="min-w-0">
+                        <p className="font-bold text-[#2B1726] truncate">{g.categoryName}</p>
+                        <p className="text-[10.5px] text-[#8A6020]">
+                          Total {totalQty} • {formatCurrency(g.unitPrice)} each • Now: {totalQty - laterQty}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <span className="text-[10.5px] font-bold text-sky-800">Later:</span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setSplitLaterQty((prev) =>
+                              prev.map((q, i) => (i === idx ? Math.max(0, q - 1) : q))
+                            )
+                          }
+                          className="w-7 h-7 rounded-lg border border-[#E2BF71] font-bold text-[#720156] cursor-pointer"
+                        >
+                          −
+                        </button>
+                        <span className="w-6 text-center font-extrabold text-sm text-[#2B1726]">{laterQty}</span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setSplitLaterQty((prev) =>
+                              prev.map((q, i) => (i === idx ? Math.min(totalQty, q + 1) : q))
+                            )
+                          }
+                          className="w-7 h-7 rounded-lg border border-[#E2BF71] font-bold text-[#720156] cursor-pointer"
+                        >
+                          +
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div>
+                <label className="block font-bold text-[#2B1726] mb-1">Due date for later blouse(s) *</label>
+                <input
+                  type="date"
+                  value={splitDueDate}
+                  onChange={(e) => setSplitDueDate(e.target.value)}
+                  className="w-full px-3 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E8DCC8] font-bold"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-1">
+                  <p className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-800">
+                    Bill Now • {splitOrder.stitchingOrderNumber}
+                  </p>
+                  <p className="font-bold text-[#2B1726]">{splitPreview.keepPieces} pc(s)</p>
+                  <p>Charge: <strong>{formatCurrency(splitPreview.keepCharge)}</strong></p>
+                  <p className="text-emerald-800">Advance: −{formatCurrency(splitPreview.keepAdvance)}</p>
+                  <p className="font-extrabold text-rose-700">Balance: {formatCurrency(splitPreview.keepBalance)}</p>
+                </div>
+                <div className="p-3.5 rounded-2xl bg-sky-50/70 border border-sky-200 space-y-1">
+                  <p className="text-[10px] font-extrabold uppercase tracking-wider text-sky-800">
+                    Later • New Linked Job
+                  </p>
+                  <p className="font-bold text-[#2B1726]">{splitPreview.laterPieces} pc(s)</p>
+                  <p>Charge: <strong>{formatCurrency(splitPreview.laterCharge)}</strong></p>
+                  <p className="text-emerald-800">Advance: −{formatCurrency(splitPreview.carryAdvance)}</p>
+                  <p className="font-extrabold text-rose-700">Balance: {formatCurrency(splitPreview.laterBalance)}</p>
+                </div>
+              </div>
+
+              <p className="text-[10.5px] text-[#6F4B62] bg-[#FAF3E6] border border-[#E2BF71]/70 rounded-xl px-3 py-2">
+                Advance rule: the full advance is deducted from the <strong>first bill</strong>. Only if the
+                advance is more than the first bill, the extra amount carries to the later job.
+              </p>
+            </div>
+
+            <div className="px-5 py-3.5 border-t border-[#E8DCC8] flex items-center justify-end gap-2.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => setSplitOrder(null)}
+                className="px-5 py-2.5 rounded-xl border border-[#E2BF71] font-bold text-[#4A0D3F] cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={isSplitting || splitPreview.laterPieces === 0 || splitPreview.keepPieces === 0}
+                onClick={handleConfirmSplit}
+                className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#720156] to-[#4A0238] text-[#FCE8A8] font-extrabold uppercase tracking-wider cursor-pointer disabled:opacity-50"
+              >
+                {isSplitting ? 'Splitting...' : 'Confirm Split'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

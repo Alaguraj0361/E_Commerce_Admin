@@ -249,6 +249,8 @@ export interface StitchingDispatchOrder {
   advancePaid: number;
   balanceDue: number;
   deliveryMode?: 'Pickup' | 'Delivery';
+  splitFromOrderNumber?: string;
+  splitToOrderNumber?: string;
   courierPartner?: string;
   trackingNumber?: string;
   referenceImages?: string[];

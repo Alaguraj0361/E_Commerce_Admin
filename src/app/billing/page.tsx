@@ -237,8 +237,15 @@ export default function BillingPOSPage() {
       orderNumber: order.stitchingOrderNumber,
     });
     setAdvancePaid(Math.max(0, Number(order.advancePaid) || 0));
-    if (order.additionalInformation) {
-      setBillNotes(order.additionalInformation.slice(0, 120));
+    const partialNote = order.splitToOrderNumber
+      ? `Partial delivery (Part 1). Remaining in ${order.splitToOrderNumber}.`
+      : order.splitFromOrderNumber
+        ? `Partial delivery (Part 2 of ${order.splitFromOrderNumber}).`
+        : '';
+    if (partialNote || order.additionalInformation) {
+      setBillNotes(
+        [partialNote, order.additionalInformation || ''].filter(Boolean).join(' ').slice(0, 160)
+      );
     }
     toast.success(
       `Loaded ${order.stitchingOrderNumber} (${garmentBillItems.length} item${
