@@ -31,6 +31,7 @@ export const ROUTE_PERMISSIONS: Record<string, UserRole[]> = {
   '/categories': ['admin', 'manager'],
   '/orders': ['admin', 'manager'],
   '/stitching/daily-target': ['admin', 'manager', 'tailor'],
+  '/stitching/overdue': ['admin', 'manager', 'tailor'],
   '/stitching/dispatch': ['admin', 'manager', 'tailor'],
   '/stitching/measurements': ['admin', 'manager', 'tailor'],
   '/stitching/categories': ['admin', 'manager', 'tailor'],

@@ -22,6 +22,7 @@ const PAGE_TITLES: Record<string, { title: string; section: string }> = {
   '/categories': { title: 'Taxonomy & Categories', section: 'Storefront' },
   '/orders': { title: 'Orders & Dispatch', section: 'Storefront' },
   '/stitching/daily-target': { title: 'Daily Stitching Target', section: 'Bespoke Atelier' },
+  '/stitching/overdue': { title: 'Overdue Stitching Orders', section: 'Bespoke Atelier' },
   '/stitching/dispatch': { title: 'Stitching & Dispatch', section: 'Bespoke Atelier' },
   '/stitching/measurements': { title: 'Customer Measurements', section: 'Bespoke Atelier' },
   '/stitching/categories': { title: 'Stitching Categories', section: 'Bespoke Atelier' },

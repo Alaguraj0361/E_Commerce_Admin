@@ -17,6 +17,7 @@ import {
   X,
   Scissors,
   Target,
+  AlertTriangle,
   Ruler,
   Sliders,
   Images,
@@ -69,6 +70,7 @@ const navGroups: { label: string; items: NavItem[] }[] = [
     label: 'Bespoke Atelier',
     items: [
       { name: 'Daily Target', href: '/stitching/daily-target', icon: Target, badge: 'Target' },
+      { name: 'Overdue Orders', href: '/stitching/overdue', icon: AlertTriangle, badge: 'Late' },
       { name: 'Stitching & Dispatch', href: '/stitching/dispatch', icon: Scissors, badge: 'Atelier' },
       { name: 'Customer Measurements', href: '/stitching/measurements', icon: Ruler },
       { name: 'Stitching Categories', href: '/stitching/categories', icon: Sliders },
@@ -99,8 +101,8 @@ export const AdminSidebar = ({ isOpen = false, onClose }: AdminSidebarProps) => 
   const router = useRouter();
   const { user, logout } = useAdminAuthStore();
   const dispatchOrders = useStitchingStore((s) => s.dispatchOrders);
-  const dailyTargetAlertCount = React.useMemo(
-    () => classifyDailyTargetOrders(dispatchOrders).alertCount,
+  const dailyStats = React.useMemo(
+    () => classifyDailyTargetOrders(dispatchOrders),
     [dispatchOrders]
   );
 
@@ -221,7 +223,23 @@ export const AdminSidebar = ({ isOpen = false, onClose }: AdminSidebarProps) => 
                       {item.href === '/stitching/daily-target' ? (
                         <span
                           className={`text-[9px] font-bold px-1.5 py-0.5 rounded-full shrink-0 tracking-wide uppercase ${
-                            dailyTargetAlertCount > 0
+                            dailyStats.dueTodayPending.length > 0
+                              ? isActive
+                                ? 'bg-[#3D0231] text-[#FCE8A8]'
+                                : 'bg-amber-500 text-white border border-amber-200/70'
+                              : isActive
+                                ? 'bg-[#3D0231] text-[#FCE8A8]'
+                                : 'bg-white/10 text-[#FCE8A8] border border-[#E2BF71]/45'
+                          }`}
+                        >
+                          {dailyStats.dueTodayPending.length > 0
+                            ? `${dailyStats.dueTodayPending.length} Due`
+                            : 'Today'}
+                        </span>
+                      ) : item.href === '/stitching/overdue' ? (
+                        <span
+                          className={`text-[9px] font-bold px-1.5 py-0.5 rounded-full shrink-0 tracking-wide uppercase ${
+                            dailyStats.overdue.length > 0
                               ? isActive
                                 ? 'bg-rose-700 text-white'
                                 : 'bg-rose-600 text-white border border-rose-300/60 animate-pulse'
@@ -230,7 +248,9 @@ export const AdminSidebar = ({ isOpen = false, onClose }: AdminSidebarProps) => 
                                 : 'bg-white/10 text-[#FCE8A8] border border-[#E2BF71]/45'
                           }`}
                         >
-                          {dailyTargetAlertCount > 0 ? `${dailyTargetAlertCount} Due` : 'Today'}
+                          {dailyStats.overdue.length > 0
+                            ? `${dailyStats.overdue.length} Late`
+                            : 'Clear'}
                         </span>
                       ) : item.badge ? (
                         <span

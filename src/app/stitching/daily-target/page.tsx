@@ -536,58 +536,30 @@ export default function DailyTargetPage() {
           </p>
         </div>
 
-        {/* Overdue Tile */}
-        <div
-          onClick={() => setActiveTab('overdue')}
-          className={`cursor-pointer rounded-2xl sm:rounded-[22px] p-3.5 sm:p-5 border-[1.5px] transition-all duration-200 shadow-[0_14px_34px_-8px_rgba(128,88,32,0.14)] ${
-            activeTab === 'overdue'
-              ? 'bg-gradient-to-br from-rose-950 via-[#580142] to-[#2B0021] text-white border-rose-400 ring-2 ring-rose-400'
-              : 'atelier-card-sheen bg-white hover:bg-rose-50/40 border-[#E2BF71] hover:border-rose-300 text-[#4A0D3F]'
-          }`}
+        {/* Overdue Tile -> Separate Overdue Page */}
+        <Link
+          href="/stitching/overdue"
+          className="cursor-pointer rounded-2xl sm:rounded-[22px] p-3.5 sm:p-5 border-[1.5px] transition-all duration-200 shadow-[0_14px_34px_-8px_rgba(128,88,32,0.14)] atelier-card-sheen bg-white hover:bg-rose-50/60 border-[#E2BF71] hover:border-rose-400 text-[#4A0D3F] block"
         >
           <div className="flex items-center justify-between gap-1">
-            <span
-              className={`text-[10px] sm:text-[10.5px] font-bold uppercase tracking-wider truncate ${
-                activeTab === 'overdue' ? 'text-rose-200' : 'text-rose-800'
-              }`}
-            >
+            <span className="text-[10px] sm:text-[10.5px] font-bold uppercase tracking-wider truncate text-rose-800">
               Overdue
             </span>
-            <div
-              className={`w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl flex items-center justify-center shrink-0 ${
-                activeTab === 'overdue'
-                  ? 'bg-rose-500/20 text-rose-200'
-                  : 'bg-rose-50 text-rose-800 border border-rose-200'
-              }`}
-            >
+            <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl flex items-center justify-center shrink-0 bg-rose-50 text-rose-800 border border-rose-200">
               <AlertTriangle className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             </div>
           </div>
           <div className="mt-2 sm:mt-3 flex items-baseline gap-1.5 sm:gap-2">
-            <p
-              className={`text-2xl sm:text-3xl font-sans font-bold tabular-nums tracking-tight ${
-                activeTab === 'overdue' ? 'text-white' : 'text-rose-700'
-              }`}
-            >
+            <p className="text-2xl sm:text-3xl font-sans font-bold tabular-nums tracking-tight text-rose-700">
               {stats.overdue.length}
             </p>
-            <span
-              className={`text-[11px] sm:text-xs ${
-                activeTab === 'overdue' ? 'text-rose-200' : 'text-[#6F4B62]'
-              }`}
-            >
-              late
-            </span>
+            <span className="text-[11px] sm:text-xs text-[#6F4B62]">late →</span>
           </div>
-          <p
-            className={`hidden sm:flex mt-2 text-[10.5px] items-center gap-1 ${
-              activeTab === 'overdue' ? 'text-rose-200' : 'text-rose-700'
-            }`}
-          >
+          <p className="hidden sm:flex mt-2 text-[10.5px] items-center gap-1 text-rose-700 font-semibold">
             <Sparkles className="w-3 h-3" />
-            <span>Immediate stitching priority</span>
+            <span>Open Overdue Page</span>
           </p>
-        </div>
+        </Link>
 
         {/* Tomorrow Preview Tile */}
         <div
@@ -681,17 +653,23 @@ export default function DailyTargetPage() {
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setActiveTab('action')}
-            className={`px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-bold shrink-0 cursor-pointer transition-colors ${
-              stats.overdue.length > 0
-                ? 'bg-rose-700 hover:bg-rose-800 text-white'
-                : 'bg-[#720156] hover:bg-[#580142] text-[#FCE8A8]'
-            }`}
-          >
-            View ({urgentActionList.length})
-          </button>
+          {stats.overdue.length > 0 ? (
+            <Link
+              href="/stitching/overdue"
+              className="px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-bold shrink-0 transition-colors bg-rose-700 hover:bg-rose-800 text-white inline-flex items-center gap-1"
+            >
+              <span>Overdue ({stats.overdue.length})</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setActiveTab('action')}
+              className="px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-bold shrink-0 cursor-pointer transition-colors bg-[#720156] hover:bg-[#580142] text-[#FCE8A8]"
+            >
+              View ({urgentActionList.length})
+            </button>
+          )}
         </div>
       )}
 
