@@ -144,7 +144,8 @@ function DispatchContent() {
   const [priority, setPriority] = useState<'Normal' | 'Express (48h)' | 'Urgent Wedding VIP'>('Normal');
   const [status, setStatus] = useState<StitchingDispatchOrder['status']>('Order Confirmed');
   const [advancePaid, setAdvancePaid] = useState<number>(0);
-  const [courierPartner, setCourierPartner] = useState('ST Courier Express');
+  const [deliveryMode, setDeliveryMode] = useState<'Pickup' | 'Delivery'>('Pickup');
+  const [courierPartner, setCourierPartner] = useState('');
   const [trackingNumber, setTrackingNumber] = useState('');
   const [notes, setNotes] = useState('');
   const [referenceImages, setReferenceImages] = useState<string[]>([]);
@@ -236,6 +237,9 @@ function DispatchContent() {
     setEstimatedDispatchDate(estDate.toISOString().split('T')[0]);
 
     setAdvancePaid(0);
+    setDeliveryMode('Pickup');
+    setCourierPartner('');
+    setTrackingNumber('');
     setReferenceImages([]);
     setAdditionalInformation(`Measurements pre-filled from ${m.measurementCode}. ${m.specialInstructions || ''}`);
     setIsFormModalOpen(true);
@@ -263,7 +267,8 @@ function DispatchContent() {
     setPriority('Normal');
     setStatus('Order Confirmed');
     setAdvancePaid(0);
-    setCourierPartner('ST Courier Express');
+    setDeliveryMode('Pickup');
+    setCourierPartner('');
     setTrackingNumber('');
     setNotes('');
     setReferenceImages([]);
@@ -302,8 +307,16 @@ function DispatchContent() {
     setPriority(order.priority || 'Normal');
     setStatus(order.status);
     setAdvancePaid(order.advancePaid || 0);
-    setCourierPartner(order.courierPartner || 'ST Courier Express');
-    setTrackingNumber(order.trackingNumber || '');
+    const inferredMode: 'Pickup' | 'Delivery' =
+      order.deliveryMode === 'Delivery' || order.deliveryMode === 'Pickup'
+        ? order.deliveryMode
+        : order.trackingNumber ||
+            (order.courierPartner && !order.courierPartner.toLowerCase().includes('pickup'))
+          ? 'Delivery'
+          : 'Pickup';
+    setDeliveryMode(inferredMode);
+    setCourierPartner(inferredMode === 'Delivery' ? order.courierPartner || 'ST Courier Express' : '');
+    setTrackingNumber(inferredMode === 'Delivery' ? order.trackingNumber || '' : '');
     setNotes(order.notes || '');
     setReferenceImages(order.referenceImages || []);
     setIsFormModalOpen(true);
@@ -399,8 +412,9 @@ function DispatchContent() {
         stitchingCharge: computedCharge,
         advancePaid: cleanAdvance,
         balanceDue,
-        courierPartner,
-        trackingNumber: trackingNumber.trim(),
+        deliveryMode,
+        courierPartner: deliveryMode === 'Delivery' ? courierPartner.trim() : '',
+        trackingNumber: deliveryMode === 'Delivery' ? trackingNumber.trim() : '',
         notes: notes.trim(),
         referenceImages,
       });
@@ -427,8 +441,9 @@ function DispatchContent() {
         stitchingCharge: computedCharge,
         advancePaid: cleanAdvance,
         balanceDue,
-        courierPartner,
-        trackingNumber: trackingNumber.trim(),
+        deliveryMode,
+        courierPartner: deliveryMode === 'Delivery' ? courierPartner.trim() : '',
+        trackingNumber: deliveryMode === 'Delivery' ? trackingNumber.trim() : '',
         notes: notes.trim(),
         referenceImages,
       });
@@ -1523,14 +1538,22 @@ function DispatchContent() {
 
                 <div className="bg-white p-4 rounded-2xl border border-[#E8DCC8]">
                   <span className="text-[10px] uppercase font-sans font-bold text-[#8A6020] block mb-1">
-                    Courier & Dispatch
+                    Courier &amp; Dispatch
                   </span>
-                  <p className="text-xs text-[#2B1726]">
-                    Courier: <strong>{viewingOrder.courierPartner || 'Not Dispatched Yet'}</strong>
-                  </p>
-                  <p className="text-xs font-mono text-[#8A6020] mt-1">
-                    Tracking AWB: {viewingOrder.trackingNumber || 'Pending'}
-                  </p>
+                  {viewingOrder.deliveryMode === 'Delivery' ||
+                  viewingOrder.courierPartner ||
+                  viewingOrder.trackingNumber ? (
+                    <>
+                      <p className="text-xs text-[#2B1726]">
+                        Courier: <strong>{viewingOrder.courierPartner || 'Not Dispatched Yet'}</strong>
+                      </p>
+                      <p className="text-xs font-mono text-[#8A6020] mt-1">
+                        Tracking AWB: {viewingOrder.trackingNumber || 'Pending'}
+                      </p>
+                    </>
+                  ) : (
+                    <p className="text-xs font-bold text-emerald-800">Store Pickup</p>
+                  )}
                 </div>
               </div>
 
@@ -1997,32 +2020,59 @@ function DispatchContent() {
                 </p>
               </div>
 
-              {/* Row 8: Courier Partner & AWB Tracking */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {/* Row 8: Delivery / Pickup Mode (+ Conditional Courier Partner) */}
+              <div className="space-y-4">
                 <div>
                   <label className="block font-sans font-bold text-[#2B1726] mb-1">
-                    Courier Partner
+                    Delivery / Pickup *
                   </label>
-                  <input
-                    type="text"
-                    value={courierPartner}
-                    onChange={(e) => setCourierPartner(e.target.value)}
-                    placeholder="ST Courier / DTDC / Local Pickup"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E8DCC8] text-xs text-[#2B1726]"
-                  />
+                  <select
+                    value={deliveryMode}
+                    onChange={(e) => {
+                      const nextMode = e.target.value === 'Delivery' ? 'Delivery' : 'Pickup';
+                      setDeliveryMode(nextMode);
+                      if (nextMode === 'Delivery') {
+                        if (!courierPartner.trim()) setCourierPartner('ST Courier Express');
+                      } else {
+                        setCourierPartner('');
+                        setTrackingNumber('');
+                      }
+                    }}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E8DCC8] text-xs font-bold text-[#2B1726] focus:outline-none focus:ring-2 focus:ring-[#E2BF71] cursor-pointer"
+                  >
+                    <option value="Pickup">Store Pickup</option>
+                    <option value="Delivery">Courier Delivery</option>
+                  </select>
                 </div>
-                <div>
-                  <label className="block font-sans font-bold text-[#2B1726] mb-1">
-                    Consignment / AWB Tracking Number
-                  </label>
-                  <input
-                    type="text"
-                    value={trackingNumber}
-                    onChange={(e) => setTrackingNumber(e.target.value)}
-                    placeholder="e.g. STC984210982"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E8DCC8] text-xs font-mono text-[#2B1726]"
-                  />
-                </div>
+
+                {deliveryMode === 'Delivery' && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block font-sans font-bold text-[#2B1726] mb-1">
+                        Courier Partner
+                      </label>
+                      <input
+                        type="text"
+                        value={courierPartner}
+                        onChange={(e) => setCourierPartner(e.target.value)}
+                        placeholder="ST Courier / DTDC / Professional"
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E8DCC8] text-xs text-[#2B1726]"
+                      />
+                    </div>
+                    <div>
+                      <label className="block font-sans font-bold text-[#2B1726] mb-1">
+                        Consignment / AWB Tracking Number
+                      </label>
+                      <input
+                        type="text"
+                        value={trackingNumber}
+                        onChange={(e) => setTrackingNumber(e.target.value)}
+                        placeholder="e.g. STC984210982"
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E8DCC8] text-xs font-mono text-[#2B1726]"
+                      />
+                    </div>
+                  </div>
+                )}
               </div>
 
               {/* Modal Footer */}

@@ -268,6 +268,7 @@ function normalizeOrderFromServer(
         : existing?.garments && existing.garments.length > 0
         ? existing.garments
         : serverOrder.garments,
+    deliveryMode: serverOrder.deliveryMode || existing?.deliveryMode,
     referenceImages:
       serverOrder.referenceImages && serverOrder.referenceImages.length > 0
         ? serverOrder.referenceImages
