@@ -27,6 +27,7 @@ import {
   FileText,
   Layers,
   Truck,
+  PencilLine,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { api } from '../../lib/api';
@@ -126,6 +127,7 @@ export default function BillingPOSPage() {
     orderNumber: string;
   } | null>(null);
   const [dispatchedSearch, setDispatchedSearch] = useState('');
+  const [editingInvoice, setEditingInvoice] = useState<BillInvoice | null>(null);
   const [paymentMethod, setPaymentMethod] = useState<BillPaymentMethod>('Cash');
   const [amountReceived, setAmountReceived] = useState<string>('');
   const [isSubmittingBill, setIsSubmittingBill] = useState(false);
@@ -568,6 +570,42 @@ export default function BillingPOSPage() {
     setLinkedStitchingOrder(null);
     setPaymentMethod('Cash');
     setAmountReceived('');
+    setEditingInvoice(null);
+  };
+
+  const handleReopenInvoice = (inv: BillInvoice) => {
+    if (!canVoidInvoices) return;
+    setCartItems(
+      (inv.items || []).map((it) => ({
+        itemType: it.itemType,
+        productId: it.productId,
+        sku: it.sku,
+        variantId: it.variantId,
+        variantSku: it.variantSku,
+        variantLabel: it.variantLabel,
+        name: it.name,
+        quantity: it.quantity,
+        unitPrice: it.unitPrice,
+        lineTotal: it.lineTotal,
+      }))
+    );
+    setQuickExtraItems([]);
+    setCustomerName(inv.customerName === 'Walk-in Customer' ? '' : inv.customerName || '');
+    setCustomerPhone(inv.customerPhone || '');
+    setCustomerGstin(inv.customerGstin || '');
+    setBillNotes(inv.notes || '');
+    setDiscountType(inv.discountType || 'flat');
+    setDiscountValue(Number(inv.discountValue) || 0);
+    setTaxRate(Number(inv.taxRate) || 0);
+    setAdvancePaid(Number(inv.advancePaid) || 0);
+    setLinkedStitchingOrder(null);
+    setPaymentMethod(inv.paymentMethod || 'Cash');
+    setAmountReceived('');
+    setEditingInvoice(inv);
+    setActiveTab('pos');
+    setPickerTab('products');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    toast.info(`Editing ${inv.invoiceNumber}: add items, then click Update Invoice.`);
   };
 
   const quickExtraBillItems = useMemo<BillItem[]>(() => {
@@ -656,12 +694,23 @@ export default function BillingPOSPage() {
             : grandTotal,
         paymentStatus: 'Paid',
         notes: billNotes.trim(),
+        replaceInvoiceId: editingInvoice?._id,
       };
 
       const res = await api.post('/billing/invoices', payload);
       if (res.data?.success && res.data.data?.invoice) {
         const created: BillInvoice = res.data.data.invoice;
-        toast.success(`Invoice ${created.invoiceNumber} generated!`);
+        if (editingInvoice && created.invoiceNumber !== editingInvoice.invoiceNumber) {
+          toast.warning(
+            `Server created a new invoice ${created.invoiceNumber} instead of updating ${editingInvoice.invoiceNumber}. Please redeploy the backend, then void or delete the old invoice.`,
+            { duration: 10000 }
+          );
+        }
+        toast.success(
+          editingInvoice
+            ? `Invoice ${created.invoiceNumber} updated!`
+            : `Invoice ${created.invoiceNumber} generated!`
+        );
         setActiveInvoice(created);
         if (linkedStitchingOrder) {
           await deleteDispatchOrder(linkedStitchingOrder.id);
@@ -1394,9 +1443,19 @@ export default function BillingPOSPage() {
               <div className="p-4 sm:p-5 bg-gradient-to-r from-[#4A0D3F] via-[#720156] to-[#3D0231] border-b border-[#E2BF71] flex items-center justify-between text-white">
                 <div className="flex items-center gap-2">
                   <Receipt className="w-4 h-4 text-[#FCE8A8]" />
-                  <h2 className="font-serif font-bold text-base">Current Counter Bill</h2>
+                  <h2 className="font-serif font-bold text-base">
+                    {editingInvoice ? `Editing ${editingInvoice.invoiceNumber}` : 'Current Counter Bill'}
+                  </h2>
                 </div>
-                {(cartItems.length > 0 || quickExtraItems.length > 0) && (
+                {editingInvoice ? (
+                  <button
+                    type="button"
+                    onClick={clearCart}
+                    className="text-[11px] font-semibold text-[#FCE8A8] hover:text-white underline cursor-pointer"
+                  >
+                    Cancel Edit
+                  </button>
+                ) : (cartItems.length > 0 || quickExtraItems.length > 0) && (
                   <button
                     type="button"
                     onClick={clearCart}
@@ -1408,6 +1467,15 @@ export default function BillingPOSPage() {
               </div>
 
               <div className="p-4 sm:p-5 space-y-4">
+                {editingInvoice && (
+                  <div className="rounded-xl px-3.5 py-2.5 bg-amber-50 border border-amber-300 text-amber-950 text-[11.5px] flex items-start gap-2">
+                    <PencilLine className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+                    <span>
+                      You are editing <strong>{editingInvoice.invoiceNumber}</strong>. Add or remove items, then
+                      click <strong>Update Invoice</strong>. The invoice number stays the same and stock is adjusted automatically.
+                    </span>
+                  </div>
+                )}
                 {/* Customer Info */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="relative">
@@ -1799,7 +1867,7 @@ export default function BillingPOSPage() {
                   ) : (
                     <>
                       <Printer className="w-4 h-4" />
-                      <span>Generate Bill &amp; Print</span>
+                      <span>{editingInvoice ? 'Update Invoice & Print' : 'Generate Bill & Print'}</span>
                     </>
                   )}
                 </button>
@@ -1945,6 +2013,17 @@ export default function BillingPOSPage() {
                                   <Eye className="w-3.5 h-3.5" />
                                   <span>View / Print</span>
                                 </button>
+                                {canVoidInvoices && (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleReopenInvoice(inv)}
+                                    className="px-2.5 py-1.5 rounded-xl bg-[#FAF3E6] hover:bg-[#FFE59E] text-[#720156] border border-[#E2BF71] font-bold text-[11px] inline-flex items-center gap-1 cursor-pointer transition-colors"
+                                    title="Reopen this invoice in POS to add or change items"
+                                  >
+                                    <PencilLine className="w-3.5 h-3.5" />
+                                    <span>Edit Bill</span>
+                                  </button>
+                                )}
                                 {canVoidInvoices && !isVoided && (
                                   <button
                                     type="button"
