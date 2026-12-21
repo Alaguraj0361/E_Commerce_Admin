@@ -133,6 +133,7 @@ export default function BillingPOSPage() {
   const [isSubmittingBill, setIsSubmittingBill] = useState(false);
 
   // Invoice History Filters
+  const [historyTypeTab, setHistoryTypeTab] = useState<'products' | 'stitching' | 'all'>('products');
   const [historySearch, setHistorySearch] = useState('');
   const [historyPaymentFilter, setHistoryPaymentFilter] = useState<'all' | BillPaymentMethod>('all');
 
@@ -789,10 +790,28 @@ export default function BillingPOSPage() {
     }
   };
 
+  const isStitchingInvoice = useCallback((inv: BillInvoice) => {
+    if (inv.stitchingOrderId || inv.stitchingOrderNumber) return true;
+    return Boolean(inv.items?.some((it) => it.itemType === 'stitching'));
+  }, []);
+
+  const invoiceCounts = useMemo(() => {
+    let stitching = 0;
+    let products = 0;
+    for (const inv of invoices) {
+      if (isStitchingInvoice(inv)) stitching += 1;
+      else products += 1;
+    }
+    return { products, stitching, all: invoices.length };
+  }, [invoices, isStitchingInvoice]);
+
   // Filtered Invoice History
   const filteredInvoices = useMemo(() => {
     const q = historySearch.trim().toLowerCase();
     return invoices.filter((inv) => {
+      const stitching = isStitchingInvoice(inv);
+      if (historyTypeTab === 'stitching' && !stitching) return false;
+      if (historyTypeTab === 'products' && stitching) return false;
       if (historyPaymentFilter !== 'all' && inv.paymentMethod !== historyPaymentFilter) {
         return false;
       }
@@ -801,10 +820,11 @@ export default function BillingPOSPage() {
         inv.invoiceNumber.toLowerCase().includes(q) ||
         inv.customerName.toLowerCase().includes(q) ||
         (inv.customerPhone && inv.customerPhone.toLowerCase().includes(q)) ||
-        inv.cashierName.toLowerCase().includes(q)
+        inv.cashierName.toLowerCase().includes(q) ||
+        (inv.stitchingOrderNumber && inv.stitchingOrderNumber.toLowerCase().includes(q))
       );
     });
-  }, [invoices, historySearch, historyPaymentFilter]);
+  }, [invoices, historyTypeTab, historySearch, historyPaymentFilter, isStitchingInvoice]);
 
   return (
     <>
@@ -1891,6 +1911,66 @@ export default function BillingPOSPage() {
           /* INVOICE HISTORY TAB                                             */
           /* =============================================================== */
           <div className="space-y-4">
+            {/* Separate Products Invoice vs Stitching Invoice Tabs */}
+            <div className="bg-white rounded-[22px] p-2.5 border-[1.5px] border-[#E2BF71] shadow-[0_14px_34px_-8px_rgba(128,88,32,0.12)] flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setHistoryTypeTab('products')}
+                className={`flex-1 sm:flex-none px-4 py-2.5 rounded-2xl text-xs font-sans font-bold cursor-pointer border transition-all inline-flex items-center justify-center gap-2 ${
+                  historyTypeTab === 'products'
+                    ? 'bg-gradient-to-r from-[#7B0A60] to-[#4A0238] text-[#FCE8A8] border-[#E7C065] shadow-sm'
+                    : 'bg-[#FFFDF8] text-[#4A0D3F] border-[#E2BF71]/70 hover:bg-[#FAF0DD]/70'
+                }`}
+              >
+                <ShoppingBag className="w-4 h-4" />
+                <span>Products Invoices</span>
+                <span
+                  className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+                    historyTypeTab === 'products'
+                      ? 'bg-[#FCE8A8]/20 text-[#FCE8A8]'
+                      : 'bg-[#FAF0DD] text-[#720156]'
+                  }`}
+                >
+                  {invoiceCounts.products}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setHistoryTypeTab('stitching')}
+                className={`flex-1 sm:flex-none px-4 py-2.5 rounded-2xl text-xs font-sans font-bold cursor-pointer border transition-all inline-flex items-center justify-center gap-2 ${
+                  historyTypeTab === 'stitching'
+                    ? 'bg-gradient-to-r from-[#7B0A60] to-[#4A0238] text-[#FCE8A8] border-[#E7C065] shadow-sm'
+                    : 'bg-[#FFFDF8] text-[#4A0D3F] border-[#E2BF71]/70 hover:bg-[#FAF0DD]/70'
+                }`}
+              >
+                <Scissors className="w-4 h-4" />
+                <span>Stitching Invoices</span>
+                <span
+                  className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+                    historyTypeTab === 'stitching'
+                      ? 'bg-[#FCE8A8]/20 text-[#FCE8A8]'
+                      : 'bg-[#FAF0DD] text-[#720156]'
+                  }`}
+                >
+                  {invoiceCounts.stitching}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setHistoryTypeTab('all')}
+                className={`sm:ml-auto px-3.5 py-2.5 rounded-2xl text-xs font-sans font-bold cursor-pointer border transition-all inline-flex items-center justify-center gap-1.5 ${
+                  historyTypeTab === 'all'
+                    ? 'bg-gradient-to-r from-[#7B0A60] to-[#4A0238] text-[#FCE8A8] border-[#E7C065] shadow-sm'
+                    : 'bg-[#FFFDF8] text-[#5B4152] border-[#E2BF71]/60 hover:bg-[#FAF0DD]/70'
+                }`}
+              >
+                <Receipt className="w-3.5 h-3.5" />
+                <span>All ({invoiceCounts.all})</span>
+              </button>
+            </div>
+
             <div className="bg-white rounded-[22px] p-4 sm:p-5 border-[1.5px] border-[#E2BF71] shadow-[0_14px_34px_-8px_rgba(128,88,32,0.12)] flex flex-col sm:flex-row items-center justify-between gap-3">
               <div className="relative w-full sm:w-96">
                 <Search className="w-4 h-4 text-[#720156] absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -1930,7 +2010,11 @@ export default function BillingPOSPage() {
                 <div className="py-16 text-center space-y-2 px-4">
                   <FileText className="w-10 h-10 text-[#E2BF71] mx-auto" />
                   <p className="font-serif font-bold text-base text-[#4A0D3F]">
-                    No invoices found
+                    {historyTypeTab === 'products'
+                      ? 'No product invoices found'
+                      : historyTypeTab === 'stitching'
+                        ? 'No stitching invoices found'
+                        : 'No invoices found'}
                   </p>
                   <p className="text-xs text-[#5B4152]">
                     Generated counter bills will appear here for reprinting and auditing.
