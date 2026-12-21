@@ -86,13 +86,84 @@ export default function AdminProfitCostingPage() {
       const res = await api.get('/admin/profit-report');
       if (res.data?.success && res.data.data) {
         const data = res.data.data;
-        const incomingOrders: ProfitReportOrder[] = Array.isArray(data.saleOrders)
-          ? data.saleOrders
-          : [];
+        const incomingOrders: ProfitReportOrder[] = (
+          Array.isArray(data.saleOrders) ? data.saleOrders : []
+        )
+          .map((order: ProfitReportOrder) => {
+            if (order.channel !== 'pos') return order;
+            const productItems = (order.items || []).filter(
+              (it) => it.itemType === 'product'
+            );
+            if (productItems.length === 0) return null;
+            if (productItems.length === (order.items || []).length) return order;
+
+            const grossSaleAmount = round2(
+              productItems.reduce((sum, it) => sum + (Number(it.lineSaleTotal) || 0), 0)
+            );
+            const discountAmount =
+              order.grossSaleAmount > 0
+                ? round2(order.discountAmount * (grossSaleAmount / order.grossSaleAmount))
+                : 0;
+            const netSaleAmount = round2(Math.max(0, grossSaleAmount - discountAmount));
+            const totalPurchaseCost = round2(
+              productItems.reduce((sum, it) => sum + (Number(it.linePurchaseCost) || 0), 0)
+            );
+            const profit = order.isCancelled
+              ? 0
+              : round2(netSaleAmount - totalPurchaseCost);
+            const marginPercent =
+              !order.isCancelled && netSaleAmount > 0
+                ? round2((profit / netSaleAmount) * 100)
+                : 0;
+
+            return {
+              ...order,
+              items: productItems,
+              itemsCount: productItems.reduce((sum, it) => sum + (Number(it.quantity) || 1), 0),
+              grossSaleAmount,
+              discountAmount,
+              netSaleAmount,
+              totalPurchaseCost,
+              profit,
+              marginPercent,
+              hasMissingCost: productItems.some((it) => it.costMissing),
+            };
+          })
+          .filter((o: ProfitReportOrder | null): o is ProfitReportOrder => o !== null);
         const incomingProducts: ProfitReportProduct[] = Array.isArray(data.products)
           ? data.products
           : [];
-        setSummary(data.summary || EMPTY_SUMMARY);
+
+        const activeProductOrders = incomingOrders.filter((o) => !o.isCancelled);
+        const totalSaleAmount = round2(
+          activeProductOrders.reduce((s, o) => s + o.netSaleAmount, 0)
+        );
+        const totalPurchaseCost = round2(
+          activeProductOrders.reduce((s, o) => s + o.totalPurchaseCost, 0)
+        );
+        const totalProfit = round2(totalSaleAmount - totalPurchaseCost);
+        const overallMarginPercent =
+          totalSaleAmount > 0 ? round2((totalProfit / totalSaleAmount) * 100) : 0;
+        const productsWithCostCount = incomingProducts.filter((p) => p.hasCost).length;
+
+        setSummary({
+          ...(data.summary || EMPTY_SUMMARY),
+          totalOrdersCount: incomingOrders.length,
+          activeOrdersCount: activeProductOrders.length,
+          cancelledOrdersCount: incomingOrders.length - activeProductOrders.length,
+          onlineOrdersCount: activeProductOrders.filter((o) => o.channel === 'online').length,
+          posBillsCount: activeProductOrders.filter((o) => o.channel === 'pos').length,
+          totalSaleAmount,
+          totalPurchaseCost,
+          totalProfit,
+          overallMarginPercent,
+          profitableOrdersCount: activeProductOrders.filter((o) => o.profit >= 0).length,
+          lossOrdersCount: activeProductOrders.filter((o) => o.profit < 0).length,
+          ordersMissingCostCount: activeProductOrders.filter((o) => o.hasMissingCost).length,
+          productsTotalCount: incomingProducts.length,
+          productsWithCostCount,
+          productsMissingCostCount: incomingProducts.length - productsWithCostCount,
+        });
         setSaleOrders(incomingOrders);
         setProducts(incomingProducts);
 
@@ -299,8 +370,8 @@ export default function AdminProfitCostingPage() {
   if (isLoading) {
     return (
       <PremiumLoader
-        title="Calculating Product Costs & Order Profits..."
-        subtitle="Comparing purchase cost vs sale price across all products, online orders, and POS invoices."
+        title="Calculating Readymade Product Profit..."
+        subtitle="Comparing purchase cost vs sale price across all readymade products, online orders, and product POS bills."
       />
     );
   }
@@ -308,11 +379,11 @@ export default function AdminProfitCostingPage() {
   return (
     <div className="space-y-6 pb-10">
       <AdminPageBanner
-        badge="PROFITABILITY & UNIT ECONOMICS"
-        title="Product Cost &"
-        titleHighlight="Order Profit"
-        countBadge={`${summary.activeOrdersCount} Sale Orders`}
-        subtitle="Manage purchase costs across all products and compare purchase cost against sale price to track exact profit on every online & POS order."
+        badge="READYMADE PRODUCT PROFITABILITY"
+        title="Readymade"
+        titleHighlight="Profit"
+        countBadge={`${summary.activeOrdersCount} Product Orders`}
+        subtitle="Manage purchase costs across all readymade products and track exact profit across online orders and product POS sales (excluding stitching POS)."
         actions={
           <div className="flex flex-wrap items-center gap-2.5">
             <button

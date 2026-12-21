@@ -44,7 +44,7 @@ const navGroups: { label: string; items: NavItem[] }[] = [
     label: 'Overview',
     items: [
       { name: 'Dashboard', href: '/', icon: LayoutDashboard },
-      { name: 'Profit & Costing', href: '/profit', icon: TrendingUp, badge: 'Margin' },
+      { name: 'Readymade Profit', href: '/profit', icon: TrendingUp, badge: 'Margin' },
     ],
   },
   {
