@@ -24,6 +24,7 @@ import {
   Layers,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { sanitizeFileName } from '../../../lib/utils';
 import { useStitchingStore } from '../../../store/stitchingStore';
 import { AdminPageBanner } from '../../../components/layout/AdminPageBanner';
 import {
@@ -217,7 +218,7 @@ export default function OverdueOrdersPage() {
     printWin.document.write(`
       <html>
         <head>
-          <title>Overdue Priority Slip - ${order.stitchingOrderNumber}</title>
+          <title>${sanitizeFileName(order.customerName, order.stitchingOrderNumber)}</title>
           <style>
             body { font-family: sans-serif; padding: 24px; color: #2B1726; }
             h1 { margin: 0; font-size: 20px; color: #9F1239; }

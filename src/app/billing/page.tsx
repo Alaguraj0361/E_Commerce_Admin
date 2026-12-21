@@ -31,7 +31,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { api } from '../../lib/api';
-import { formatCurrency } from '../../lib/utils';
+import { formatCurrency, sanitizeFileName } from '../../lib/utils';
 import { useAdminAuthStore } from '../../store/adminAuthStore';
 import { useStitchingStore } from '../../store/stitchingStore';
 import { AdminPageBanner } from '../../components/layout/AdminPageBanner';
@@ -139,6 +139,18 @@ export default function BillingPOSPage() {
   // Printable Invoice Modal State
   const [activeInvoice, setActiveInvoice] = useState<BillInvoice | null>(null);
   const [printFormat, setPrintFormat] = useState<'a4' | 'thermal'>('a4');
+
+  useEffect(() => {
+    if (!activeInvoice) return;
+    const prevTitle = document.title;
+    document.title = sanitizeFileName(
+      activeInvoice.customerName,
+      activeInvoice.invoiceNumber
+    );
+    return () => {
+      document.title = prevTitle;
+    };
+  }, [activeInvoice]);
 
   // Delete Invoice Modal State
   const [deleteInvoiceTarget, setDeleteInvoiceTarget] = useState<BillInvoice | null>(null);
@@ -2109,7 +2121,13 @@ export default function BillingPOSPage() {
               <div className="flex items-center gap-2">
                 <button
                   type="button"
-                  onClick={() => window.print()}
+                  onClick={() => {
+                    document.title = sanitizeFileName(
+                      activeInvoice.customerName,
+                      activeInvoice.invoiceNumber
+                    );
+                    window.print();
+                  }}
                   className="royal-btn-shine px-4 py-1.5 rounded-full bg-gradient-to-r from-[#FFF6D6] via-[#F3D480] to-[#DFB24D] text-[#3D0231] border border-[#FFFDF9] text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5 shadow-md hover:brightness-105 cursor-pointer"
                 >
                   <Printer className="w-3.5 h-3.5" />

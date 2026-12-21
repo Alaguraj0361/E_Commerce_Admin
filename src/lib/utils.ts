@@ -20,3 +20,11 @@ export function formatDate(dateString: string): string {
     year: 'numeric',
   });
 }
+
+export function sanitizeFileName(name?: string, fallback = 'Invoice'): string {
+  const cleaned = (name || '')
+    .replace(/[\\/:*?"<>|]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return cleaned || fallback;
+}

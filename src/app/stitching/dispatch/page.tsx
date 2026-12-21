@@ -42,6 +42,7 @@ import {
   Send,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { sanitizeFileName } from '../../../lib/utils';
 import { useStitchingStore } from '../../../store/stitchingStore';
 import { StitchingDispatchOrder, StitchingCategory, StitchingOrderGarment } from '../../../types';
 import { formatCurrency } from '../../../lib/utils';
@@ -1770,7 +1771,7 @@ function DispatchContent() {
                         printWin.document.write(`
                           <html>
                             <head>
-                              <title>Nalmara Atelier Job Sheet - ${viewingOrder.stitchingOrderNumber}</title>
+                              <title>${sanitizeFileName(viewingOrder.customerName, viewingOrder.stitchingOrderNumber)}</title>
                               <style>
                                 body { font-family: sans-serif; padding: 25px; color: #2B1726; }
                                 h1 { margin: 0; color: #2B1726; font-size: 22px; }

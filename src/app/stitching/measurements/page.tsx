@@ -33,6 +33,7 @@ import {
   MessageCircle,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { sanitizeFileName } from '../../../lib/utils';
 import { useStitchingStore } from '../../../store/stitchingStore';
 import { StitchingMeasurement, StitchingCategory } from '../../../types';
 import { PremiumLoader } from '../../../components/ui/PremiumLoader';
@@ -732,7 +733,7 @@ function MeasurementsContent() {
                         printWindow.document.write(`
                           <html>
                             <head>
-                              <title>Nalmara Tailor Slip - ${viewingMeasurement.measurementCode}</title>
+                              <title>${sanitizeFileName(viewingMeasurement.customerName, viewingMeasurement.measurementCode)}</title>
                               <style>
                                 body { font-family: sans-serif; padding: 25px; color: #2B1726; }
                                 h1 { margin: 0; color: #2B1726; font-size: 20px; }
