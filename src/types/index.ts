@@ -484,7 +484,11 @@ export interface ProfitReportSummary {
   productsMissingCostCount: number;
 }
 
-export type TailorCostWorkerType = 'Blouse Tailor' | 'Aari Designer' | 'Own Tailor';
+export type TailorCostWorkerType =
+  | 'Blouse Tailor'
+  | 'Aari Designer'
+  | 'Saree Pre-Pleating'
+  | 'Own Tailor';
 
 export type TailorCostPaymentMethod = 'Cash' | 'UPI' | 'Bank Transfer' | 'Card';
 
@@ -526,6 +530,7 @@ export interface TailorCostSummary {
   allTimeTotal: number;
   blouseTailorTotal: number;
   aariDesignerTotal: number;
+  sareePrePleatingTotal?: number;
   ownTailorTotal: number;
   totalBalanceDue: number;
   totalPieces: number;

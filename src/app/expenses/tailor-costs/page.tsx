@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Scissors,
   Sparkles,
+  Layers,
   Plus,
   Search,
   Edit2,
@@ -34,7 +35,11 @@ import {
   TailorCostWorkerType,
 } from '../../../types';
 
-const WORKER_TYPES: TailorCostWorkerType[] = ['Blouse Tailor', 'Aari Designer'];
+const WORKER_TYPES: TailorCostWorkerType[] = [
+  'Blouse Tailor',
+  'Aari Designer',
+  'Saree Pre-Pleating',
+];
 const PAYMENT_METHODS: TailorCostPaymentMethod[] = ['Cash', 'UPI', 'Bank Transfer', 'Card'];
 const PAYMENT_STATUSES: TailorCostPaymentStatus[] = ['Paid', 'Partial', 'Pending'];
 const LOCAL_STORAGE_KEY = 'nalmara_tailor_costs_local_v1';
@@ -58,6 +63,7 @@ const computeSummary = (records: TailorCostRecord[], monthFilter: string): Tailo
   let allTimeTotal = 0;
   let blouseTailorTotal = 0;
   let aariDesignerTotal = 0;
+  let sareePrePleatingTotal = 0;
   let ownTailorTotal = 0;
   let totalBalanceDue = 0;
   let totalPieces = 0;
@@ -75,6 +81,7 @@ const computeSummary = (records: TailorCostRecord[], monthFilter: string): Tailo
     }
     if (rec.workerType === 'Blouse Tailor') blouseTailorTotal += amt;
     else if (rec.workerType === 'Aari Designer') aariDesignerTotal += amt;
+    else if (rec.workerType === 'Saree Pre-Pleating') sareePrePleatingTotal += amt;
     else if (rec.workerType === 'Own Tailor') ownTailorTotal += amt;
   }
 
@@ -83,6 +90,7 @@ const computeSummary = (records: TailorCostRecord[], monthFilter: string): Tailo
     allTimeTotal: Math.round(allTimeTotal * 100) / 100,
     blouseTailorTotal: Math.round(blouseTailorTotal * 100) / 100,
     aariDesignerTotal: Math.round(aariDesignerTotal * 100) / 100,
+    sareePrePleatingTotal: Math.round(sareePrePleatingTotal * 100) / 100,
     ownTailorTotal: Math.round(ownTailorTotal * 100) / 100,
     totalBalanceDue: Math.round(totalBalanceDue * 100) / 100,
     totalPieces,
@@ -133,6 +141,8 @@ const getWorkerBadgeStyle = (type: TailorCostWorkerType) => {
   switch (type) {
     case 'Aari Designer':
       return 'bg-[#FAF0DD] text-[#720156] border-[#E2BF71]';
+    case 'Saree Pre-Pleating':
+      return 'bg-fuchsia-50 text-fuchsia-900 border-fuchsia-200';
     case 'Own Tailor':
       return 'bg-sky-50 text-sky-800 border-sky-200';
     default:
@@ -163,6 +173,7 @@ export default function TailorCostsPage() {
     allTimeTotal: 0,
     blouseTailorTotal: 0,
     aariDesignerTotal: 0,
+    sareePrePleatingTotal: 0,
     ownTailorTotal: 0,
     totalBalanceDue: 0,
     totalPieces: 0,
@@ -345,15 +356,20 @@ export default function TailorCostsPage() {
     const found = dispatchOrders.find((o) => o.stitchingOrderNumber === jobNumber);
     if (!found) return;
     setCustomerName(found.customerName || '');
-    if (found.assignedTailor && !workerName.trim() && workerType !== 'Aari Designer') {
+    if (found.assignedTailor && !workerName.trim() && workerType === 'Blouse Tailor') {
       setWorkerName(found.assignedTailor);
     }
+    const defaultWorkDesc =
+      workerType === 'Aari Designer'
+        ? 'Aari / embroidery work'
+        : workerType === 'Saree Pre-Pleating'
+          ? 'Saree pre-pleating & box folding'
+          : 'Blouse stitching';
     if (found.garments && found.garments.length > 0) {
       setDraftItems(
         found.garments.map((g) => ({
           itemName: g.categoryName,
-          workDescription:
-            workerType === 'Aari Designer' ? 'Aari / embroidery work' : 'Blouse stitching',
+          workDescription: defaultWorkDesc,
           customerRef: found.customerName || '',
           stitchingOrderNumber: found.stitchingOrderNumber,
           quantity: String(Math.max(1, g.quantity || 1)),
@@ -364,8 +380,7 @@ export default function TailorCostsPage() {
       setDraftItems([
         {
           itemName: found.categoryName,
-          workDescription:
-            workerType === 'Aari Designer' ? 'Aari / embroidery work' : 'Blouse stitching',
+          workDescription: defaultWorkDesc,
           customerRef: found.customerName || '',
           stitchingOrderNumber: found.stitchingOrderNumber,
           quantity: '1',
@@ -394,7 +409,7 @@ export default function TailorCostsPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!workerName.trim()) {
-      toast.error('Please enter Tailor or Aari Designer name.');
+      toast.error('Please enter Tailor, Aari Designer, or Pre-Pleating name.');
       return;
     }
 
@@ -623,6 +638,16 @@ export default function TailorCostsPage() {
         rateLabel: 'Aari Charge (₹) *',
       };
     }
+    if (workerType === 'Saree Pre-Pleating') {
+      return {
+        heading: 'Saree Pre-Pleating Charge Details',
+        itemLabel: 'Saree Name / Type *',
+        itemPlaceholder: 'e.g. Kanchipuram Silk Saree, Bridal Muhurtham Saree',
+        descLabel: 'Pre-Pleating Details',
+        descPlaceholder: 'e.g. Box folding, iron & pin setting, pallu pleating',
+        rateLabel: 'Pre-Pleating Charge (₹) *',
+      };
+    }
     if (workerType === 'Own Tailor') {
       return {
         heading: 'Own Tailor Salary / Wage Details',
@@ -724,8 +749,8 @@ export default function TailorCostsPage() {
         </div>
       )}
 
-      {/* 4 KPI Summary Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
+      {/* KPI Summary Cards */}
+      <div className="grid grid-cols-2 lg:grid-cols-5 gap-2.5 sm:gap-4">
         <div className="rounded-2xl sm:rounded-[22px] p-3.5 sm:p-5 bg-white border-[1.5px] border-[#E2BF71] shadow-[0_14px_34px_-8px_rgba(128,88,32,0.12)]">
           <div className="flex items-center justify-between gap-1">
             <span className="text-[10px] sm:text-[10.5px] font-bold uppercase tracking-wider text-[#720156]">
@@ -774,6 +799,24 @@ export default function TailorCostsPage() {
           </p>
           <p className="text-[10.5px] text-[#6F4B62] mt-1">
             Bridal &amp; embroidery charges
+          </p>
+        </div>
+
+        <div
+          onClick={() => setWorkerTab('Saree Pre-Pleating')}
+          className="cursor-pointer rounded-2xl sm:rounded-[22px] p-3.5 sm:p-5 bg-white border-[1.5px] border-[#E2BF71] hover:border-fuchsia-400 shadow-[0_14px_34px_-8px_rgba(128,88,32,0.12)]"
+        >
+          <div className="flex items-center justify-between gap-1">
+            <span className="text-[10px] sm:text-[10.5px] font-bold uppercase tracking-wider text-fuchsia-800">
+              Saree Pre-Pleating
+            </span>
+            <Layers className="w-4 h-4 text-fuchsia-700" />
+          </div>
+          <p className="mt-2 text-xl sm:text-2xl font-bold tabular-nums text-fuchsia-900">
+            {formatCurrency(summary.sareePrePleatingTotal || 0)}
+          </p>
+          <p className="text-[10.5px] text-[#6F4B62] mt-1">
+            Pleating &amp; box folding charges
           </p>
         </div>
 
@@ -1171,7 +1214,7 @@ export default function TailorCostsPage() {
               {/* Worker Type Selector */}
               <div className="space-y-1.5">
                 <label className="block font-bold text-[#2B1726]">Select Worker Type *</label>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                   {(
                     [
                       {
@@ -1183,6 +1226,11 @@ export default function TailorCostsPage() {
                         type: 'Aari Designer' as const,
                         sub: 'Bridal & Aari work charge',
                         icon: Sparkles,
+                      },
+                      {
+                        type: 'Saree Pre-Pleating' as const,
+                        sub: 'Saree pleating & box folding',
+                        icon: Layers,
                       },
                     ]
                   ).map(({ type, sub, icon: Icon }) => {
@@ -1229,7 +1277,11 @@ export default function TailorCostsPage() {
                 </div>
                 <div>
                   <label className="block font-bold text-[#2B1726] mb-1">
-                    {workerType === 'Aari Designer' ? 'Aari Designer Name *' : 'Tailor Name *'}
+                    {workerType === 'Aari Designer'
+                      ? 'Aari Designer Name *'
+                      : workerType === 'Saree Pre-Pleating'
+                        ? 'Pre-Pleating Artist / Drapist Name *'
+                        : 'Tailor Name *'}
                   </label>
                   <input
                     type="text"
@@ -1238,7 +1290,11 @@ export default function TailorCostsPage() {
                     value={workerName}
                     onChange={(e) => setWorkerName(e.target.value)}
                     placeholder={
-                      workerType === 'Aari Designer' ? 'e.g. Meena Aari Works' : 'e.g. Master Murugan'
+                      workerType === 'Aari Designer'
+                        ? 'e.g. Meena Aari Works'
+                        : workerType === 'Saree Pre-Pleating'
+                          ? 'e.g. Lakshmi Saree Draping'
+                          : 'e.g. Master Murugan'
                     }
                     className="w-full px-3 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E8DCC8] font-medium"
                   />
@@ -1265,7 +1321,9 @@ export default function TailorCostsPage() {
                 <div className="p-3.5 rounded-2xl bg-[#FAF3E6]/65 border border-[#E2BF71]/80 space-y-2.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="font-bold text-[#720156]">
-                      For Which Blouse / Customer? (Optional Quick Link)
+                      {workerType === 'Saree Pre-Pleating'
+                        ? 'For Which Saree / Customer? (Optional Quick Link)'
+                        : 'For Which Blouse / Customer? (Optional Quick Link)'}
                     </span>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
