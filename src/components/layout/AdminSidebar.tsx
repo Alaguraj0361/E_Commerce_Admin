@@ -26,6 +26,7 @@ import {
   Wallet,
   PackagePlus,
   TrendingUp,
+  Layers,
 } from 'lucide-react';
 import { useAdminAuthStore } from '../../store/adminAuthStore';
 import { useStitchingStore } from '../../store/stitchingStore';
@@ -55,6 +56,7 @@ const navGroups: { label: string; items: NavItem[] }[] = [
     label: 'Expenses',
     items: [
       { name: 'Dress Purchase', href: '/expenses/saree-purchases', icon: PackagePlus },
+      { name: 'Raw Materials & Fabrics', href: '/expenses/raw-materials', icon: Layers },
       { name: 'Tailor & Aari Cost', href: '/expenses/tailor-costs', icon: Scissors, badge: 'Stitch' },
       { name: 'Other Expenses', href: '/expenses', icon: Wallet },
     ],

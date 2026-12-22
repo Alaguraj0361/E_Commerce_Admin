@@ -5,6 +5,7 @@ import {
   Scissors,
   Sparkles,
   Layers,
+  Users,
   Plus,
   Search,
   Edit2,
@@ -27,6 +28,7 @@ import { useAdminAuthStore } from '../../../store/adminAuthStore';
 import { useStitchingStore } from '../../../store/stitchingStore';
 import { AdminPageBanner } from '../../../components/layout/AdminPageBanner';
 import {
+  ExpenseItem,
   TailorCostItem,
   TailorCostPaymentMethod,
   TailorCostPaymentStatus,
@@ -39,7 +41,53 @@ const WORKER_TYPES: TailorCostWorkerType[] = [
   'Blouse Tailor',
   'Aari Designer',
   'Saree Pre-Pleating',
+  'Own Tailor',
 ];
+
+const getWorkerTypeDisplayLabel = (type: TailorCostWorkerType): string => {
+  if (type === 'Own Tailor') return 'Tailor & Staff Wages';
+  return type;
+};
+
+const WAGE_EXPENSE_PREFIX = 'exp-wage-';
+
+const mapWageExpenseToTailorCost = (exp: ExpenseItem): TailorCostRecord => {
+  const amt = Math.round((Number(exp.amount) || 0) * 100) / 100;
+  const safePaymentMethod: TailorCostPaymentMethod = (
+    ['Cash', 'UPI', 'Bank Transfer', 'Card'] as TailorCostPaymentMethod[]
+  ).includes(exp.paymentMethod as TailorCostPaymentMethod)
+    ? (exp.paymentMethod as TailorCostPaymentMethod)
+    : 'Cash';
+
+  return {
+    _id: `${WAGE_EXPENSE_PREFIX}${exp._id}`,
+    entryDate: exp.expenseDate || getTodayLocalDate(),
+    workerType: 'Own Tailor',
+    workerName: (exp.paidTo || '').trim() || exp.title,
+    workerPhone: '',
+    stitchingOrderNumber: exp.referenceNumber || '',
+    customerName: '',
+    items: [
+      {
+        itemName: exp.title,
+        workDescription: exp.notes || 'Tailor & Staff Wages',
+        quantity: 1,
+        rate: amt,
+        lineTotal: amt,
+      },
+    ],
+    totalPieces: 1,
+    totalAmount: amt,
+    paymentMethod: safePaymentMethod,
+    paymentStatus: 'Paid',
+    amountPaid: amt,
+    balanceDue: 0,
+    notes: exp.notes || '',
+    recordedByName: exp.recordedByName,
+    createdAt: exp.createdAt,
+    updatedAt: exp.updatedAt,
+  };
+};
 const PAYMENT_METHODS: TailorCostPaymentMethod[] = ['Cash', 'UPI', 'Bank Transfer', 'Card'];
 const PAYMENT_STATUSES: TailorCostPaymentStatus[] = ['Paid', 'Partial', 'Pending'];
 const LOCAL_STORAGE_KEY = 'nalmara_tailor_costs_local_v1';
@@ -215,16 +263,31 @@ export default function TailorCostsPage() {
       const params = new URLSearchParams();
       if (monthFilter) params.set('month', monthFilter);
       const qs = params.toString();
-      const res = await api.get(`/expenses/tailor-costs${qs ? `?${qs}` : ''}`);
+
+      const wageParams = new URLSearchParams();
+      wageParams.set('category', 'Tailor & Staff Wages');
+      if (monthFilter) wageParams.set('month', monthFilter);
+
+      const [res, wageRes] = await Promise.all([
+        api.get(`/expenses/tailor-costs${qs ? `?${qs}` : ''}`),
+        api.get(`/expenses?${wageParams.toString()}`).catch(() => null),
+      ]);
+
+      const switchedWageRecords: TailorCostRecord[] =
+        wageRes?.data?.success && Array.isArray(wageRes.data.data?.expenses)
+          ? (wageRes.data.data.expenses as ExpenseItem[])
+              .filter((e) => e.category === 'Tailor & Staff Wages')
+              .map(mapWageExpenseToTailorCost)
+          : [];
+
       if (res.data?.success && res.data.data) {
         setUsingLocalFallback(false);
         const list: TailorCostRecord[] = res.data.data.records || [];
-        setRecords(list);
-        if (res.data.data.summary) {
-          setSummary(res.data.data.summary);
-        } else {
-          setSummary(computeSummary(list, monthFilter));
-        }
+        const merged = [...list, ...switchedWageRecords].sort((a, b) =>
+          (b.entryDate || '').localeCompare(a.entryDate || '')
+        );
+        setRecords(merged);
+        setSummary(computeSummary(merged, monthFilter));
         return;
       }
     } catch (error: any) {
@@ -466,6 +529,17 @@ export default function TailorCostsPage() {
     setIsSaving(true);
     try {
       if (editingRecord) {
+        if (editingRecord._id.startsWith(WAGE_EXPENSE_PREFIX)) {
+          const legacyExpenseId = editingRecord._id.slice(WAGE_EXPENSE_PREFIX.length);
+          const createRes = await api.post('/expenses/tailor-costs', payload);
+          if (createRes.data?.success) {
+            await api.delete(`/expenses/${legacyExpenseId}`).catch(() => {});
+            toast.success('Tailor & staff wage updated and migrated!');
+            setIsModalOpen(false);
+            await fetchRecords();
+          }
+          return;
+        }
         if (usingLocalFallback || editingRecord._id.startsWith('tc-local-')) {
           const updated = records.map((r) =>
             r._id === editingRecord._id
@@ -554,6 +628,16 @@ export default function TailorCostsPage() {
     if (!deleteTarget) return;
     setIsDeleting(true);
     try {
+      if (deleteTarget._id.startsWith(WAGE_EXPENSE_PREFIX)) {
+        const legacyExpenseId = deleteTarget._id.slice(WAGE_EXPENSE_PREFIX.length);
+        const res = await api.delete(`/expenses/${legacyExpenseId}`);
+        if (res.data?.success) {
+          toast.success('Tailor & staff wage entry deleted');
+          setDeleteTarget(null);
+          await fetchRecords();
+        }
+        return;
+      }
       if (usingLocalFallback || deleteTarget._id.startsWith('tc-local-')) {
         const next = records.filter((r) => r._id !== deleteTarget._id);
         setRecords(next);
@@ -853,7 +937,7 @@ export default function TailorCostsPage() {
                   : 'bg-[#FAF8F5] text-[#5B4152] hover:bg-[#FAF0DD] border border-[#E8DCC8]'
               }`}
             >
-              {tab === 'all' ? 'All Workers' : tab}
+              {tab === 'all' ? 'All Workers' : getWorkerTypeDisplayLabel(tab)}
             </button>
           ))}
         </div>
@@ -949,7 +1033,7 @@ export default function TailorCostsPage() {
                           rec.workerType
                         )}`}
                       >
-                        {rec.workerType}
+                        {getWorkerTypeDisplayLabel(rec.workerType)}
                       </span>
                       <span
                         className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${getStatusBadgeStyle(
@@ -1070,7 +1154,7 @@ export default function TailorCostsPage() {
                             rec.workerType
                           )}`}
                         >
-                          {rec.workerType}
+                          {getWorkerTypeDisplayLabel(rec.workerType)}
                         </span>
                         <p className="font-bold text-[#2B1726]">{rec.workerName}</p>
                         {rec.workerPhone && (
@@ -1214,26 +1298,35 @@ export default function TailorCostsPage() {
               {/* Worker Type Selector */}
               <div className="space-y-1.5">
                 <label className="block font-bold text-[#2B1726]">Select Worker Type *</label>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
                   {(
                     [
                       {
                         type: 'Blouse Tailor' as const,
-                        sub: 'Per-blouse stitching charge',
+                        label: 'Blouse Tailor',
+                        sub: 'Per-blouse stitching',
                         icon: Scissors,
                       },
                       {
                         type: 'Aari Designer' as const,
-                        sub: 'Bridal & Aari work charge',
+                        label: 'Aari Designer',
+                        sub: 'Bridal & Aari work',
                         icon: Sparkles,
                       },
                       {
                         type: 'Saree Pre-Pleating' as const,
-                        sub: 'Saree pleating & box folding',
+                        label: 'Saree Pre-Pleating',
+                        sub: 'Pleating & box folding',
                         icon: Layers,
                       },
+                      {
+                        type: 'Own Tailor' as const,
+                        label: 'Tailor & Staff Wages',
+                        sub: 'Salary / weekly wages',
+                        icon: Users,
+                      },
                     ]
-                  ).map(({ type, sub, icon: Icon }) => {
+                  ).map(({ type, label, sub, icon: Icon }) => {
                     const active = workerType === type;
                     return (
                       <button
@@ -1248,7 +1341,7 @@ export default function TailorCostsPage() {
                       >
                         <Icon className="w-4 h-4 shrink-0" />
                         <div className="min-w-0">
-                          <p className="font-bold truncate">{type}</p>
+                          <p className="font-bold truncate">{label}</p>
                           <p
                             className={`text-[10px] truncate ${
                               active ? 'text-[#FCE8A8]/80' : 'text-[#8A6020]'
@@ -1281,7 +1374,9 @@ export default function TailorCostsPage() {
                       ? 'Aari Designer Name *'
                       : workerType === 'Saree Pre-Pleating'
                         ? 'Pre-Pleating Artist / Drapist Name *'
-                        : 'Tailor Name *'}
+                        : workerType === 'Own Tailor'
+                          ? 'Tailor / Staff Name *'
+                          : 'Tailor Name *'}
                   </label>
                   <input
                     type="text"

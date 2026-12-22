@@ -27,6 +27,7 @@ export const ROUTE_PERMISSIONS: Record<string, UserRole[]> = {
   '/billing': ['admin', 'manager', 'cashier'],
   '/expenses': ['admin', 'manager', 'cashier'],
   '/expenses/saree-purchases': ['admin', 'manager', 'cashier'],
+  '/expenses/raw-materials': ['admin', 'manager', 'cashier'],
   '/expenses/tailor-costs': ['admin', 'manager', 'cashier'],
   '/products': ['admin', 'manager'],
   '/categories': ['admin', 'manager'],

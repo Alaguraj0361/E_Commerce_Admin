@@ -31,10 +31,13 @@ import {
   ExpenseSummary,
 } from '../../types';
 
-const EXPENSE_CATEGORIES: ExpenseCategory[] = [
-  'Rent & Utilities',
+const EXCLUDED_OTHER_CATEGORIES: ExpenseCategory[] = [
   'Raw Materials & Fabrics',
   'Tailor & Staff Wages',
+];
+
+const EXPENSE_CATEGORIES: ExpenseCategory[] = [
+  'Rent & Utilities',
   'Packaging & Courier',
   'Marketing & Ads',
   'Maintenance & Repairs',
@@ -91,7 +94,7 @@ export default function OtherExpensesPage() {
 
   // Form Fields
   const [title, setTitle] = useState('');
-  const [category, setCategory] = useState<ExpenseCategory>('Raw Materials & Fabrics');
+  const [category, setCategory] = useState<ExpenseCategory>('Rent & Utilities');
   const [amount, setAmount] = useState<string>('');
   const [expenseDate, setExpenseDate] = useState<string>(getTodayLocalDate());
   const [paymentMethod, setPaymentMethod] = useState<ExpensePaymentMethod>('Cash');
@@ -111,10 +114,50 @@ export default function OtherExpensesPage() {
       const queryStr = params.toString();
       const res = await api.get(`/expenses${queryStr ? `?${queryStr}` : ''}`);
       if (res.data?.success && res.data.data) {
-        setExpenses(res.data.data.expenses || []);
-        if (res.data.data.summary) {
-          setSummary(res.data.data.summary);
+        const list: ExpenseItem[] = (res.data.data.expenses || []).filter(
+          (exp: ExpenseItem) => !EXCLUDED_OTHER_CATEGORIES.includes(exp.category)
+        );
+        setExpenses(list);
+
+        const todayStr = getTodayLocalDate();
+        const targetMonth = monthFilter || todayStr.slice(0, 7);
+        let todayTotal = 0;
+        let thisMonthTotal = 0;
+        let allTimeTotal = 0;
+        let cashTotal = 0;
+        let digitalTotal = 0;
+        const categoryTotals: Record<string, number> = {};
+
+        for (const exp of list) {
+          const amt = Number(exp.amount) || 0;
+          allTimeTotal += amt;
+          if (exp.expenseDate === todayStr) todayTotal += amt;
+          if (exp.expenseDate && exp.expenseDate.startsWith(targetMonth)) {
+            thisMonthTotal += amt;
+            if (exp.paymentMethod === 'Cash') cashTotal += amt;
+            else digitalTotal += amt;
+          }
+          categoryTotals[exp.category] = (categoryTotals[exp.category] || 0) + amt;
         }
+
+        let topCategory = 'None';
+        let topCategoryAmt = 0;
+        for (const [cat, total] of Object.entries(categoryTotals)) {
+          if (total > topCategoryAmt) {
+            topCategoryAmt = total;
+            topCategory = cat;
+          }
+        }
+
+        setSummary({
+          todayTotal: Math.round(todayTotal * 100) / 100,
+          thisMonthTotal: Math.round(thisMonthTotal * 100) / 100,
+          allTimeTotal: Math.round(allTimeTotal * 100) / 100,
+          totalCount: list.length,
+          cashTotal: Math.round(cashTotal * 100) / 100,
+          digitalTotal: Math.round(digitalTotal * 100) / 100,
+          topCategory,
+        });
       }
     } catch (error: any) {
       toast.error(error?.customMessage || 'Failed to load expenses ledger');
@@ -153,7 +196,7 @@ export default function OtherExpensesPage() {
   const openCreateModal = () => {
     setEditingExpense(null);
     setTitle('');
-    setCategory('Raw Materials & Fabrics');
+    setCategory('Rent & Utilities');
     setAmount('');
     setExpenseDate(getTodayLocalDate());
     setPaymentMethod('Cash');
@@ -166,7 +209,9 @@ export default function OtherExpensesPage() {
   const openEditModal = (exp: ExpenseItem) => {
     setEditingExpense(exp);
     setTitle(exp.title);
-    setCategory(exp.category);
+    setCategory(
+      EXPENSE_CATEGORIES.includes(exp.category) ? exp.category : 'Other'
+    );
     setAmount(String(exp.amount));
     setExpenseDate(exp.expenseDate || getTodayLocalDate());
     setPaymentMethod(exp.paymentMethod);
@@ -290,7 +335,7 @@ export default function OtherExpensesPage() {
         title="Other"
         titleHighlight="Expenses"
         countBadge={`${summary.totalCount} Entries`}
-        subtitle="Track daily shop expenses including rent, fabrics, tailor wages, courier packaging, repairs, and counter petty cash."
+        subtitle="Track daily shop expenses including rent, utilities, courier packaging, marketing, repairs, and counter petty cash."
         actions={
           <div className="flex flex-wrap items-center gap-2.5">
             <button
@@ -486,7 +531,7 @@ export default function OtherExpensesPage() {
             </div>
             <h3 className="font-serif font-bold text-lg text-[#4A0D3F]">No expenses recorded</h3>
             <p className="text-xs text-[#5B4152] max-w-sm mx-auto">
-              Record shop rent, fabric purchases, courier charges, wages, or petty cash outlays using the Add Expense button.
+              Record shop rent, utilities, courier charges, marketing, repairs, or petty cash outlays using the Add Expense button.
             </p>
             <div className="pt-1">
               <button
