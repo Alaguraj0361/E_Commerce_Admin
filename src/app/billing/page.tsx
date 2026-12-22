@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import Link from 'next/link';
 import {
   Receipt,
   Search,
@@ -621,6 +622,21 @@ export default function BillingPOSPage() {
     toast.info(`Editing ${inv.invoiceNumber}: add items, then click Update Invoice.`);
   };
 
+  const handledEditParamRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !canVoidInvoices || invoices.length === 0) return;
+    const params = new URLSearchParams(window.location.search);
+    const editId = params.get('editInvoice');
+    if (!editId || handledEditParamRef.current === editId) return;
+    const target = invoices.find((inv) => inv._id === editId);
+    if (target) {
+      handledEditParamRef.current = editId;
+      handleReopenInvoice(target);
+      window.history.replaceState({}, '', '/billing');
+    }
+  }, [invoices, canVoidInvoices]);
+
   const quickExtraBillItems = useMemo<BillItem[]>(() => {
     return quickExtraItems
       .filter((row) => row.name.trim().length > 0)
@@ -850,36 +866,20 @@ export default function BillingPOSPage() {
                 <Receipt className="w-4 h-4" />
                 <span>POS Counter</span>
               </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setActiveTab('history');
-                  setHistoryTypeTab('products');
-                }}
-                className={`px-4 py-2 rounded-full text-xs font-bold flex items-center gap-2 transition-all cursor-pointer border ${
-                  activeTab === 'history' && historyTypeTab === 'products'
-                    ? 'bg-gradient-to-r from-[#FFF6D6] via-[#F3D480] to-[#DFB24D] text-[#3D0231] border-[#FFFDF9] shadow-md'
-                    : 'bg-white/10 hover:bg-white/20 text-[#FCE8A8] border-[#E2BF71]/70'
-                }`}
+              <Link
+                href="/billing/product-invoices"
+                className="px-4 py-2 rounded-full text-xs font-bold flex items-center gap-2 transition-all cursor-pointer border bg-white/10 hover:bg-white/20 text-[#FCE8A8] border-[#E2BF71]/70"
               >
                 <ShoppingBag className="w-4 h-4" />
                 <span>Product Invoices ({invoiceCounts.products})</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setActiveTab('history');
-                  setHistoryTypeTab('stitching');
-                }}
-                className={`px-4 py-2 rounded-full text-xs font-bold flex items-center gap-2 transition-all cursor-pointer border ${
-                  activeTab === 'history' && historyTypeTab === 'stitching'
-                    ? 'bg-gradient-to-r from-[#FFF6D6] via-[#F3D480] to-[#DFB24D] text-[#3D0231] border-[#FFFDF9] shadow-md'
-                    : 'bg-white/10 hover:bg-white/20 text-[#FCE8A8] border-[#E2BF71]/70'
-                }`}
+              </Link>
+              <Link
+                href="/billing/stitching-invoices"
+                className="px-4 py-2 rounded-full text-xs font-bold flex items-center gap-2 transition-all cursor-pointer border bg-white/10 hover:bg-white/20 text-[#FCE8A8] border-[#E2BF71]/70"
               >
                 <Scissors className="w-4 h-4" />
                 <span>Stitching Invoices ({invoiceCounts.stitching})</span>
-              </button>
+              </Link>
             </div>
           }
         />

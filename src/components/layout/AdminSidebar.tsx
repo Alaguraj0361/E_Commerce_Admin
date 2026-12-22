@@ -27,6 +27,7 @@ import {
   PackagePlus,
   TrendingUp,
   Layers,
+  FileText,
 } from 'lucide-react';
 import { useAdminAuthStore } from '../../store/adminAuthStore';
 import { useStitchingStore } from '../../store/stitchingStore';
@@ -50,7 +51,11 @@ const navGroups: { label: string; items: NavItem[] }[] = [
   },
   {
     label: 'POS & Billing',
-    items: [{ name: 'Billing / POS', href: '/billing', icon: Receipt, badge: 'POS' }],
+    items: [
+      { name: 'Billing / POS', href: '/billing', icon: Receipt, badge: 'POS' },
+      { name: 'Product Invoices', href: '/billing/product-invoices', icon: FileText },
+      { name: 'Stitching Invoices', href: '/billing/stitching-invoices', icon: Scissors },
+    ],
   },
   {
     label: 'Expenses',
