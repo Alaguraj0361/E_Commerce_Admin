@@ -837,7 +837,7 @@ export default function BillingPOSPage() {
           countBadge={`${summary.todayCount} Bills Today`}
           subtitle={`Fast retail counter & stitching invoice generator signed in as ${user?.firstName || 'Cashier'} (${user?.role?.toUpperCase() || 'POS'}).`}
           actions={
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={() => setActiveTab('pos')}
@@ -852,15 +852,33 @@ export default function BillingPOSPage() {
               </button>
               <button
                 type="button"
-                onClick={() => setActiveTab('history')}
+                onClick={() => {
+                  setActiveTab('history');
+                  setHistoryTypeTab('products');
+                }}
                 className={`px-4 py-2 rounded-full text-xs font-bold flex items-center gap-2 transition-all cursor-pointer border ${
-                  activeTab === 'history'
+                  activeTab === 'history' && historyTypeTab === 'products'
                     ? 'bg-gradient-to-r from-[#FFF6D6] via-[#F3D480] to-[#DFB24D] text-[#3D0231] border-[#FFFDF9] shadow-md'
                     : 'bg-white/10 hover:bg-white/20 text-[#FCE8A8] border-[#E2BF71]/70'
                 }`}
               >
-                <History className="w-4 h-4" />
-                <span>Invoice History ({invoices.length})</span>
+                <ShoppingBag className="w-4 h-4" />
+                <span>Product Invoices ({invoiceCounts.products})</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveTab('history');
+                  setHistoryTypeTab('stitching');
+                }}
+                className={`px-4 py-2 rounded-full text-xs font-bold flex items-center gap-2 transition-all cursor-pointer border ${
+                  activeTab === 'history' && historyTypeTab === 'stitching'
+                    ? 'bg-gradient-to-r from-[#FFF6D6] via-[#F3D480] to-[#DFB24D] text-[#3D0231] border-[#FFFDF9] shadow-md'
+                    : 'bg-white/10 hover:bg-white/20 text-[#FCE8A8] border-[#E2BF71]/70'
+                }`}
+              >
+                <Scissors className="w-4 h-4" />
+                <span>Stitching Invoices ({invoiceCounts.stitching})</span>
               </button>
             </div>
           }
