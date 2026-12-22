@@ -19,6 +19,8 @@ import {
   ShoppingBag,
   Scissors,
   Plus,
+  Calendar,
+  X,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { api } from '../../lib/api';
@@ -37,14 +39,27 @@ const isStitchingInvoice = (inv: BillInvoice): boolean => {
   return Boolean(inv.items?.some((it) => it.itemType === 'stitching'));
 };
 
+const getLocalDateKey = (dateInput: string | Date): string => {
+  const d = typeof dateInput === 'string' ? new Date(dateInput) : dateInput;
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+};
+
+const getCurrentMonthKey = (): string => getLocalDateKey(new Date()).slice(0, 7);
+
+const formatMonthLabel = (monthKey: string): string => {
+  const [y, m] = monthKey.split('-').map(Number);
+  if (!y || !m) return monthKey;
+  return new Date(y, m - 1, 1).toLocaleDateString('en-IN', {
+    month: 'short',
+    year: 'numeric',
+  });
+};
+
 const isSameLocalDay = (dateStr: string): boolean => {
-  const d = new Date(dateStr);
-  const now = new Date();
-  return (
-    d.getFullYear() === now.getFullYear() &&
-    d.getMonth() === now.getMonth() &&
-    d.getDate() === now.getDate()
-  );
+  return getLocalDateKey(dateStr) === getLocalDateKey(new Date());
 };
 
 export function InvoiceListPage({ mode }: InvoiceListPageProps) {
@@ -56,6 +71,9 @@ export function InvoiceListPage({ mode }: InvoiceListPageProps) {
   const [isLoading, setIsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [paymentFilter, setPaymentFilter] = useState<'all' | BillPaymentMethod>('all');
+  const [selectedMonth, setSelectedMonth] = useState<string>(getCurrentMonthKey());
+  const [fromDate, setFromDate] = useState('');
+  const [toDate, setToDate] = useState('');
   const [activeInvoice, setActiveInvoice] = useState<BillInvoice | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<BillInvoice | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -87,16 +105,26 @@ export function InvoiceListPage({ mode }: InvoiceListPageProps) {
   const summary = useMemo(() => {
     let todayTotal = 0;
     let todayCount = 0;
+    let monthTotal = 0;
+    let monthCount = 0;
     let cashTotal = 0;
     let digitalTotal = 0;
     let allTimeTotal = 0;
     let activeCount = 0;
 
+    const targetMonth = selectedMonth || getCurrentMonthKey();
+
     for (const inv of invoices) {
       if (inv.paymentStatus === 'Voided') continue;
       const amt = Number(inv.grandTotal) || 0;
+      const invDateKey = getLocalDateKey(inv.createdAt);
       allTimeTotal += amt;
       activeCount += 1;
+
+      if (invDateKey.startsWith(targetMonth)) {
+        monthTotal += amt;
+        monthCount += 1;
+      }
 
       if (isSameLocalDay(inv.createdAt)) {
         todayTotal += amt;
@@ -109,17 +137,22 @@ export function InvoiceListPage({ mode }: InvoiceListPageProps) {
     return {
       todayTotal: Math.round(todayTotal * 100) / 100,
       todayCount,
+      monthTotal: Math.round(monthTotal * 100) / 100,
+      monthCount,
       cashTotal: Math.round(cashTotal * 100) / 100,
       digitalTotal: Math.round(digitalTotal * 100) / 100,
       allTimeTotal: Math.round(allTimeTotal * 100) / 100,
       activeCount,
     };
-  }, [invoices]);
+  }, [invoices, selectedMonth]);
 
   const filteredInvoices = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return invoices.filter((inv) => {
       if (paymentFilter !== 'all' && inv.paymentMethod !== paymentFilter) return false;
+      const invDateKey = getLocalDateKey(inv.createdAt);
+      if (fromDate && invDateKey < fromDate) return false;
+      if (toDate && invDateKey > toDate) return false;
       if (!q) return true;
       return (
         inv.invoiceNumber.toLowerCase().includes(q) ||
@@ -130,7 +163,15 @@ export function InvoiceListPage({ mode }: InvoiceListPageProps) {
         inv.items.some((it) => it.name.toLowerCase().includes(q))
       );
     });
-  }, [invoices, searchQuery, paymentFilter]);
+  }, [invoices, searchQuery, paymentFilter, fromDate, toDate]);
+
+  const filteredActiveTotal = useMemo(() => {
+    const sum = filteredInvoices.reduce(
+      (acc, inv) => (inv.paymentStatus === 'Voided' ? acc : acc + (Number(inv.grandTotal) || 0)),
+      0
+    );
+    return Math.round(sum * 100) / 100;
+  }, [filteredInvoices]);
 
   const handleVoidInvoice = async (inv: BillInvoice) => {
     try {
@@ -219,7 +260,7 @@ export function InvoiceListPage({ mode }: InvoiceListPageProps) {
         />
 
         {/* KPI Strip */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
           <div className="atelier-card-sheen bg-white rounded-[20px] p-4 sm:p-5 border-[1.5px] border-[#E2BF71] shadow-[0_12px_30px_-8px_rgba(128,88,32,0.14)]">
             <div className="flex items-center justify-between">
               <span className="text-[10.5px] font-bold uppercase tracking-wider text-[#6F4B62]">
@@ -233,6 +274,32 @@ export function InvoiceListPage({ mode }: InvoiceListPageProps) {
             <p className="mt-1 text-[10.5px] text-[#9B6D1B] font-medium">
               All-time: {formatCurrency(summary.allTimeTotal)}
             </p>
+          </div>
+
+          <div className="atelier-card-sheen bg-white rounded-[20px] p-4 sm:p-5 border-[1.5px] border-[#E2BF71] shadow-[0_12px_30px_-8px_rgba(128,88,32,0.14)]">
+            <div className="flex items-center justify-between gap-1">
+              <span className="text-[10.5px] font-bold uppercase tracking-wider text-[#720156] truncate">
+                {selectedMonth === getCurrentMonthKey()
+                  ? 'This Month Sales'
+                  : `${formatMonthLabel(selectedMonth)} Sales`}
+              </span>
+              <Calendar className="w-4 h-4 text-[#C8942D] shrink-0" />
+            </div>
+            <p className="mt-2 text-2xl sm:text-3xl font-sans font-bold tabular-nums text-[#720156]">
+              {formatCurrency(summary.monthTotal)}
+            </p>
+            <div className="mt-1.5 flex items-center justify-between gap-1.5">
+              <span className="text-[10px] text-[#6F4B62] font-medium whitespace-nowrap">
+                {summary.monthCount} bills
+              </span>
+              <input
+                type="month"
+                value={selectedMonth}
+                onChange={(e) => setSelectedMonth(e.target.value || getCurrentMonthKey())}
+                aria-label="Select month for sales summary"
+                className="px-1.5 py-0.5 rounded-lg bg-[#FAF3E6] border border-[#E2BF71]/80 text-[10px] font-bold text-[#4A0D3F] focus:outline-none focus:border-[#720156] cursor-pointer max-w-[116px]"
+              />
+            </div>
           </div>
 
           <div className="atelier-card-sheen bg-white rounded-[20px] p-4 sm:p-5 border-[1.5px] border-[#E2BF71] shadow-[0_12px_30px_-8px_rgba(128,88,32,0.14)]">
@@ -263,7 +330,7 @@ export function InvoiceListPage({ mode }: InvoiceListPageProps) {
             <p className="mt-1 text-[10.5px] text-emerald-700 font-medium">Counter cash sales</p>
           </div>
 
-          <div className="atelier-card-sheen bg-white rounded-[20px] p-4 sm:p-5 border-[1.5px] border-[#E2BF71] shadow-[0_12px_30px_-8px_rgba(128,88,32,0.14)]">
+          <div className="atelier-card-sheen bg-white rounded-[20px] p-4 sm:p-5 border-[1.5px] border-[#E2BF71] shadow-[0_12px_30px_-8px_rgba(128,88,32,0.14)] col-span-2 lg:col-span-1">
             <div className="flex items-center justify-between">
               <span className="text-[10.5px] font-bold uppercase tracking-wider text-[#720156]">
                 UPI / Card / Split
@@ -277,38 +344,95 @@ export function InvoiceListPage({ mode }: InvoiceListPageProps) {
           </div>
         </div>
 
-        {/* Search & Payment Filter */}
-        <div className="bg-white rounded-[22px] p-4 sm:p-5 border-[1.5px] border-[#E2BF71] shadow-[0_14px_34px_-8px_rgba(128,88,32,0.12)] flex flex-col sm:flex-row items-center justify-between gap-3">
-          <div className="relative w-full sm:w-96">
-            <Search className="w-4 h-4 text-[#720156] absolute left-3.5 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={
-                isStitchingMode
-                  ? 'Search invoice #, STITCH #, customer, phone...'
-                  : 'Search invoice #, product, customer, phone...'
-              }
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#FFFDF8] border border-[#DFBE76]/85 text-xs font-medium text-[#2B1726] focus:outline-none focus:border-[#720156]"
-            />
+        {/* Search, Date Range & Payment Filter */}
+        <div className="bg-white rounded-[22px] p-4 sm:p-5 border-[1.5px] border-[#E2BF71] shadow-[0_14px_34px_-8px_rgba(128,88,32,0.12)] space-y-3.5">
+          <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
+            <div className="relative flex-1 lg:max-w-md">
+              <Search className="w-4 h-4 text-[#720156] absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder={
+                  isStitchingMode
+                    ? 'Search invoice #, STITCH #, customer, phone...'
+                    : 'Search invoice #, product, customer, phone...'
+                }
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#FFFDF8] border border-[#DFBE76]/85 text-xs font-medium text-[#2B1726] focus:outline-none focus:border-[#720156]"
+              />
+            </div>
+
+            {/* From Date - To Date Filter */}
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="flex items-center gap-1.5 bg-[#FFFDF8] border border-[#DFBE76]/85 rounded-xl px-2.5 py-1.5">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#8A6020]">
+                  From
+                </span>
+                <input
+                  type="date"
+                  value={fromDate}
+                  onChange={(e) => setFromDate(e.target.value)}
+                  aria-label="From date"
+                  className="bg-transparent text-xs font-semibold text-[#4A0D3F] focus:outline-none cursor-pointer"
+                />
+              </div>
+
+              <div className="flex items-center gap-1.5 bg-[#FFFDF8] border border-[#DFBE76]/85 rounded-xl px-2.5 py-1.5">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#8A6020]">
+                  To
+                </span>
+                <input
+                  type="date"
+                  value={toDate}
+                  min={fromDate || undefined}
+                  onChange={(e) => setToDate(e.target.value)}
+                  aria-label="To date"
+                  className="bg-transparent text-xs font-semibold text-[#4A0D3F] focus:outline-none cursor-pointer"
+                />
+              </div>
+
+              {(fromDate || toDate) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFromDate('');
+                    setToDate('');
+                  }}
+                  className="px-2.5 py-2 rounded-xl bg-[#FAF0DD] hover:bg-[#E2BF71]/40 text-[#720156] text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+                  title="Clear date filter"
+                >
+                  <X className="w-3.5 h-3.5" />
+                  <span>Clear</span>
+                </button>
+              )}
+            </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            {(['all', 'Cash', 'UPI', 'Card', 'Split'] as const).map((pm) => (
-              <button
-                key={pm}
-                type="button"
-                onClick={() => setPaymentFilter(pm)}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-sans font-bold cursor-pointer border transition-all ${
-                  paymentFilter === pm
-                    ? 'bg-gradient-to-b from-[#7B0A60] to-[#4A0238] text-[#FCE8A8] border-[#E7C065]'
-                    : 'bg-[#FFFDF8] text-[#4A0D3F] border-[#E2BF71]/80'
-                }`}
-              >
-                {pm === 'all' ? 'All Payments' : pm}
-              </button>
-            ))}
+          <div className="flex flex-wrap items-center justify-between gap-2.5 pt-1 border-t border-[#F2E7CF]">
+            <div className="flex flex-wrap items-center gap-2">
+              {(['all', 'Cash', 'UPI', 'Card', 'Split'] as const).map((pm) => (
+                <button
+                  key={pm}
+                  type="button"
+                  onClick={() => setPaymentFilter(pm)}
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-sans font-bold cursor-pointer border transition-all ${
+                    paymentFilter === pm
+                      ? 'bg-gradient-to-b from-[#7B0A60] to-[#4A0238] text-[#FCE8A8] border-[#E7C065]'
+                      : 'bg-[#FFFDF8] text-[#4A0D3F] border-[#E2BF71]/80'
+                  }`}
+                >
+                  {pm === 'all' ? 'All Payments' : pm}
+                </button>
+              ))}
+            </div>
+
+            <div className="text-xs font-medium text-[#5B4152]">
+              Showing <strong className="text-[#4A0D3F]">{filteredInvoices.length}</strong> bills •
+              Active Total:{' '}
+              <strong className="font-sans tabular-nums text-sm text-[#720156]">
+                {formatCurrency(filteredActiveTotal)}
+              </strong>
+            </div>
           </div>
         </div>
 
