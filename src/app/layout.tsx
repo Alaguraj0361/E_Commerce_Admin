@@ -27,7 +27,7 @@ const alexBrush = Alex_Brush({
 
 export const metadata: Metadata = {
   metadataBase: new URL(
-    process.env.NEXT_PUBLIC_ADMIN_URL || 'https://admin-nalmarafashion.vercel.app'
+    process.env.NEXT_PUBLIC_ADMIN_URL || 'https://admin.nalmarafashion.com'
   ),
   title: 'NALMARA FASHION Admin | Royal Atelier Command Center',
   description: 'Executive Management Console for products, bespoke stitching, orders, coupons, and boutique analytics.',

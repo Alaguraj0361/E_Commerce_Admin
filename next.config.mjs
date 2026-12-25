@@ -5,7 +5,7 @@ const adminCsp = [
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com data:",
   "img-src 'self' data: blob: https: http://localhost:5000 http://127.0.0.1:5000",
-  "connect-src 'self' https://e-commerce-backend-4c4d.onrender.com http://localhost:5000 http://127.0.0.1:5000 ws: wss:",
+  "connect-src 'self' https://api.nalmarafashion.com http://localhost:5000 http://127.0.0.1:5000 ws: wss:",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",

@@ -260,7 +260,7 @@ export default function AdminCategoriesPage() {
         actions={
           <div className="flex flex-wrap items-center gap-2.5">
             <a
-              href="https://nalmarafashion.vercel.app/shop"
+              href="https://nalmarafashion.com/shop"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white/10 hover:bg-white/20 border border-[#E2BF71]/70 text-[#FCE8A8] text-xs font-bold transition-all backdrop-blur-sm"
@@ -541,7 +541,7 @@ export default function AdminCategoriesPage() {
                   <div className="pt-2 border-t border-[#EEDDBB]/70 flex items-center justify-between text-[11px]">
                     <span className="text-[#6F4B62] font-medium">Storefront URL:</span>
                     <a
-                      href={`https://nalmarafashion.vercel.app/shop?category=${cat.slug}`}
+                      href={`https://nalmarafashion.com/shop?category=${cat.slug}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="font-mono text-[#720156] hover:text-[#4A0D3F] hover:underline flex items-center gap-1 text-[10.5px]"
@@ -569,7 +569,7 @@ export default function AdminCategoriesPage() {
 
                 <div className="flex items-center gap-1.5">
                   <a
-                    href={`https://nalmarafashion.vercel.app/shop?category=${cat.slug}`}
+                    href={`https://nalmarafashion.com/shop?category=${cat.slug}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="p-1.5 rounded-lg text-[#5B2E48] hover:text-[#720156] hover:bg-white transition-colors"
@@ -659,7 +659,7 @@ export default function AdminCategoriesPage() {
                     <td className="py-3.5 px-4 text-right">
                       <div className="flex items-center justify-end gap-1.5">
                         <a
-                          href={`https://nalmarafashion.vercel.app/shop?category=${cat.slug}`}
+                          href={`https://nalmarafashion.com/shop?category=${cat.slug}`}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="p-1.5 rounded-lg text-[#5B2E48] hover:text-[#720156] hover:bg-[#FAF3E6] transition-colors"

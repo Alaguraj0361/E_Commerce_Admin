@@ -526,7 +526,7 @@ export const ShippingLabelModal: React.FC<ShippingLabelModalProps> = ({
               </div>
 
               <div className="flex flex-col items-center">
-                <VisualQRCode value={`https://nalmarafashion.vercel.app/track-order?id=${order._id}`} />
+                <VisualQRCode value={`https://nalmarafashion.com/track-order?id=${order._id}`} />
                 <span className="text-[9px] font-mono font-black text-black mt-1">SCAN TO TRACK</span>
               </div>
             </div>
