@@ -21,6 +21,7 @@ import {
   ReceiptText,
 } from 'lucide-react';
 import { api } from '../lib/api';
+import { useAdminAuthStore } from '../store/adminAuthStore';
 import { formatCurrency } from '../lib/utils';
 import { ShippingLabelModal } from '../components/ui/ShippingLabelModal';
 import { PremiumLoader } from '../components/ui/PremiumLoader';
@@ -30,12 +31,14 @@ import type { ExpenseItem, SareePurchaseRecord } from '../types';
 const round2 = (value: number): number => Math.round((value + Number.EPSILON) * 100) / 100;
 
 export default function AdminDashboardPage() {
+  const { isAuthenticated, isLoading: authLoading } = useAdminAuthStore();
   const [analytics, setAnalytics] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [labelOrder, setLabelOrder] = useState<any>(null);
   const [isLabelModalOpen, setIsLabelModalOpen] = useState(false);
 
   useEffect(() => {
+    if (authLoading || !isAuthenticated) return;
     const fetchAnalytics = async () => {
       try {
         setIsLoading(true);
@@ -129,7 +132,7 @@ export default function AdminDashboardPage() {
     };
 
     fetchAnalytics();
-  }, []);
+  }, [authLoading, isAuthenticated]);
 
   if (isLoading) {
     return (
