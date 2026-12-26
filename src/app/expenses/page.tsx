@@ -42,6 +42,8 @@ const EXPENSE_CATEGORIES: ExpenseCategory[] = [
   'Marketing & Ads',
   'Maintenance & Repairs',
   'Tea, Snacks & Petty Cash',
+  'Water Can',
+  'Food',
   'Other',
 ];
 

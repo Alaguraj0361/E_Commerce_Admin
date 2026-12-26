@@ -327,6 +327,8 @@ export type ExpenseCategory =
   | 'Marketing & Ads'
   | 'Maintenance & Repairs'
   | 'Tea, Snacks & Petty Cash'
+  | 'Water Can'
+  | 'Food'
   | 'Other';
 
 export type ExpensePaymentMethod = 'Cash' | 'UPI' | 'Card' | 'Bank Transfer';
