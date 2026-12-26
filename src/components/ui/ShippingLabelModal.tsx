@@ -27,6 +27,7 @@ interface ShippingLabelModalProps {
 }
 
 const COURIER_PARTNERS = [
+  { id: 'stcourier', name: 'ST Courier', code: 'ST-EXP', speed: 'Express' },
   { id: 'bluedart', name: 'Blue Dart Express', code: 'BD-AIR', speed: 'Air Priority' },
   { id: 'delhivery', name: 'Delhivery Surface/Air', code: 'DEL-SUR', speed: 'Express' },
   { id: 'dtdc', name: 'DTDC Courier', code: 'DTDC-PRE', speed: 'Premium Plus' },
