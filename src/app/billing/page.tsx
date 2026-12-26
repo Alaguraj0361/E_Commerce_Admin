@@ -106,9 +106,9 @@ export default function BillingPOSPage() {
   const [newServiceName, setNewServiceName] = useState('');
   const [newServiceRate, setNewServiceRate] = useState<string>('');
   const [isSavingService, setIsSavingService] = useState(false);
-  const [customItemName, setCustomItemName] = useState('');
-  const [customItemQty, setCustomItemQty] = useState(1);
-  const [customItemPrice, setCustomItemPrice] = useState<number>(0);
+  const [customWalkInRows, setCustomWalkInRows] = useState<
+    Array<{ id: string; name: string; quantity: number; unitPrice: string }>
+  >([{ id: 'walkin-1', name: '', quantity: 1, unitPrice: '' }]);
 
   // Active Bill State
   const [cartItems, setCartItems] = useState<BillItem[]>([]);
@@ -473,29 +473,55 @@ export default function BillingPOSPage() {
     });
   };
 
-  // Add Custom Walk-in Item
+  const addCustomWalkInRow = () => {
+    setCustomWalkInRows((prev) => [
+      ...prev,
+      { id: `walkin-${Date.now()}-${prev.length + 1}`, name: '', quantity: 1, unitPrice: '' },
+    ]);
+  };
+
+  const updateCustomWalkInRow = (
+    id: string,
+    field: 'name' | 'quantity' | 'unitPrice',
+    value: string | number
+  ) => {
+    setCustomWalkInRows((prev) =>
+      prev.map((row) => (row.id === id ? { ...row, [field]: value } : row))
+    );
+  };
+
+  const removeCustomWalkInRow = (id: string) => {
+    setCustomWalkInRows((prev) =>
+      prev.length > 1 ? prev.filter((row) => row.id !== id) : prev
+    );
+  };
+
+  // Add Custom Walk-in Item(s)
   const handleAddCustomItem = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!customItemName.trim()) {
-      toast.error('Please enter item description');
+    const validRows = customWalkInRows.filter((row) => row.name.trim().length > 0);
+    if (validRows.length === 0) {
+      toast.error('Please enter at least one item description');
       return;
     }
-    const qty = Math.max(1, Number(customItemQty) || 1);
-    const price = Math.max(0, Number(customItemPrice) || 0);
-    setCartItems((prev) => [
-      ...prev,
-      {
+    const newBillItems: BillItem[] = validRows.map((row) => {
+      const qty = Math.max(1, Number(row.quantity) || 1);
+      const price = Math.max(0, Number(row.unitPrice) || 0);
+      return {
         itemType: 'custom',
-        name: customItemName.trim(),
+        name: row.name.trim(),
         quantity: qty,
         unitPrice: price,
         lineTotal: Math.round(qty * price * 100) / 100,
-      },
-    ]);
-    setCustomItemName('');
-    setCustomItemQty(1);
-    setCustomItemPrice(0);
-    toast.success('Custom item added to bill');
+      };
+    });
+    setCartItems((prev) => [...prev, ...newBillItems]);
+    setCustomWalkInRows([{ id: `walkin-${Date.now()}`, name: '', quantity: 1, unitPrice: '' }]);
+    toast.success(
+      newBillItems.length === 1
+        ? 'Custom item added to bill'
+        : `${newBillItems.length} custom items added to bill`
+    );
   };
 
   const updateCartItemQty = (idx: number, delta: number) => {
@@ -1427,63 +1453,175 @@ export default function BillingPOSPage() {
                 </div>
               )}
 
-              {/* Picker Tab 4: Custom Walk-in Item */}
+              {/* Picker Tab 4: Custom Walk-in Item (Multi-Item + Customer Name & Phone) */}
               {pickerTab === 'custom' && (
-                <form onSubmit={handleAddCustomItem} className="p-5 sm:p-6 space-y-4">
+                <form onSubmit={handleAddCustomItem} className="p-5 sm:p-6 space-y-5">
                   <p className="text-xs text-[#5B4152]">
-                    Add any manual item, fabric cut, dupatta, embroidery add-on, or bespoke tailoring charge directly to the invoice.
+                    Enter walk-in customer details and add one or more manual items — each with its own separate quantity and unit price.
                   </p>
-                  <div>
-                    <label className="block font-sans font-bold text-xs text-[#4A0D3F] mb-1.5">
-                      Item / Service Description *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={customItemName}
-                      onChange={(e) => setCustomItemName(e.target.value)}
-                      placeholder="e.g. Custom Kundan Stone Tassels & Finishing"
-                      className="w-full px-4 py-2.5 rounded-xl bg-[#FFFDF8] border border-[#E2BF71] text-xs font-medium text-[#2B1726] focus:outline-none focus:border-[#720156]"
-                    />
-                  </div>
 
-                  <div className="grid grid-cols-2 gap-4">
+                  {/* Customer Name & Phone Number */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 p-3.5 rounded-2xl bg-[#FAF3E6]/70 border border-[#E2BF71]/70">
                     <div>
                       <label className="block font-sans font-bold text-xs text-[#4A0D3F] mb-1.5">
-                        Quantity *
+                        Customer Name
                       </label>
                       <input
-                        type="number"
-                        min="1"
-                        required
-                        value={customItemQty}
-                        onChange={(e) => setCustomItemQty(Number(e.target.value))}
-                        className="w-full px-4 py-2.5 rounded-xl bg-[#FFFDF8] border border-[#E2BF71] text-xs font-bold text-[#2B1726] focus:outline-none focus:border-[#720156]"
+                        type="text"
+                        value={customerName}
+                        onChange={(e) => setCustomerName(e.target.value)}
+                        placeholder="e.g. Priya Lakshmi"
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#E2BF71] text-xs font-medium text-[#2B1726] focus:outline-none focus:border-[#720156]"
                       />
                     </div>
                     <div>
                       <label className="block font-sans font-bold text-xs text-[#4A0D3F] mb-1.5">
-                        Unit Price (₹) *
+                        Phone Number
                       </label>
                       <input
-                        type="number"
-                        min="0"
-                        step="any"
-                        required
-                        value={customItemPrice}
-                        onChange={(e) => setCustomItemPrice(Number(e.target.value))}
-                        className="w-full px-4 py-2.5 rounded-xl bg-[#FFFDF8] border border-[#E2BF71] text-xs font-bold text-[#2B1726] focus:outline-none focus:border-[#720156]"
+                        type="tel"
+                        value={customerPhone}
+                        onChange={(e) => setCustomerPhone(e.target.value)}
+                        placeholder="e.g. 9876543210"
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#E2BF71] text-xs font-medium text-[#2B1726] focus:outline-none focus:border-[#720156]"
                       />
                     </div>
                   </div>
 
-                  <button
-                    type="submit"
-                    className="royal-btn-shine px-6 py-2.5 rounded-full bg-gradient-to-r from-[#7B0A60] via-[#5B0446] to-[#3A012C] text-[#FCE8A8] border border-[#E2BF71] text-xs font-sans font-bold uppercase tracking-wider shadow-md cursor-pointer inline-flex items-center gap-2"
-                  >
-                    <Plus className="w-4 h-4" />
-                    <span>Add Item to Bill</span>
-                  </button>
+                  {/* Separate Item Rows (Each with its own Description, Quantity & Price) */}
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="font-sans font-bold text-xs text-[#4A0D3F] uppercase tracking-wider">
+                        Walk-in Items ({customWalkInRows.length})
+                      </span>
+                      <button
+                        type="button"
+                        onClick={addCustomWalkInRow}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FAF3E6] hover:bg-[#F3E4C6] text-[#720156] border border-[#E2BF71] text-[11px] font-bold transition-colors cursor-pointer"
+                      >
+                        <Plus className="w-3.5 h-3.5" />
+                        <span>Add Another Item</span>
+                      </button>
+                    </div>
+
+                    {customWalkInRows.map((row, idx) => {
+                      const rowQty = Math.max(1, Number(row.quantity) || 1);
+                      const rowPrice = Math.max(0, Number(row.unitPrice) || 0);
+                      const rowTotal = Math.round(rowQty * rowPrice * 100) / 100;
+
+                      return (
+                        <div
+                          key={row.id}
+                          className="p-3.5 rounded-2xl bg-[#FFFDF8] border border-[#E2BF71] space-y-3"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-[11px] font-bold uppercase tracking-wider text-[#9A7228]">
+                              Item #{idx + 1}
+                            </span>
+                            <div className="flex items-center gap-3">
+                              <span className="text-xs font-bold text-[#720156]">
+                                Subtotal: {formatCurrency(rowTotal)}
+                              </span>
+                              {customWalkInRows.length > 1 && (
+                                <button
+                                  type="button"
+                                  onClick={() => removeCustomWalkInRow(row.id)}
+                                  className="text-rose-600 hover:text-rose-700 p-1 rounded-lg hover:bg-rose-50 transition-colors cursor-pointer"
+                                  aria-label={`Remove item ${idx + 1}`}
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
+                              )}
+                            </div>
+                          </div>
+
+                          <div>
+                            <label className="block font-sans font-bold text-[11px] text-[#4A0D3F] mb-1">
+                              Item / Service Description *
+                            </label>
+                            <input
+                              type="text"
+                              required={idx === 0}
+                              value={row.name}
+                              onChange={(e) =>
+                                updateCustomWalkInRow(row.id, 'name', e.target.value)
+                              }
+                              placeholder="e.g. Custom Kundan Stone Tassels & Finishing"
+                              className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#E2BF71] text-xs font-medium text-[#2B1726] focus:outline-none focus:border-[#720156]"
+                            />
+                          </div>
+
+                          <div className="grid grid-cols-2 gap-3">
+                            <div>
+                              <label className="block font-sans font-bold text-[11px] text-[#4A0D3F] mb-1">
+                                Quantity *
+                              </label>
+                              <input
+                                type="number"
+                                min="1"
+                                required
+                                value={row.quantity}
+                                onChange={(e) =>
+                                  updateCustomWalkInRow(
+                                    row.id,
+                                    'quantity',
+                                    Math.max(1, Number(e.target.value) || 1)
+                                  )
+                                }
+                                className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#E2BF71] text-xs font-bold text-[#2B1726] focus:outline-none focus:border-[#720156]"
+                              />
+                            </div>
+                            <div>
+                              <label className="block font-sans font-bold text-[11px] text-[#4A0D3F] mb-1">
+                                Unit Price (₹) *
+                              </label>
+                              <input
+                                type="number"
+                                min="0"
+                                step="any"
+                                required
+                                value={row.unitPrice}
+                                onChange={(e) =>
+                                  updateCustomWalkInRow(row.id, 'unitPrice', e.target.value)
+                                }
+                                placeholder="0"
+                                className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#E2BF71] text-xs font-bold text-[#2B1726] focus:outline-none focus:border-[#720156]"
+                              />
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                    <button
+                      type="submit"
+                      className="royal-btn-shine px-6 py-2.5 rounded-full bg-gradient-to-r from-[#7B0A60] via-[#5B0446] to-[#3A012C] text-[#FCE8A8] border border-[#E2BF71] text-xs font-sans font-bold uppercase tracking-wider shadow-md cursor-pointer inline-flex items-center gap-2"
+                    >
+                      <Plus className="w-4 h-4" />
+                      <span>
+                        {customWalkInRows.length > 1
+                          ? `Add ${customWalkInRows.length} Items to Bill`
+                          : 'Add Item to Bill'}
+                      </span>
+                    </button>
+
+                    <span className="text-xs font-bold text-[#4A0D3F]">
+                      Total:{' '}
+                      <span className="text-sm text-[#720156]">
+                        {formatCurrency(
+                          customWalkInRows.reduce(
+                            (sum, r) =>
+                              sum +
+                              Math.max(1, Number(r.quantity) || 1) *
+                                Math.max(0, Number(r.unitPrice) || 0),
+                            0
+                          )
+                        )}
+                      </span>
+                    </span>
+                  </div>
                 </form>
               )}
             </div>
