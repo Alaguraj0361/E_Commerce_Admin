@@ -205,7 +205,7 @@ const getStatusBadgeStyle = (status: TailorCostPaymentStatus) => {
     case 'Partial':
       return 'bg-amber-50 text-amber-900 border-amber-300';
     default:
-      return 'bg-rose-50 text-rose-700 border-rose-200';
+      return 'bg-purple-100 text-purple-800 border-purple-300';
   }
 };
 

@@ -777,7 +777,7 @@ export default function SareePurchasesPage() {
                                 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                                 : rec.paymentStatus === 'Partial'
                                   ? 'bg-amber-50 text-amber-800 border border-amber-200'
-                                  : 'bg-rose-50 text-rose-700 border border-rose-200'
+                                  : 'bg-purple-100 text-purple-800 border border-purple-300'
                             }`}
                           >
                             {rec.paymentStatus === 'Paid' ? (

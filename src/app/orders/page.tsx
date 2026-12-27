@@ -229,8 +229,8 @@ export default function AdminOrdersPage() {
         );
       default:
         return (
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#FAF3E6] text-[#5B4152] border border-[#E2BF71]/80 shadow-2xs">
-            <Clock className="w-3.5 h-3.5 text-[#9B6D1B]" /> Pending
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-purple-100 text-purple-900 border border-purple-300 shadow-2xs">
+            <Clock className="w-3.5 h-3.5 text-purple-700" /> Pending
           </span>
         );
     }
@@ -246,7 +246,7 @@ export default function AdminOrdersPage() {
         );
       case 'Pending':
         return (
-          <span className="text-[11px] font-mono font-black text-amber-950 bg-amber-100 border border-amber-300 px-2 py-0.5 rounded shadow-2xs">
+          <span className="text-[11px] font-mono font-black text-purple-900 bg-purple-100 border border-purple-300 px-2 py-0.5 rounded shadow-2xs">
             PENDING
           </span>
         );

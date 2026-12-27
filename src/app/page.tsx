@@ -681,7 +681,7 @@ export default function AdminDashboardPage() {
                       className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${
                         order.paymentStatus === 'Paid'
                           ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
-                          : 'bg-amber-50 text-amber-900 border-amber-300'
+                          : 'bg-purple-100 text-purple-800 border-purple-300'
                       }`}
                     >
                       {order.paymentStatus}
@@ -794,7 +794,7 @@ export default function AdminDashboardPage() {
                             ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
                             : pur.paymentStatus === 'Partial'
                               ? 'bg-amber-50 text-amber-900 border-amber-300'
-                              : 'bg-rose-50 text-rose-700 border-rose-200'
+                              : 'bg-purple-100 text-purple-800 border-purple-300'
                         }`}
                       >
                         {pur.paymentStatus}
