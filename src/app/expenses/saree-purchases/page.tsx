@@ -17,6 +17,8 @@ import {
   Clock,
   AlertCircle,
   ShoppingBag,
+  Layers,
+  Minus,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { api } from '../../../lib/api';
@@ -110,10 +112,72 @@ export default function SareePurchasesPage() {
   const [amountPaid, setAmountPaid] = useState<string>('');
   const [notes, setNotes] = useState('');
 
-  // View Details Modal & Delete Modal
+  // View Details Modal, Stock Modal & Delete Modal
   const [viewPurchase, setViewPurchase] = useState<SareePurchaseRecord | null>(null);
+  const [stockTarget, setStockTarget] = useState<SareePurchaseRecord | null>(null);
+  const [stockDraft, setStockDraft] = useState<
+    Array<{
+      index: number;
+      sareeName: string;
+      unitPrice: number;
+      quantity: number;
+      remainingStock: number;
+    }>
+  >([]);
+  const [isSavingStock, setIsSavingStock] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<SareePurchaseRecord | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
+
+  const openStockModal = (rec: SareePurchaseRecord) => {
+    setStockTarget(rec);
+    setStockDraft(
+      (rec.items || []).map((it, idx) => {
+        const qty = Math.max(1, Number(it.quantity) || 1);
+        const sold = Math.max(0, Number(it.soldQuantity) || 0);
+        return {
+          index: idx,
+          sareeName: it.sareeName,
+          unitPrice: it.unitPrice,
+          quantity: qty,
+          remainingStock: Math.max(0, qty - sold),
+        };
+      })
+    );
+  };
+
+  const handleUpdateStockDraft = (idx: number, nextRemaining: number) => {
+    setStockDraft((prev) =>
+      prev.map((row) => {
+        if (row.index !== idx) return row;
+        const safeRemaining = Math.max(0, Math.floor(nextRemaining));
+        const nextQty = Math.max(row.quantity, safeRemaining);
+        return { ...row, quantity: nextQty, remainingStock: safeRemaining };
+      })
+    );
+  };
+
+  const handleSaveStock = async () => {
+    if (!stockTarget) return;
+    setIsSavingStock(true);
+    try {
+      const res = await api.patch(`/expenses/saree-purchases/${stockTarget._id}/stock`, {
+        items: stockDraft.map((row) => ({
+          index: row.index,
+          quantity: row.quantity,
+          remainingStock: row.remainingStock,
+        })),
+      });
+      if (res.data?.success) {
+        toast.success(`Updated stock for "${stockTarget.dealerName}"`);
+        setStockTarget(null);
+        await fetchPurchases();
+      }
+    } catch (error: any) {
+      toast.error(error?.customMessage || 'Could not update reseller stock');
+    } finally {
+      setIsSavingStock(false);
+    }
+  };
 
   const fetchPurchases = useCallback(async () => {
     try {
@@ -670,14 +734,29 @@ export default function SareePurchasesPage() {
 
                     <td className="py-3.5 px-4">
                       <div className="space-y-1 max-w-xs">
-                        {rec.items.slice(0, 2).map((it, idx) => (
-                          <p key={idx} className="text-[11.5px] text-[#2B1726] truncate">
-                            <span className="font-semibold">{it.sareeName}</span>{' '}
-                            <span className="text-[#6F4B62]">
-                              ({it.quantity} × {formatCurrency(it.unitPrice)})
-                            </span>
-                          </p>
-                        ))}
+                        {rec.items.slice(0, 2).map((it, idx) => {
+                          const sold = Math.max(0, Number(it.soldQuantity) || 0);
+                          const rem = Math.max(0, it.quantity - sold);
+                          return (
+                            <p key={idx} className="text-[11.5px] text-[#2B1726] flex items-center gap-1.5 flex-wrap">
+                              <span className="font-semibold truncate max-w-[160px]">{it.sareeName}</span>
+                              <span className="text-[#6F4B62]">
+                                ({it.quantity} × {formatCurrency(it.unitPrice)})
+                              </span>
+                              {rec.purchaseType === 'Reseller' && (
+                                <span
+                                  className={`px-1.5 py-0.5 rounded-full text-[9.5px] font-bold border ${
+                                    rem > 0
+                                      ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                      : 'bg-rose-50 text-rose-700 border-rose-200'
+                                  }`}
+                                >
+                                  {rem > 0 ? `Stock: ${rem}/${it.quantity}` : 'Sold Out'}
+                                </span>
+                              )}
+                            </p>
+                          );
+                        })}
                         {rec.items.length > 2 && (
                           <span className="text-[10.5px] font-bold text-[#720156]">
                             +{rec.items.length - 2} more items
@@ -733,6 +812,17 @@ export default function SareePurchasesPage() {
 
                     <td className="py-3.5 px-5 text-right">
                       <div className="inline-flex items-center gap-1.5">
+                        {rec.purchaseType === 'Reseller' && (
+                          <button
+                            type="button"
+                            onClick={() => openStockModal(rec)}
+                            className="px-2.5 py-1.5 rounded-xl bg-[#F5EAFB] hover:bg-[#EBD4F7] text-[#720156] border border-[#D8B4E2] text-[10.5px] font-bold inline-flex items-center gap-1 transition-colors cursor-pointer"
+                            title="Update reseller product stock"
+                          >
+                            <Layers className="w-3.5 h-3.5" />
+                            <span>Stock</span>
+                          </button>
+                        )}
                         <button
                           type="button"
                           onClick={() => setViewPurchase(rec)}
@@ -1222,18 +1312,35 @@ export default function SareePurchasesPage() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#EEDDBB]/60">
-                    {viewPurchase.items.map((it, i) => (
-                      <tr key={i}>
-                        <td className="py-2.5 px-3 font-medium text-[#2B1726]">{it.sareeName}</td>
-                        <td className="py-2.5 px-2 text-center font-bold">{it.quantity}</td>
-                        <td className="py-2.5 px-3 text-right tabular-nums">
-                          {formatCurrency(it.unitPrice)}
-                        </td>
-                        <td className="py-2.5 px-3 text-right font-bold text-[#4A0D3F] tabular-nums">
-                          {formatCurrency(it.lineTotal)}
-                        </td>
-                      </tr>
-                    ))}
+                    {viewPurchase.items.map((it, i) => {
+                      const sold = Math.max(0, Number(it.soldQuantity) || 0);
+                      const rem = Math.max(0, it.quantity - sold);
+                      return (
+                        <tr key={i}>
+                          <td className="py-2.5 px-3 font-medium text-[#2B1726]">
+                            <span>{it.sareeName}</span>
+                            {viewPurchase.purchaseType === 'Reseller' && (
+                              <span
+                                className={`ml-2 inline-block px-1.5 py-0.5 rounded-full text-[9.5px] font-bold border ${
+                                  rem > 0
+                                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                    : 'bg-rose-50 text-rose-700 border-rose-200'
+                                }`}
+                              >
+                                {rem > 0 ? `Stock: ${rem}/${it.quantity}` : 'Sold Out'}
+                              </span>
+                            )}
+                          </td>
+                          <td className="py-2.5 px-2 text-center font-bold">{it.quantity}</td>
+                          <td className="py-2.5 px-3 text-right tabular-nums">
+                            {formatCurrency(it.unitPrice)}
+                          </td>
+                          <td className="py-2.5 px-3 text-right font-bold text-[#4A0D3F] tabular-nums">
+                            {formatCurrency(it.lineTotal)}
+                          </td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
@@ -1278,6 +1385,134 @@ export default function SareePurchasesPage() {
                   <strong>Notes:</strong> {viewPurchase.notes}
                 </p>
               )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ================================================================= */}
+      {/* UPDATE RESELLER STOCK MODAL                                       */}
+      {/* ================================================================= */}
+      {stockTarget && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-xs p-4 overflow-y-auto">
+          <div className="bg-[#FFFDF9] rounded-3xl border-2 border-[#E2BF71] max-w-xl w-full shadow-2xl overflow-hidden">
+            <div className="p-5 bg-gradient-to-r from-[#4A0D3F] via-[#720156] to-[#3D0231] text-white flex items-center justify-between border-b border-[#E2BF71]">
+              <div>
+                <span className="text-[10px] font-bold uppercase tracking-widest text-[#FCE8A8] flex items-center gap-1.5">
+                  <Layers className="w-3.5 h-3.5" />
+                  <span>Reseller Stock Manager • {stockTarget.purchaseDate}</span>
+                </span>
+                <h3 className="font-serif text-lg font-bold text-white mt-0.5">
+                  {stockTarget.dealerName}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setStockTarget(null)}
+                className="p-1.5 rounded-full bg-white/10 text-[#FCE8A8] hover:bg-white/20 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-5 space-y-4 text-xs">
+              <p className="text-[#5B4152]">
+                Adjust available stock for each reseller item. Items with <strong>0</strong> available stock are automatically hidden from the Billing Reseller dropdown.
+              </p>
+
+              <div className="space-y-3 max-h-[380px] overflow-y-auto pr-1">
+                {stockDraft.map((row) => {
+                  const soldQty = Math.max(0, row.quantity - row.remainingStock);
+                  return (
+                    <div
+                      key={row.index}
+                      className="rounded-2xl bg-white border border-[#E2BF71]/80 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                    >
+                      <div className="space-y-1 min-w-0">
+                        <p className="font-sans font-bold text-sm text-[#2B1726] truncate">
+                          {row.sareeName}
+                        </p>
+                        <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#5B4152]">
+                          <span>Cost: {formatCurrency(row.unitPrice)}</span>
+                          <span>• Bought: {row.quantity}</span>
+                          <span>• Sold: {soldQty}</span>
+                          <span
+                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                              row.remainingStock > 0
+                                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                : 'bg-rose-50 text-rose-700 border-rose-200'
+                            }`}
+                          >
+                            {row.remainingStock > 0 ? 'In Stock' : 'Sold Out'}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleUpdateStockDraft(row.index, row.remainingStock - 1)
+                          }
+                          disabled={row.remainingStock <= 0}
+                          className="w-8 h-8 rounded-xl bg-[#FAF3E6] hover:bg-[#F3E4C8] border border-[#E2BF71] flex items-center justify-center text-[#720156] disabled:opacity-40 cursor-pointer"
+                          aria-label="Decrease stock"
+                        >
+                          <Minus className="w-3.5 h-3.5" />
+                        </button>
+                        <input
+                          type="number"
+                          min="0"
+                          value={row.remainingStock}
+                          onChange={(e) =>
+                            handleUpdateStockDraft(row.index, Number(e.target.value) || 0)
+                          }
+                          className="w-16 text-center py-1.5 rounded-xl bg-[#FFFDF8] border border-[#E2BF71] font-bold text-[#4A0D3F] focus:outline-none focus:border-[#720156]"
+                          aria-label="Available stock"
+                        />
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleUpdateStockDraft(row.index, row.remainingStock + 1)
+                          }
+                          className="w-8 h-8 rounded-xl bg-[#FAF3E6] hover:bg-[#F3E4C8] border border-[#E2BF71] flex items-center justify-center text-[#720156] cursor-pointer"
+                          aria-label="Increase stock"
+                        >
+                          <Plus className="w-3.5 h-3.5" />
+                        </button>
+                        {row.remainingStock > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => handleUpdateStockDraft(row.index, 0)}
+                            className="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[10px] font-bold cursor-pointer"
+                          >
+                            Sold Out
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="flex justify-end gap-2.5 pt-2 border-t border-[#EEDDBB]">
+                <button
+                  type="button"
+                  onClick={() => setStockTarget(null)}
+                  className="px-4 py-2 rounded-xl border border-[#E2BF71] text-xs font-semibold text-[#4A0D3F] hover:bg-[#FAF3E6] cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={isSavingStock}
+                  onClick={handleSaveStock}
+                  className="px-5 py-2 rounded-xl bg-gradient-to-r from-[#7B0A60] to-[#4A0238] text-[#FCE8A8] border border-[#E2BF71] text-xs font-bold uppercase tracking-wider cursor-pointer disabled:opacity-60 inline-flex items-center gap-1.5"
+                >
+                  {isSavingStock && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                  <span>Save Stock</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>

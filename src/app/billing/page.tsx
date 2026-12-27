@@ -113,6 +113,9 @@ export default function BillingPOSPage() {
     Array<{
       id: string;
       resellerKey: string;
+      resellerPurchaseId?: string;
+      resellerItemIndex?: number;
+      resellerMaxQty?: number;
       resellerCost?: number;
       resellerMeta?: string;
       name: string;
@@ -227,29 +230,52 @@ export default function BillingPOSPage() {
   }, []);
 
   const resellerProductOptions = useMemo(() => {
+    const inCartByResellerKey = new Map<string, number>();
+    for (const ci of cartItems) {
+      if (ci.resellerPurchaseId && ci.resellerItemIndex !== undefined) {
+        const k = `${ci.resellerPurchaseId}::${ci.resellerItemIndex}`;
+        inCartByResellerKey.set(k, (inCartByResellerKey.get(k) || 0) + ci.quantity);
+      }
+    }
+
     const list: Array<{
       key: string;
+      purchaseId: string;
+      itemIndex: number;
       sareeName: string;
       unitPrice: number;
       quantity: number;
+      soldQuantity: number;
+      availableStock: number;
       dealerName: string;
       purchaseDate: string;
     }> = [];
     for (const rec of resellerPurchases) {
       (rec.items || []).forEach((it, itemIdx) => {
         if (!it.sareeName?.trim()) return;
+        const key = `${rec._id}::${itemIdx}`;
+        const totalQty = Math.max(0, Number(it.quantity) || 0);
+        const soldQty = Math.max(0, Number(it.soldQuantity) || 0);
+        const inCartQty = inCartByResellerKey.get(key) || 0;
+        const availableStock = Math.max(0, totalQty - soldQty - inCartQty);
+        if (availableStock <= 0) return;
+
         list.push({
-          key: `${rec._id}::${itemIdx}`,
+          key,
+          purchaseId: rec._id,
+          itemIndex: itemIdx,
           sareeName: it.sareeName.trim(),
           unitPrice: Number(it.unitPrice) || 0,
-          quantity: Number(it.quantity) || 1,
+          quantity: totalQty,
+          soldQuantity: soldQty,
+          availableStock,
           dealerName: rec.dealerName,
           purchaseDate: rec.purchaseDate,
         });
       });
     }
     return list;
-  }, [resellerPurchases]);
+  }, [resellerPurchases, cartItems]);
 
   useEffect(() => {
     fetchProducts();
@@ -545,7 +571,15 @@ export default function BillingPOSPage() {
       setCustomWalkInRows((prev) =>
         prev.map((row) =>
           row.id === rowId
-            ? { ...row, resellerKey: '', resellerCost: undefined, resellerMeta: undefined }
+            ? {
+                ...row,
+                resellerKey: '',
+                resellerPurchaseId: undefined,
+                resellerItemIndex: undefined,
+                resellerMaxQty: undefined,
+                resellerCost: undefined,
+                resellerMeta: undefined,
+              }
             : row
         )
       );
@@ -561,9 +595,13 @@ export default function BillingPOSPage() {
           ? {
               ...row,
               resellerKey: selectedKey,
+              resellerPurchaseId: matched.purchaseId,
+              resellerItemIndex: matched.itemIndex,
+              resellerMaxQty: matched.availableStock,
               resellerCost: matched.unitPrice,
-              resellerMeta: `${matched.dealerName} • ${matched.purchaseDate} • Bought Qty: ${matched.quantity}`,
+              resellerMeta: `${matched.dealerName} • ${matched.purchaseDate} • Stock Left: ${matched.availableStock}/${matched.quantity}`,
               name: matched.sareeName,
+              quantity: Math.min(Math.max(1, row.quantity || 1), matched.availableStock),
             }
           : row
       )
@@ -594,11 +632,23 @@ export default function BillingPOSPage() {
       toast.error('Please enter at least one item description');
       return;
     }
+    for (const row of validRows) {
+      const qty = Math.max(1, Number(row.quantity) || 1);
+      if (row.resellerMaxQty !== undefined && qty > row.resellerMaxQty) {
+        toast.error(
+          `Only ${row.resellerMaxQty} piece(s) available in reseller stock for "${row.name.trim()}".`
+        );
+        return;
+      }
+    }
     const newBillItems: BillItem[] = validRows.map((row) => {
       const qty = Math.max(1, Number(row.quantity) || 1);
       const price = Math.max(0, Number(row.unitPrice) || 0);
       return {
         itemType: 'custom',
+        resellerPurchaseId: row.resellerPurchaseId,
+        resellerItemIndex: row.resellerItemIndex,
+        costPrice: row.resellerCost,
         name: row.name.trim(),
         quantity: qty,
         unitPrice: price,
@@ -636,6 +686,20 @@ export default function BillingPOSPage() {
           const maxStock = matchedVariant ? matchedVariant.stock : prod.stock;
           if (newQty > maxStock) {
             toast.error(`Only ${maxStock} units available in stock.`);
+            return prev;
+          }
+        }
+      }
+      if (item.resellerPurchaseId && item.resellerItemIndex !== undefined) {
+        const rec = resellerPurchases.find((p) => p._id === item.resellerPurchaseId);
+        const recItem = rec?.items?.[item.resellerItemIndex];
+        if (recItem) {
+          const maxAvail = Math.max(
+            0,
+            (Number(recItem.quantity) || 0) - (Number(recItem.soldQuantity) || 0)
+          );
+          if (newQty > maxAvail) {
+            toast.error(`Only ${maxAvail} piece(s) available in reseller stock.`);
             return prev;
           }
         }
@@ -711,6 +775,8 @@ export default function BillingPOSPage() {
       (inv.items || []).map((it) => ({
         itemType: it.itemType,
         productId: it.productId,
+        resellerPurchaseId: it.resellerPurchaseId,
+        resellerItemIndex: it.resellerItemIndex,
         sku: it.sku,
         variantId: it.variantId,
         variantSku: it.variantSku,
@@ -718,6 +784,7 @@ export default function BillingPOSPage() {
         name: it.name,
         quantity: it.quantity,
         unitPrice: it.unitPrice,
+        costPrice: it.costPrice,
         lineTotal: it.lineTotal,
       }))
     );
@@ -863,7 +930,12 @@ export default function BillingPOSPage() {
           await deleteDispatchOrder(linkedStitchingOrder.id);
         }
         clearCart();
-        await Promise.all([fetchInvoices(), fetchProducts(), fetchDispatchOrders()]);
+        await Promise.all([
+          fetchInvoices(),
+          fetchProducts(),
+          fetchDispatchOrders(),
+          fetchResellerPurchases(),
+        ]);
       }
     } catch (error: any) {
       toast.error(error?.customMessage || 'Failed to generate invoice');
@@ -881,7 +953,12 @@ export default function BillingPOSPage() {
         if (activeInvoice?._id === invoice._id && res.data.data?.invoice) {
           setActiveInvoice(res.data.data.invoice);
         }
-        await Promise.all([fetchInvoices(), fetchProducts(), fetchDispatchOrders()]);
+        await Promise.all([
+          fetchInvoices(),
+          fetchProducts(),
+          fetchDispatchOrders(),
+          fetchResellerPurchases(),
+        ]);
       }
     } catch (error: any) {
       toast.error(error?.customMessage || 'Could not void invoice');
@@ -897,7 +974,12 @@ export default function BillingPOSPage() {
         if (activeInvoice?._id === invoice._id && res.data.data?.invoice) {
           setActiveInvoice(res.data.data.invoice);
         }
-        await Promise.all([fetchInvoices(), fetchProducts(), fetchDispatchOrders()]);
+        await Promise.all([
+          fetchInvoices(),
+          fetchProducts(),
+          fetchDispatchOrders(),
+          fetchResellerPurchases(),
+        ]);
       }
     } catch (error: any) {
       toast.error(error?.customMessage || 'Could not restore invoice to Paid');
@@ -915,7 +997,12 @@ export default function BillingPOSPage() {
           setActiveInvoice(null);
         }
         setDeleteInvoiceTarget(null);
-        await Promise.all([fetchInvoices(), fetchProducts(), fetchDispatchOrders()]);
+        await Promise.all([
+          fetchInvoices(),
+          fetchProducts(),
+          fetchDispatchOrders(),
+          fetchResellerPurchases(),
+        ]);
       }
     } catch (error: any) {
       toast.error(error?.customMessage || 'Could not delete invoice');
@@ -1652,12 +1739,13 @@ export default function BillingPOSPage() {
                               <option value="">
                                 {resellerProductOptions.length > 0
                                   ? '-- Select Reseller Product (or type manually below) --'
-                                  : '-- No Reseller purchases recorded yet --'}
+                                  : '-- No in-stock Reseller products available --'}
                               </option>
                               {resellerProductOptions.map((opt) => (
                                 <option key={opt.key} value={opt.key}>
-                                  {opt.sareeName} — Cost: ₹{opt.unitPrice} (Qty: {opt.quantity} •{' '}
-                                  {opt.dealerName} • {opt.purchaseDate})
+                                  {opt.sareeName} — Cost: ₹{opt.unitPrice} (Stock:{' '}
+                                  {opt.availableStock}/{opt.quantity} • {opt.dealerName} •{' '}
+                                  {opt.purchaseDate})
                                 </option>
                               ))}
                             </select>
@@ -1710,15 +1798,17 @@ export default function BillingPOSPage() {
                               <input
                                 type="number"
                                 min="1"
+                                max={row.resellerMaxQty}
                                 required
                                 value={row.quantity}
-                                onChange={(e) =>
-                                  updateCustomWalkInRow(
-                                    row.id,
-                                    'quantity',
-                                    Math.max(1, Number(e.target.value) || 1)
-                                  )
-                                }
+                                onChange={(e) => {
+                                  const raw = Math.max(1, Number(e.target.value) || 1);
+                                  const clamped =
+                                    row.resellerMaxQty !== undefined
+                                      ? Math.min(raw, row.resellerMaxQty)
+                                      : raw;
+                                  updateCustomWalkInRow(row.id, 'quantity', clamped);
+                                }}
                                 className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#E2BF71] text-xs font-bold text-[#2B1726] focus:outline-none focus:border-[#720156]"
                               />
                             </div>

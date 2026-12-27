@@ -270,6 +270,8 @@ export type BillPaymentStatus = 'Paid' | 'Pending' | 'Voided';
 export interface BillItem {
   itemType: BillItemType;
   productId?: string;
+  resellerPurchaseId?: string;
+  resellerItemIndex?: number;
   sku?: string;
   variantId?: string;
   variantSku?: string;
@@ -277,6 +279,7 @@ export interface BillItem {
   name: string;
   quantity: number;
   unitPrice: number;
+  costPrice?: number;
   lineTotal: number;
 }
 
@@ -375,6 +378,7 @@ export interface SareePurchaseItem {
   sareeName: string;
   unitPrice: number;
   quantity: number;
+  soldQuantity?: number;
   lineTotal: number;
 }
 
