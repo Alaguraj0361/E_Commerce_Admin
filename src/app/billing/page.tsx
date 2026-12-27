@@ -143,6 +143,7 @@ export default function BillingPOSPage() {
   } | null>(null);
   const [dispatchedSearch, setDispatchedSearch] = useState('');
   const [editingInvoice, setEditingInvoice] = useState<BillInvoice | null>(null);
+  const [billPaymentStatus, setBillPaymentStatus] = useState<'Paid' | 'Pending'>('Paid');
   const [paymentMethod, setPaymentMethod] = useState<BillPaymentMethod>('Cash');
   const [amountReceived, setAmountReceived] = useState<string>('');
   const [isSubmittingBill, setIsSubmittingBill] = useState(false);
@@ -764,6 +765,7 @@ export default function BillingPOSPage() {
     setTaxRate(0);
     setAdvancePaid(0);
     setLinkedStitchingOrder(null);
+    setBillPaymentStatus('Paid');
     setPaymentMethod('Cash');
     setAmountReceived('');
     setEditingInvoice(null);
@@ -798,6 +800,7 @@ export default function BillingPOSPage() {
     setTaxRate(Number(inv.taxRate) || 0);
     setAdvancePaid(Number(inv.advancePaid) || 0);
     setLinkedStitchingOrder(null);
+    setBillPaymentStatus(inv.paymentStatus === 'Pending' ? 'Pending' : 'Paid');
     setPaymentMethod(inv.paymentMethod || 'Cash');
     setAmountReceived('');
     setEditingInvoice(inv);
@@ -903,10 +906,12 @@ export default function BillingPOSPage() {
         stitchingOrderNumber: linkedStitchingOrder?.orderNumber,
         paymentMethod,
         amountReceived:
-          paymentMethod === 'Cash' && !Number.isNaN(parsedTendered) && parsedTendered > 0
-            ? parsedTendered
-            : grandTotal,
-        paymentStatus: 'Paid',
+          billPaymentStatus === 'Pending'
+            ? 0
+            : paymentMethod === 'Cash' && !Number.isNaN(parsedTendered) && parsedTendered > 0
+              ? parsedTendered
+              : grandTotal,
+        paymentStatus: billPaymentStatus,
         notes: billNotes.trim(),
         replaceInvoiceId: editingInvoice?._id,
       };
@@ -2187,66 +2192,108 @@ export default function BillingPOSPage() {
                   </div>
                 </div>
 
-                {/* Payment Method Pills */}
+                {/* Paid / Unpaid Toggle */}
                 <div className="space-y-2">
                   <label className="block text-[10.5px] font-bold uppercase tracking-wider text-[#720156]">
-                    Payment Mode
+                    Payment Status
                   </label>
-                  <div className="grid grid-cols-4 gap-2">
-                    {(
-                      [
-                        { id: 'Cash', label: 'Cash', icon: Banknote },
-                        { id: 'UPI', label: 'UPI', icon: Smartphone },
-                        { id: 'Card', label: 'Card', icon: CreditCard },
-                        { id: 'Split', label: 'Split', icon: Split },
-                      ] as const
-                    ).map((m) => {
-                      const Icon = m.icon;
-                      const active = paymentMethod === m.id;
-                      return (
-                        <button
-                          key={m.id}
-                          type="button"
-                          onClick={() => setPaymentMethod(m.id)}
-                          className={`py-2 px-2 rounded-xl text-[11px] font-bold flex flex-col items-center gap-1 border transition-all cursor-pointer ${
-                            active
-                              ? 'bg-gradient-to-b from-[#7B0A60] to-[#4A0238] text-[#FCE8A8] border-[#E7C065] shadow-sm'
-                              : 'bg-[#FFFDF8] text-[#4A0D3F] border-[#E2BF71]/80 hover:border-[#720156]'
-                          }`}
-                        >
-                          <Icon className="w-3.5 h-3.5" />
-                          <span>{m.label}</span>
-                        </button>
-                      );
-                    })}
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setBillPaymentStatus('Paid')}
+                      className={`py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 border transition-all cursor-pointer ${
+                        billPaymentStatus === 'Paid'
+                          ? 'bg-emerald-700 text-white border-emerald-700 shadow-sm'
+                          : 'bg-[#FFFDF8] text-[#4A0D3F] border-[#E2BF71]/80 hover:border-emerald-600'
+                      }`}
+                    >
+                      <CheckCircle2 className="w-3.5 h-3.5" />
+                      <span>Paid</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setBillPaymentStatus('Pending');
+                        setAmountReceived('');
+                      }}
+                      className={`py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 border transition-all cursor-pointer ${
+                        billPaymentStatus === 'Pending'
+                          ? 'bg-amber-600 text-white border-amber-600 shadow-sm'
+                          : 'bg-[#FFFDF8] text-[#4A0D3F] border-[#E2BF71]/80 hover:border-amber-600'
+                      }`}
+                    >
+                      <Ban className="w-3.5 h-3.5" />
+                      <span>Unpaid</span>
+                    </button>
                   </div>
-
-                  {paymentMethod === 'Cash' && (
-                    <div className="grid grid-cols-2 gap-2.5 pt-1 text-xs">
-                      <div>
-                        <label className="block text-[10px] font-semibold text-[#5B4152] mb-1">
-                          Cash Tendered (₹)
-                        </label>
-                        <input
-                          type="number"
-                          min="0"
-                          value={amountReceived}
-                          onChange={(e) => setAmountReceived(e.target.value)}
-                          placeholder={String(grandTotal || 0)}
-                          className="w-full px-3 py-1.5 rounded-xl bg-white border border-[#E2BF71] font-bold text-[#2B1726] focus:outline-none focus:border-[#720156]"
-                        />
-                      </div>
-                      <div className="rounded-xl bg-emerald-50 border border-emerald-200 px-3 py-1.5 flex flex-col justify-center">
-                        <span className="text-[10px] font-semibold text-emerald-700">
-                          Change Due
-                        </span>
-                        <span className="font-sans font-bold tabular-nums text-sm text-emerald-800">
-                          {formatCurrency(cashChangeDue)}
-                        </span>
-                      </div>
-                    </div>
-                  )}
                 </div>
+
+                {/* Payment Method Pills (Hidden when Unpaid) */}
+                {billPaymentStatus === 'Paid' ? (
+                  <div className="space-y-2">
+                    <label className="block text-[10.5px] font-bold uppercase tracking-wider text-[#720156]">
+                      Payment Mode
+                    </label>
+                    <div className="grid grid-cols-4 gap-2">
+                      {(
+                        [
+                          { id: 'Cash', label: 'Cash', icon: Banknote },
+                          { id: 'UPI', label: 'UPI', icon: Smartphone },
+                          { id: 'Card', label: 'Card', icon: CreditCard },
+                          { id: 'Split', label: 'Split', icon: Split },
+                        ] as const
+                      ).map((m) => {
+                        const Icon = m.icon;
+                        const active = paymentMethod === m.id;
+                        return (
+                          <button
+                            key={m.id}
+                            type="button"
+                            onClick={() => setPaymentMethod(m.id)}
+                            className={`py-2 px-2 rounded-xl text-[11px] font-bold flex flex-col items-center gap-1 border transition-all cursor-pointer ${
+                              active
+                                ? 'bg-gradient-to-b from-[#7B0A60] to-[#4A0238] text-[#FCE8A8] border-[#E7C065] shadow-sm'
+                                : 'bg-[#FFFDF8] text-[#4A0D3F] border-[#E2BF71]/80 hover:border-[#720156]'
+                            }`}
+                          >
+                            <Icon className="w-3.5 h-3.5" />
+                            <span>{m.label}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {paymentMethod === 'Cash' && (
+                      <div className="grid grid-cols-2 gap-2.5 pt-1 text-xs">
+                        <div>
+                          <label className="block text-[10px] font-semibold text-[#5B4152] mb-1">
+                            Cash Tendered (₹)
+                          </label>
+                          <input
+                            type="number"
+                            min="0"
+                            value={amountReceived}
+                            onChange={(e) => setAmountReceived(e.target.value)}
+                            placeholder={String(grandTotal || 0)}
+                            className="w-full px-3 py-1.5 rounded-xl bg-white border border-[#E2BF71] font-bold text-[#2B1726] focus:outline-none focus:border-[#720156]"
+                          />
+                        </div>
+                        <div className="rounded-xl bg-emerald-50 border border-emerald-200 px-3 py-1.5 flex flex-col justify-center">
+                          <span className="text-[10px] font-semibold text-emerald-700">
+                            Change Due
+                          </span>
+                          <span className="font-sans font-bold tabular-nums text-sm text-emerald-800">
+                            {formatCurrency(cashChangeDue)}
+                          </span>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <div className="rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 text-[11px] font-medium text-amber-900">
+                    Bill will be saved as <strong>Unpaid</strong>. You can mark it Paid anytime from Invoice History.
+                  </div>
+                )}
 
                 {/* Summary Box */}
                 <div className="rounded-2xl bg-[#FAF3E6] border border-[#E2BF71] p-3.5 space-y-1.5 text-xs">
@@ -2434,6 +2481,7 @@ export default function BillingPOSPage() {
                     <tbody className="divide-y divide-[#EEDDBB]/60 text-xs">
                       {filteredInvoices.map((inv) => {
                         const isVoided = inv.paymentStatus === 'Voided';
+                        const isUnpaid = inv.paymentStatus === 'Pending';
                         return (
                           <tr key={inv._id} className="hover:bg-[#FFFDF8] transition-colors">
                             <td className="py-3.5 px-5">
@@ -2473,8 +2521,14 @@ export default function BillingPOSPage() {
                               {formatCurrency(inv.grandTotal)}
                             </td>
                             <td className="py-3.5 px-4">
-                              <span className="inline-block px-2 py-0.5 rounded-full bg-[#FAF0DD] text-[#720156] border border-[#E2BF71]/60 text-[10px] font-bold">
-                                {inv.paymentMethod}
+                              <span
+                                className={`inline-block px-2 py-0.5 rounded-full border text-[10px] font-bold ${
+                                  isUnpaid
+                                    ? 'bg-amber-50 text-amber-800 border-amber-200'
+                                    : 'bg-[#FAF0DD] text-[#720156] border-[#E2BF71]/60'
+                                }`}
+                              >
+                                {isUnpaid ? 'Unpaid' : inv.paymentMethod}
                               </span>
                               <p className="text-[10.5px] text-[#5B4152] mt-0.5">
                                 {inv.cashierName}
@@ -2485,15 +2539,17 @@ export default function BillingPOSPage() {
                                 className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${
                                   isVoided
                                     ? 'bg-rose-50 text-rose-700 border border-rose-200'
-                                    : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                                    : isUnpaid
+                                      ? 'bg-amber-50 text-amber-800 border border-amber-200'
+                                      : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                                 }`}
                               >
-                                {isVoided ? (
+                                {isVoided || isUnpaid ? (
                                   <Ban className="w-3 h-3" />
                                 ) : (
                                   <CheckCircle2 className="w-3 h-3" />
                                 )}
-                                <span>{inv.paymentStatus}</span>
+                                <span>{isUnpaid ? 'Unpaid' : inv.paymentStatus}</span>
                               </span>
                             </td>
                             <td className="py-3.5 px-5 text-right">
@@ -2527,12 +2583,12 @@ export default function BillingPOSPage() {
                                     <Ban className="w-4 h-4" />
                                   </button>
                                 )}
-                                {canVoidInvoices && isVoided && (
+                                {canVoidInvoices && (isVoided || isUnpaid) && (
                                   <button
                                     type="button"
                                     onClick={() => handleMarkInvoicePaid(inv)}
                                     className="px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold text-[11px] inline-flex items-center gap-1 cursor-pointer transition-colors"
-                                    title="Restore Voided Invoice to Paid"
+                                    title={isUnpaid ? 'Mark Unpaid Invoice as Paid' : 'Restore Voided Invoice to Paid'}
                                   >
                                     <CheckCircle2 className="w-3.5 h-3.5" />
                                     <span>Mark Paid</span>
@@ -2770,9 +2826,21 @@ export default function BillingPOSPage() {
                               </span>
                             </div>
                             <div className="flex items-center justify-between gap-2">
-                              <span className="font-semibold text-[#4A0D3F]">Payment Mode</span>
-                              <span className="px-2.5 py-0.5 rounded-full bg-[#FAF0DD] border border-[#E2BF71] text-[10px] font-bold text-[#720156]">
-                                {activeInvoice.paymentMethod}
+                              <span className="font-semibold text-[#4A0D3F]">
+                                {activeInvoice.paymentStatus === 'Pending'
+                                  ? 'Payment Status'
+                                  : 'Payment Mode'}
+                              </span>
+                              <span
+                                className={`px-2.5 py-0.5 rounded-full border text-[10px] font-bold ${
+                                  activeInvoice.paymentStatus === 'Pending'
+                                    ? 'bg-amber-50 border-amber-300 text-amber-800'
+                                    : 'bg-[#FAF0DD] border-[#E2BF71] text-[#720156]'
+                                }`}
+                              >
+                                {activeInvoice.paymentStatus === 'Pending'
+                                  ? 'UNPAID'
+                                  : activeInvoice.paymentMethod}
                               </span>
                             </div>
                           </div>
