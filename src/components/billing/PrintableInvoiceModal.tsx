@@ -136,10 +136,12 @@ export function PrintableInvoiceModal({ invoice, onClose }: PrintableInvoiceModa
                         className={`px-2.5 py-1 rounded-full text-[9.5px] font-bold uppercase tracking-wider border ${
                           invoice.paymentStatus === 'Voided'
                             ? 'bg-rose-50 text-rose-700 border-rose-200'
-                            : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                            : invoice.paymentStatus === 'Pending'
+                              ? 'bg-purple-100 text-purple-800 border-purple-300'
+                              : 'bg-emerald-50 text-emerald-700 border-emerald-200'
                         }`}
                       >
-                        {invoice.paymentStatus}
+                        {invoice.paymentStatus === 'Pending' ? 'UNPAID' : invoice.paymentStatus}
                       </span>
                     </div>
 
@@ -213,9 +215,17 @@ export function PrintableInvoiceModal({ invoice, onClose }: PrintableInvoiceModa
                           </span>
                         </div>
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-semibold text-[#4A0D3F]">Payment Mode</span>
-                          <span className="px-2.5 py-0.5 rounded-full bg-[#FAF0DD] border border-[#E2BF71] text-[10px] font-bold text-[#720156]">
-                            {invoice.paymentMethod}
+                          <span className="font-semibold text-[#4A0D3F]">
+                            {invoice.paymentStatus === 'Pending' ? 'Payment Status' : 'Payment Mode'}
+                          </span>
+                          <span
+                            className={`px-2.5 py-0.5 rounded-full border text-[10px] font-bold ${
+                              invoice.paymentStatus === 'Pending'
+                                ? 'bg-purple-100 border-purple-300 text-purple-800'
+                                : 'bg-[#FAF0DD] border-[#E2BF71] text-[#720156]'
+                            }`}
+                          >
+                            {invoice.paymentStatus === 'Pending' ? 'UNPAID' : invoice.paymentMethod}
                           </span>
                         </div>
                       </div>
@@ -355,7 +365,7 @@ export function PrintableInvoiceModal({ invoice, onClose }: PrintableInvoiceModa
                         </span>
                       </div>
 
-                      {invoice.paymentMethod === 'Cash' && (
+                      {invoice.paymentStatus !== 'Pending' && invoice.paymentMethod === 'Cash' && (
                         <div className="pt-1.5 space-y-1 text-[11px] text-[#5B4152]">
                           <div className="flex justify-between">
                             <span>Cash Received</span>
@@ -416,10 +426,16 @@ export function PrintableInvoiceModal({ invoice, onClose }: PrintableInvoiceModa
                   className={`inline-block mt-2 px-2.5 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider border ${
                     invoice.paymentStatus === 'Voided'
                       ? 'bg-rose-50 text-rose-700 border-rose-200'
-                      : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                      : invoice.paymentStatus === 'Pending'
+                        ? 'bg-purple-100 text-purple-800 border-purple-300'
+                        : 'bg-emerald-50 text-emerald-700 border-emerald-200'
                   }`}
                 >
-                  {invoice.paymentStatus === 'Voided' ? 'VOIDED RECEIPT' : 'PAID TAX RECEIPT'}
+                  {invoice.paymentStatus === 'Voided'
+                    ? 'VOIDED RECEIPT'
+                    : invoice.paymentStatus === 'Pending'
+                      ? 'UNPAID RECEIPT'
+                      : 'PAID TAX RECEIPT'}
                 </span>
               </div>
 
@@ -478,8 +494,14 @@ export function PrintableInvoiceModal({ invoice, onClose }: PrintableInvoiceModa
                     </div>
                     <div className="flex items-center justify-between gap-3">
                       <span className="text-[#6F4B62] font-medium">Payment</span>
-                      <span className="px-2 py-0.5 rounded-full bg-[#FAF0DD] border border-[#E2BF71]/70 text-[10px] font-bold text-[#720156]">
-                        {invoice.paymentMethod}
+                      <span
+                        className={`px-2 py-0.5 rounded-full border text-[10px] font-bold ${
+                          invoice.paymentStatus === 'Pending'
+                            ? 'bg-purple-100 border-purple-300 text-purple-800'
+                            : 'bg-[#FAF0DD] border-[#E2BF71]/70 text-[#720156]'
+                        }`}
+                      >
+                        {invoice.paymentStatus === 'Pending' ? 'UNPAID' : invoice.paymentMethod}
                       </span>
                     </div>
                   </div>
@@ -563,7 +585,7 @@ export function PrintableInvoiceModal({ invoice, onClose }: PrintableInvoiceModa
                       </span>
                     </div>
 
-                    {invoice.paymentMethod === 'Cash' && (
+                    {invoice.paymentStatus !== 'Pending' && invoice.paymentMethod === 'Cash' && (
                       <div className="pt-1 space-y-0.5 text-[10.5px] text-[#5B4152]">
                         <div className="flex justify-between">
                           <span>Cash Received</span>

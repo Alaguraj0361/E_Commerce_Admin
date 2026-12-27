@@ -20,6 +20,7 @@ import {
   Scissors,
   Plus,
   Calendar,
+  Clock,
   X,
 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -70,7 +71,7 @@ export function InvoiceListPage({ mode }: InvoiceListPageProps) {
   const [invoices, setInvoices] = useState<BillInvoice[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
-  const [paymentFilter, setPaymentFilter] = useState<'all' | BillPaymentMethod>('all');
+  const [paymentFilter, setPaymentFilter] = useState<'all' | 'unpaid' | BillPaymentMethod>('all');
   const [selectedMonth, setSelectedMonth] = useState<string>(getCurrentMonthKey());
   const [fromDate, setFromDate] = useState('');
   const [toDate, setToDate] = useState('');
@@ -107,6 +108,9 @@ export function InvoiceListPage({ mode }: InvoiceListPageProps) {
     let todayCount = 0;
     let monthTotal = 0;
     let monthCount = 0;
+    let monthUnpaidTotal = 0;
+    let monthUnpaidCount = 0;
+    let allTimeUnpaidTotal = 0;
     let cashTotal = 0;
     let digitalTotal = 0;
     let allTimeTotal = 0;
@@ -118,19 +122,30 @@ export function InvoiceListPage({ mode }: InvoiceListPageProps) {
       if (inv.paymentStatus === 'Voided') continue;
       const amt = Number(inv.grandTotal) || 0;
       const invDateKey = getLocalDateKey(inv.createdAt);
+      const isUnpaid = inv.paymentStatus === 'Pending';
       allTimeTotal += amt;
       activeCount += 1;
+
+      if (isUnpaid) {
+        allTimeUnpaidTotal += amt;
+      }
 
       if (invDateKey.startsWith(targetMonth)) {
         monthTotal += amt;
         monthCount += 1;
+        if (isUnpaid) {
+          monthUnpaidTotal += amt;
+          monthUnpaidCount += 1;
+        }
       }
 
       if (isSameLocalDay(inv.createdAt)) {
         todayTotal += amt;
         todayCount += 1;
-        if (inv.paymentMethod === 'Cash') cashTotal += amt;
-        else digitalTotal += amt;
+        if (!isUnpaid) {
+          if (inv.paymentMethod === 'Cash') cashTotal += amt;
+          else digitalTotal += amt;
+        }
       }
     }
 
@@ -139,6 +154,9 @@ export function InvoiceListPage({ mode }: InvoiceListPageProps) {
       todayCount,
       monthTotal: Math.round(monthTotal * 100) / 100,
       monthCount,
+      monthUnpaidTotal: Math.round(monthUnpaidTotal * 100) / 100,
+      monthUnpaidCount,
+      allTimeUnpaidTotal: Math.round(allTimeUnpaidTotal * 100) / 100,
       cashTotal: Math.round(cashTotal * 100) / 100,
       digitalTotal: Math.round(digitalTotal * 100) / 100,
       allTimeTotal: Math.round(allTimeTotal * 100) / 100,
@@ -149,7 +167,11 @@ export function InvoiceListPage({ mode }: InvoiceListPageProps) {
   const filteredInvoices = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return invoices.filter((inv) => {
-      if (paymentFilter !== 'all' && inv.paymentMethod !== paymentFilter) return false;
+      if (paymentFilter === 'unpaid') {
+        if (inv.paymentStatus !== 'Pending') return false;
+      } else if (paymentFilter !== 'all') {
+        if (inv.paymentStatus === 'Pending' || inv.paymentMethod !== paymentFilter) return false;
+      }
       const invDateKey = getLocalDateKey(inv.createdAt);
       if (fromDate && invDateKey < fromDate) return false;
       if (toDate && invDateKey > toDate) return false;
@@ -260,7 +282,7 @@ export function InvoiceListPage({ mode }: InvoiceListPageProps) {
         />
 
         {/* KPI Strip */}
-        <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
           <div className="atelier-card-sheen bg-white rounded-[20px] p-4 sm:p-5 border-[1.5px] border-[#E2BF71] shadow-[0_12px_30px_-8px_rgba(128,88,32,0.14)]">
             <div className="flex items-center justify-between">
               <span className="text-[10.5px] font-bold uppercase tracking-wider text-[#6F4B62]">
@@ -302,6 +324,27 @@ export function InvoiceListPage({ mode }: InvoiceListPageProps) {
             </div>
           </div>
 
+          <div
+            onClick={() => setPaymentFilter(paymentFilter === 'unpaid' ? 'all' : 'unpaid')}
+            className="atelier-card-sheen bg-white rounded-[20px] p-4 sm:p-5 border-[1.5px] border-purple-300 hover:border-purple-500 shadow-[0_12px_30px_-8px_rgba(107,33,168,0.14)] cursor-pointer transition-all"
+            title="Click to filter Unpaid bills"
+          >
+            <div className="flex items-center justify-between gap-1">
+              <span className="text-[10.5px] font-bold uppercase tracking-wider text-purple-800 truncate">
+                {selectedMonth === getCurrentMonthKey()
+                  ? 'This Month Unpaid'
+                  : `${formatMonthLabel(selectedMonth)} Unpaid`}
+              </span>
+              <Clock className="w-4 h-4 text-purple-700 shrink-0" />
+            </div>
+            <p className="mt-2 text-2xl sm:text-3xl font-sans font-bold tabular-nums text-purple-800">
+              {formatCurrency(summary.monthUnpaidTotal)}
+            </p>
+            <p className="mt-1 text-[10.5px] text-purple-700 font-medium">
+              {summary.monthUnpaidCount} unpaid • All: {formatCurrency(summary.allTimeUnpaidTotal)}
+            </p>
+          </div>
+
           <div className="atelier-card-sheen bg-white rounded-[20px] p-4 sm:p-5 border-[1.5px] border-[#E2BF71] shadow-[0_12px_30px_-8px_rgba(128,88,32,0.14)]">
             <div className="flex items-center justify-between">
               <span className="text-[10.5px] font-bold uppercase tracking-wider text-[#6F4B62]">
@@ -330,7 +373,7 @@ export function InvoiceListPage({ mode }: InvoiceListPageProps) {
             <p className="mt-1 text-[10.5px] text-emerald-700 font-medium">Counter cash sales</p>
           </div>
 
-          <div className="atelier-card-sheen bg-white rounded-[20px] p-4 sm:p-5 border-[1.5px] border-[#E2BF71] shadow-[0_12px_30px_-8px_rgba(128,88,32,0.14)] col-span-2 lg:col-span-1">
+          <div className="atelier-card-sheen bg-white rounded-[20px] p-4 sm:p-5 border-[1.5px] border-[#E2BF71] shadow-[0_12px_30px_-8px_rgba(128,88,32,0.14)]">
             <div className="flex items-center justify-between">
               <span className="text-[10.5px] font-bold uppercase tracking-wider text-[#720156]">
                 UPI / Card / Split
@@ -410,18 +453,22 @@ export function InvoiceListPage({ mode }: InvoiceListPageProps) {
 
           <div className="flex flex-wrap items-center justify-between gap-2.5 pt-1 border-t border-[#F2E7CF]">
             <div className="flex flex-wrap items-center gap-2">
-              {(['all', 'Cash', 'UPI', 'Card', 'Split'] as const).map((pm) => (
+              {(['all', 'Cash', 'UPI', 'Card', 'Split', 'unpaid'] as const).map((pm) => (
                 <button
                   key={pm}
                   type="button"
                   onClick={() => setPaymentFilter(pm)}
                   className={`px-3.5 py-1.5 rounded-full text-xs font-sans font-bold cursor-pointer border transition-all ${
                     paymentFilter === pm
-                      ? 'bg-gradient-to-b from-[#7B0A60] to-[#4A0238] text-[#FCE8A8] border-[#E7C065]'
-                      : 'bg-[#FFFDF8] text-[#4A0D3F] border-[#E2BF71]/80'
+                      ? pm === 'unpaid'
+                        ? 'bg-purple-700 text-white border-purple-700'
+                        : 'bg-gradient-to-b from-[#7B0A60] to-[#4A0238] text-[#FCE8A8] border-[#E7C065]'
+                      : pm === 'unpaid'
+                        ? 'bg-purple-50 text-purple-800 border-purple-300 hover:bg-purple-100'
+                        : 'bg-[#FFFDF8] text-[#4A0D3F] border-[#E2BF71]/80'
                   }`}
                 >
-                  {pm === 'all' ? 'All Payments' : pm}
+                  {pm === 'all' ? 'All Payments' : pm === 'unpaid' ? 'Unpaid' : pm}
                 </button>
               ))}
             </div>
@@ -471,6 +518,7 @@ export function InvoiceListPage({ mode }: InvoiceListPageProps) {
                 <tbody className="divide-y divide-[#EEDDBB]/60 text-xs">
                   {filteredInvoices.map((inv) => {
                     const isVoided = inv.paymentStatus === 'Voided';
+                    const isUnpaid = inv.paymentStatus === 'Pending';
                     return (
                       <tr key={inv._id} className="hover:bg-[#FFFDF8] transition-colors">
                         <td className="py-3.5 px-5">
@@ -506,8 +554,14 @@ export function InvoiceListPage({ mode }: InvoiceListPageProps) {
                           {formatCurrency(inv.grandTotal)}
                         </td>
                         <td className="py-3.5 px-4">
-                          <span className="inline-block px-2 py-0.5 rounded-full bg-[#FAF0DD] text-[#720156] border border-[#E2BF71]/60 text-[10px] font-bold">
-                            {inv.paymentMethod}
+                          <span
+                            className={`inline-block px-2 py-0.5 rounded-full border text-[10px] font-bold ${
+                              isUnpaid
+                                ? 'bg-purple-100 text-purple-800 border-purple-300'
+                                : 'bg-[#FAF0DD] text-[#720156] border-[#E2BF71]/60'
+                            }`}
+                          >
+                            {isUnpaid ? 'Unpaid' : inv.paymentMethod}
                           </span>
                           <p className="text-[10.5px] text-[#5B4152] mt-0.5">{inv.cashierName}</p>
                         </td>
@@ -516,15 +570,19 @@ export function InvoiceListPage({ mode }: InvoiceListPageProps) {
                             className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${
                               isVoided
                                 ? 'bg-rose-50 text-rose-700 border border-rose-200'
-                                : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                                : isUnpaid
+                                  ? 'bg-purple-100 text-purple-800 border border-purple-300'
+                                  : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                             }`}
                           >
                             {isVoided ? (
                               <Ban className="w-3 h-3" />
+                            ) : isUnpaid ? (
+                              <Clock className="w-3 h-3" />
                             ) : (
                               <CheckCircle2 className="w-3 h-3" />
                             )}
-                            <span>{inv.paymentStatus}</span>
+                            <span>{isUnpaid ? 'Unpaid' : inv.paymentStatus}</span>
                           </span>
                         </td>
                         <td className="py-3.5 px-5 text-right">
@@ -558,12 +616,16 @@ export function InvoiceListPage({ mode }: InvoiceListPageProps) {
                                 <Ban className="w-4 h-4" />
                               </button>
                             )}
-                            {canManageInvoices && isVoided && (
+                            {canManageInvoices && (isVoided || isUnpaid) && (
                               <button
                                 type="button"
                                 onClick={() => handleMarkPaid(inv)}
                                 className="px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold text-[11px] inline-flex items-center gap-1 cursor-pointer transition-colors"
-                                title="Restore Voided Invoice to Paid"
+                                title={
+                                  isUnpaid
+                                    ? 'Mark Unpaid Invoice as Paid'
+                                    : 'Restore Voided Invoice to Paid'
+                                }
                               >
                                 <CheckCircle2 className="w-3.5 h-3.5" />
                                 <span>Mark Paid</span>
