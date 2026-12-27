@@ -25,11 +25,14 @@ import { useAdminAuthStore } from '../../../store/adminAuthStore';
 import { AdminPageBanner } from '../../../components/layout/AdminPageBanner';
 import {
   SareePurchaseItem,
+  SareePurchaseType,
   SareePurchasePaymentMethod,
   SareePurchasePaymentStatus,
   SareePurchaseRecord,
   SareePurchaseSummary,
 } from '../../../types';
+
+const PURCHASE_TYPES: SareePurchaseType[] = ['Wholesale', 'Reseller'];
 
 const PAYMENT_METHODS: SareePurchasePaymentMethod[] = [
   'Cash',
@@ -82,6 +85,7 @@ export default function SareePurchasesPage() {
 
   // Filters
   const [searchQuery, setSearchQuery] = useState('');
+  const [typeFilter, setTypeFilter] = useState<'all' | SareePurchaseType>('all');
   const [statusFilter, setStatusFilter] = useState<'all' | SareePurchasePaymentStatus>('all');
   const [monthFilter, setMonthFilter] = useState('');
 
@@ -92,6 +96,7 @@ export default function SareePurchasesPage() {
 
   // Form Fields
   const [purchaseDate, setPurchaseDate] = useState<string>(getTodayLocalDate());
+  const [purchaseType, setPurchaseType] = useState<SareePurchaseType>('Wholesale');
   const [dealerName, setDealerName] = useState('');
   const [dealerPhone, setDealerPhone] = useState('');
   const [dealerLocation, setDealerLocation] = useState('');
@@ -137,10 +142,12 @@ export default function SareePurchasesPage() {
   const filteredPurchases = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return purchases.filter((p) => {
+      if (typeFilter !== 'all' && (p.purchaseType || 'Wholesale') !== typeFilter) return false;
       if (statusFilter !== 'all' && p.paymentStatus !== statusFilter) return false;
       if (!q) return true;
       return (
         p.dealerName.toLowerCase().includes(q) ||
+        (p.purchaseType || 'Wholesale').toLowerCase().includes(q) ||
         (p.dealerPhone && p.dealerPhone.toLowerCase().includes(q)) ||
         (p.dealerLocation && p.dealerLocation.toLowerCase().includes(q)) ||
         (p.billNumber && p.billNumber.toLowerCase().includes(q)) ||
@@ -148,7 +155,7 @@ export default function SareePurchasesPage() {
         (p.notes && p.notes.toLowerCase().includes(q))
       );
     });
-  }, [purchases, statusFilter, searchQuery]);
+  }, [purchases, typeFilter, statusFilter, searchQuery]);
 
   // Live Item & Total Computations
   const computedItems = useMemo<SareePurchaseItem[]>(() => {
@@ -191,6 +198,7 @@ export default function SareePurchasesPage() {
   const openCreateModal = () => {
     setEditingPurchase(null);
     setPurchaseDate(getTodayLocalDate());
+    setPurchaseType('Wholesale');
     setDealerName('');
     setDealerPhone('');
     setDealerLocation('');
@@ -209,6 +217,7 @@ export default function SareePurchasesPage() {
   const openEditModal = (rec: SareePurchaseRecord) => {
     setEditingPurchase(rec);
     setPurchaseDate(rec.purchaseDate || getTodayLocalDate());
+    setPurchaseType(rec.purchaseType || 'Wholesale');
     setDealerName(rec.dealerName);
     setDealerPhone(rec.dealerPhone || '');
     setDealerLocation(rec.dealerLocation || '');
@@ -283,6 +292,7 @@ export default function SareePurchasesPage() {
     try {
       const payload = {
         purchaseDate: purchaseDate || getTodayLocalDate(),
+        purchaseType,
         dealerName: dealerName.trim(),
         dealerPhone: dealerPhone.trim(),
         dealerLocation: dealerLocation.trim(),
@@ -354,6 +364,7 @@ export default function SareePurchasesPage() {
 
     const headers = [
       'Purchase Date',
+      'Purchase Type',
       'Dealer Name',
       'Dealer Phone',
       'Dealer City',
@@ -375,6 +386,7 @@ export default function SareePurchasesPage() {
     const rows = filteredPurchases.map((p) =>
       [
         escapeCsvCell(p.purchaseDate),
+        escapeCsvCell(p.purchaseType || 'Wholesale'),
         escapeCsvCell(p.dealerName),
         escapeCsvCell(p.dealerPhone || ''),
         escapeCsvCell(p.dealerLocation || ''),
@@ -515,7 +527,7 @@ export default function SareePurchasesPage() {
       {/* Filters Bar */}
       <div className="bg-white rounded-[22px] p-4 sm:p-5 border-[1.5px] border-[#E2BF71] shadow-[0_14px_34px_-8px_rgba(128,88,32,0.12)] space-y-3.5">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
-          <div className="md:col-span-6 relative">
+          <div className="md:col-span-4 relative">
             <Search className="w-4 h-4 text-[#720156] absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
@@ -524,6 +536,22 @@ export default function SareePurchasesPage() {
               placeholder="Search dealer name, dress / saree name, bill #, phone or city..."
               className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#FFFDF8] border border-[#DFBE76]/85 text-xs font-medium text-[#2B1726] placeholder-[#6F4B62]/65 focus:outline-none focus:ring-2 focus:ring-[#720156]/15 focus:border-[#720156]"
             />
+          </div>
+
+          <div className="md:col-span-2">
+            <select
+              value={typeFilter}
+              onChange={(e) => setTypeFilter(e.target.value as 'all' | SareePurchaseType)}
+              aria-label="Filter by purchase type"
+              className="w-full px-3 py-2.5 rounded-xl bg-[#FFFDF8] border border-[#DFBE76]/85 text-xs font-semibold text-[#4A0D3F] focus:outline-none focus:border-[#720156] cursor-pointer"
+            >
+              <option value="all">All Types</option>
+              {PURCHASE_TYPES.map((pt) => (
+                <option key={pt} value={pt}>
+                  {pt}
+                </option>
+              ))}
+            </select>
           </div>
 
           <div className="md:col-span-3 flex items-center gap-2">
@@ -618,9 +646,20 @@ export default function SareePurchasesPage() {
                     </td>
 
                     <td className="py-3.5 px-4">
-                      <p className="font-sans font-bold text-sm text-[#2B1726]">
-                        {rec.dealerName}
-                      </p>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <p className="font-sans font-bold text-sm text-[#2B1726]">
+                          {rec.dealerName}
+                        </p>
+                        <span
+                          className={`inline-flex items-center px-2 py-0.5 rounded-full text-[9.5px] font-bold uppercase tracking-wider border ${
+                            (rec.purchaseType || 'Wholesale') === 'Reseller'
+                              ? 'bg-[#F5EAFB] text-[#720156] border-[#D8B4E2]'
+                              : 'bg-[#FAF3E6] text-[#8A6020] border-[#E2BF71]'
+                          }`}
+                        >
+                          {rec.purchaseType || 'Wholesale'}
+                        </span>
+                      </div>
                       <div className="text-[11px] text-[#5B4152] space-x-2">
                         {rec.dealerPhone && <span>{rec.dealerPhone}</span>}
                         {rec.dealerLocation && (
@@ -768,7 +807,7 @@ export default function SareePurchasesPage() {
                 <p className="text-[10.5px] font-bold uppercase tracking-wider text-[#9A7228]">
                   Dealer &amp; Invoice Details
                 </p>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                <div className="grid grid-cols-1 sm:grid-cols-4 gap-3.5">
                   <div>
                     <label className="block font-sans font-bold text-[#2B1726] mb-1">
                       Purchase Date *
@@ -780,6 +819,22 @@ export default function SareePurchasesPage() {
                       onChange={(e) => setPurchaseDate(e.target.value)}
                       className="w-full px-3 py-2 rounded-xl bg-white border border-[#E2BF71]/80 font-medium text-[#2B1726] focus:outline-none focus:border-[#720156]"
                     />
+                  </div>
+                  <div>
+                    <label className="block font-sans font-bold text-[#2B1726] mb-1">
+                      Purchase Type *
+                    </label>
+                    <select
+                      value={purchaseType}
+                      onChange={(e) => setPurchaseType(e.target.value as SareePurchaseType)}
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-[#E2BF71]/80 font-semibold text-[#4A0D3F] focus:outline-none focus:border-[#720156] cursor-pointer"
+                    >
+                      {PURCHASE_TYPES.map((pt) => (
+                        <option key={pt} value={pt}>
+                          {pt}
+                        </option>
+                      ))}
+                    </select>
                   </div>
                   <div className="sm:col-span-2">
                     <label className="block font-sans font-bold text-[#2B1726] mb-1">
@@ -1117,7 +1172,7 @@ export default function SareePurchasesPage() {
             <div className="p-5 bg-gradient-to-r from-[#4A0D3F] via-[#720156] to-[#3D0231] text-white flex items-center justify-between border-b border-[#E2BF71]">
               <div>
                 <span className="text-[10px] font-bold uppercase tracking-widest text-[#FCE8A8]">
-                  Dealer Purchase Bill • {viewPurchase.purchaseDate}
+                  Dealer Purchase Bill • {viewPurchase.purchaseDate} • {viewPurchase.purchaseType || 'Wholesale'}
                 </span>
                 <h3 className="font-serif text-lg font-bold text-white mt-0.5">
                   {viewPurchase.dealerName}

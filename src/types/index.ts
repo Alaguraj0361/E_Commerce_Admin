@@ -367,6 +367,8 @@ export type SareePurchasePaymentMethod =
   | 'Bank Transfer'
   | 'Credit';
 
+export type SareePurchaseType = 'Wholesale' | 'Reseller';
+
 export type SareePurchasePaymentStatus = 'Paid' | 'Partial' | 'Pending';
 
 export interface SareePurchaseItem {
@@ -379,6 +381,7 @@ export interface SareePurchaseItem {
 export interface SareePurchaseRecord {
   _id: string;
   purchaseDate: string;
+  purchaseType?: SareePurchaseType;
   dealerName: string;
   dealerPhone?: string;
   dealerLocation?: string;
