@@ -91,14 +91,14 @@ export default function AdminProfitCostingPage() {
         )
           .map((order: ProfitReportOrder) => {
             if (order.channel !== 'pos') return order;
-            const productItems = (order.items || []).filter(
-              (it) => it.itemType === 'product'
+            const readymadeItems = (order.items || []).filter(
+              (it) => it.itemType !== 'stitching'
             );
-            if (productItems.length === 0) return null;
-            if (productItems.length === (order.items || []).length) return order;
+            if (readymadeItems.length === 0) return null;
+            if (readymadeItems.length === (order.items || []).length) return order;
 
             const grossSaleAmount = round2(
-              productItems.reduce((sum, it) => sum + (Number(it.lineSaleTotal) || 0), 0)
+              readymadeItems.reduce((sum, it) => sum + (Number(it.lineSaleTotal) || 0), 0)
             );
             const discountAmount =
               order.grossSaleAmount > 0
@@ -106,7 +106,7 @@ export default function AdminProfitCostingPage() {
                 : 0;
             const netSaleAmount = round2(Math.max(0, grossSaleAmount - discountAmount));
             const totalPurchaseCost = round2(
-              productItems.reduce((sum, it) => sum + (Number(it.linePurchaseCost) || 0), 0)
+              readymadeItems.reduce((sum, it) => sum + (Number(it.linePurchaseCost) || 0), 0)
             );
             const profit = order.isCancelled
               ? 0
@@ -118,15 +118,15 @@ export default function AdminProfitCostingPage() {
 
             return {
               ...order,
-              items: productItems,
-              itemsCount: productItems.reduce((sum, it) => sum + (Number(it.quantity) || 1), 0),
+              items: readymadeItems,
+              itemsCount: readymadeItems.reduce((sum, it) => sum + (Number(it.quantity) || 1), 0),
               grossSaleAmount,
               discountAmount,
               netSaleAmount,
               totalPurchaseCost,
               profit,
               marginPercent,
-              hasMissingCost: productItems.some((it) => it.costMissing),
+              hasMissingCost: readymadeItems.some((it) => it.costMissing),
             };
           })
           .filter((o: ProfitReportOrder | null): o is ProfitReportOrder => o !== null);
