@@ -92,7 +92,7 @@ export default function AdminProfitCostingPage() {
           .map((order: ProfitReportOrder) => {
             if (order.channel !== 'pos') return order;
             const productItems = (order.items || []).filter(
-              (it) => it.itemType === 'product'
+              (it) => it.itemType === 'product' || it.itemType === 'custom'
             );
             if (productItems.length === 0) return null;
             if (productItems.length === (order.items || []).length) return order;
