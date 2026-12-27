@@ -44,6 +44,7 @@ import {
   BillingSummary,
   Product,
   ProductVariant,
+  SareePurchaseRecord,
   StitchingDispatchOrder,
 } from '../../types';
 
@@ -88,6 +89,8 @@ export default function BillingPOSPage() {
   // Data States
   const [products, setProducts] = useState<Product[]>([]);
   const [isLoadingProducts, setIsLoadingProducts] = useState(true);
+  const [resellerPurchases, setResellerPurchases] = useState<SareePurchaseRecord[]>([]);
+  const [isLoadingResellerPurchases, setIsLoadingResellerPurchases] = useState(false);
   const [invoices, setInvoices] = useState<BillInvoice[]>([]);
   const [summary, setSummary] = useState<BillingSummary>({
     todayTotal: 0,
@@ -107,8 +110,16 @@ export default function BillingPOSPage() {
   const [newServiceRate, setNewServiceRate] = useState<string>('');
   const [isSavingService, setIsSavingService] = useState(false);
   const [customWalkInRows, setCustomWalkInRows] = useState<
-    Array<{ id: string; name: string; quantity: number; unitPrice: string }>
-  >([{ id: 'walkin-1', name: '', quantity: 1, unitPrice: '' }]);
+    Array<{
+      id: string;
+      resellerKey: string;
+      resellerCost?: number;
+      resellerMeta?: string;
+      name: string;
+      quantity: number;
+      unitPrice: string;
+    }>
+  >([{ id: 'walkin-1', resellerKey: '', name: '', quantity: 1, unitPrice: '' }]);
 
   // Active Bill State
   const [cartItems, setCartItems] = useState<BillItem[]>([]);
@@ -198,12 +209,55 @@ export default function BillingPOSPage() {
     }
   }, []);
 
+  const fetchResellerPurchases = useCallback(async () => {
+    try {
+      setIsLoadingResellerPurchases(true);
+      const res = await api.get('/expenses/saree-purchases?purchaseType=Reseller');
+      if (res.data?.success && res.data.data?.purchases) {
+        const onlyReseller = (res.data.data.purchases as SareePurchaseRecord[]).filter(
+          (p) => p.purchaseType === 'Reseller'
+        );
+        setResellerPurchases(onlyReseller);
+      }
+    } catch {
+      // Non-blocking: manual walk-in entry remains fully usable
+    } finally {
+      setIsLoadingResellerPurchases(false);
+    }
+  }, []);
+
+  const resellerProductOptions = useMemo(() => {
+    const list: Array<{
+      key: string;
+      sareeName: string;
+      unitPrice: number;
+      quantity: number;
+      dealerName: string;
+      purchaseDate: string;
+    }> = [];
+    for (const rec of resellerPurchases) {
+      (rec.items || []).forEach((it, itemIdx) => {
+        if (!it.sareeName?.trim()) return;
+        list.push({
+          key: `${rec._id}::${itemIdx}`,
+          sareeName: it.sareeName.trim(),
+          unitPrice: Number(it.unitPrice) || 0,
+          quantity: Number(it.quantity) || 1,
+          dealerName: rec.dealerName,
+          purchaseDate: rec.purchaseDate,
+        });
+      });
+    }
+    return list;
+  }, [resellerPurchases]);
+
   useEffect(() => {
     fetchProducts();
     fetchInvoices();
     fetchStitchingCategories();
     fetchDispatchOrders();
-  }, [fetchProducts, fetchInvoices, fetchStitchingCategories, fetchDispatchOrders]);
+    fetchResellerPurchases();
+  }, [fetchProducts, fetchInvoices, fetchStitchingCategories, fetchDispatchOrders, fetchResellerPurchases]);
 
   // Dispatched stitching orders ready for POS billing (unbilled)
   const dispatchedStitchingOrders = useMemo(() => {
@@ -476,8 +530,44 @@ export default function BillingPOSPage() {
   const addCustomWalkInRow = () => {
     setCustomWalkInRows((prev) => [
       ...prev,
-      { id: `walkin-${Date.now()}-${prev.length + 1}`, name: '', quantity: 1, unitPrice: '' },
+      {
+        id: `walkin-${Date.now()}-${prev.length + 1}`,
+        resellerKey: '',
+        name: '',
+        quantity: 1,
+        unitPrice: '',
+      },
     ]);
+  };
+
+  const handleSelectResellerProduct = (rowId: string, selectedKey: string) => {
+    if (!selectedKey) {
+      setCustomWalkInRows((prev) =>
+        prev.map((row) =>
+          row.id === rowId
+            ? { ...row, resellerKey: '', resellerCost: undefined, resellerMeta: undefined }
+            : row
+        )
+      );
+      return;
+    }
+
+    const matched = resellerProductOptions.find((opt) => opt.key === selectedKey);
+    if (!matched) return;
+
+    setCustomWalkInRows((prev) =>
+      prev.map((row) =>
+        row.id === rowId
+          ? {
+              ...row,
+              resellerKey: selectedKey,
+              resellerCost: matched.unitPrice,
+              resellerMeta: `${matched.dealerName} • ${matched.purchaseDate} • Bought Qty: ${matched.quantity}`,
+              name: matched.sareeName,
+            }
+          : row
+      )
+    );
   };
 
   const updateCustomWalkInRow = (
@@ -516,7 +606,9 @@ export default function BillingPOSPage() {
       };
     });
     setCartItems((prev) => [...prev, ...newBillItems]);
-    setCustomWalkInRows([{ id: `walkin-${Date.now()}`, name: '', quantity: 1, unitPrice: '' }]);
+    setCustomWalkInRows([
+      { id: `walkin-${Date.now()}`, resellerKey: '', name: '', quantity: 1, unitPrice: '' },
+    ]);
     toast.success(
       newBillItems.length === 1
         ? 'Custom item added to bill'
@@ -1533,6 +1625,65 @@ export default function BillingPOSPage() {
                                 </button>
                               )}
                             </div>
+                          </div>
+
+                          {/* Reseller Purchased Product Selector */}
+                          <div>
+                            <div className="flex items-center justify-between gap-2 mb-1">
+                              <label className="block font-sans font-bold text-[11px] text-[#720156]">
+                                Select Reseller Purchased Product ({resellerProductOptions.length})
+                              </label>
+                              <button
+                                type="button"
+                                onClick={fetchResellerPurchases}
+                                disabled={isLoadingResellerPurchases}
+                                className="text-[10.5px] font-bold text-[#9A7228] hover:text-[#720156] cursor-pointer disabled:opacity-50"
+                              >
+                                {isLoadingResellerPurchases ? 'Refreshing...' : '↻ Refresh List'}
+                              </button>
+                            </div>
+                            <select
+                              value={row.resellerKey}
+                              onChange={(e) =>
+                                handleSelectResellerProduct(row.id, e.target.value)
+                              }
+                              className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF3E6]/60 border border-[#E2BF71] text-xs font-semibold text-[#4A0D3F] focus:outline-none focus:border-[#720156] cursor-pointer"
+                            >
+                              <option value="">
+                                {resellerProductOptions.length > 0
+                                  ? '-- Select Reseller Product (or type manually below) --'
+                                  : '-- No Reseller purchases recorded yet --'}
+                              </option>
+                              {resellerProductOptions.map((opt) => (
+                                <option key={opt.key} value={opt.key}>
+                                  {opt.sareeName} — Cost: ₹{opt.unitPrice} (Qty: {opt.quantity} •{' '}
+                                  {opt.dealerName} • {opt.purchaseDate})
+                                </option>
+                              ))}
+                            </select>
+                            {row.resellerCost !== undefined && (
+                              <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-[#F5EAFB]/75 border border-[#D8B4E2] text-[10.5px]">
+                                <span className="text-[#4A0D3F] font-semibold">
+                                  Reseller Cost:{' '}
+                                  <strong className="text-[#720156]">
+                                    {formatCurrency(row.resellerCost)}
+                                  </strong>
+                                  {row.resellerMeta ? ` • ${row.resellerMeta}` : ''}
+                                </span>
+                                {rowPrice > 0 && (
+                                  <span
+                                    className={`font-bold ${
+                                      rowPrice >= row.resellerCost
+                                        ? 'text-emerald-700'
+                                        : 'text-rose-700'
+                                    }`}
+                                  >
+                                    {rowPrice >= row.resellerCost ? 'Est. Profit: +' : 'Loss: '}
+                                    {formatCurrency((rowPrice - row.resellerCost) * rowQty)}
+                                  </span>
+                                )}
+                              </div>
+                            )}
                           </div>
 
                           <div>
