@@ -76,6 +76,12 @@ export function InvoiceListPage({ mode }: InvoiceListPageProps) {
   const [fromDate, setFromDate] = useState('');
   const [toDate, setToDate] = useState('');
   const [activeInvoice, setActiveInvoice] = useState<BillInvoice | null>(null);
+  const [statusActionTarget, setStatusActionTarget] = useState<{
+    type: 'paid' | 'void';
+    invoice: BillInvoice;
+  } | null>(null);
+  const [confirmPaymentMethod, setConfirmPaymentMethod] = useState<BillPaymentMethod>('Cash');
+  const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<BillInvoice | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
@@ -195,27 +201,40 @@ export function InvoiceListPage({ mode }: InvoiceListPageProps) {
     return Math.round(sum * 100) / 100;
   }, [filteredInvoices]);
 
-  const handleVoidInvoice = async (inv: BillInvoice) => {
-    try {
-      const res = await api.patch(`/billing/invoices/${inv._id}/void`);
-      if (res.data?.success) {
-        toast.success(`Invoice ${inv.invoiceNumber} voided`);
-        await fetchInvoices();
-      }
-    } catch (error: any) {
-      toast.error(error?.customMessage || 'Could not void invoice');
-    }
+  const openStatusConfirm = (type: 'paid' | 'void', inv: BillInvoice) => {
+    setConfirmPaymentMethod(inv.paymentMethod || 'Cash');
+    setStatusActionTarget({ type, invoice: inv });
   };
 
-  const handleMarkPaid = async (inv: BillInvoice) => {
+  const handleConfirmStatusAction = async () => {
+    if (!statusActionTarget) return;
+    const { type, invoice } = statusActionTarget;
+    setIsUpdatingStatus(true);
     try {
-      const res = await api.patch(`/billing/invoices/${inv._id}/paid`);
-      if (res.data?.success) {
-        toast.success(`Invoice ${inv.invoiceNumber} marked as Paid`);
-        await fetchInvoices();
+      if (type === 'void') {
+        const res = await api.patch(`/billing/invoices/${invoice._id}/void`);
+        if (res.data?.success) {
+          toast.success(`Invoice ${invoice.invoiceNumber} voided`);
+          setStatusActionTarget(null);
+          await fetchInvoices();
+        }
+      } else {
+        const res = await api.patch(`/billing/invoices/${invoice._id}/paid`, {
+          paymentMethod: confirmPaymentMethod,
+        });
+        if (res.data?.success) {
+          toast.success(`Invoice ${invoice.invoiceNumber} marked as Paid (${confirmPaymentMethod})`);
+          setStatusActionTarget(null);
+          await fetchInvoices();
+        }
       }
     } catch (error: any) {
-      toast.error(error?.customMessage || 'Could not mark invoice as paid');
+      toast.error(
+        error?.customMessage ||
+          (type === 'void' ? 'Could not void invoice' : 'Could not mark invoice as paid')
+      );
+    } finally {
+      setIsUpdatingStatus(false);
     }
   };
 
@@ -609,7 +628,7 @@ export function InvoiceListPage({ mode }: InvoiceListPageProps) {
                             {canManageInvoices && !isVoided && (
                               <button
                                 type="button"
-                                onClick={() => handleVoidInvoice(inv)}
+                                onClick={() => openStatusConfirm('void', inv)}
                                 className="p-1.5 rounded-xl text-amber-700 hover:bg-amber-50 cursor-pointer"
                                 title="Void Invoice"
                               >
@@ -619,7 +638,7 @@ export function InvoiceListPage({ mode }: InvoiceListPageProps) {
                             {canManageInvoices && (isVoided || isUnpaid) && (
                               <button
                                 type="button"
-                                onClick={() => handleMarkPaid(inv)}
+                                onClick={() => openStatusConfirm('paid', inv)}
                                 className="px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold text-[11px] inline-flex items-center gap-1 cursor-pointer transition-colors"
                                 title={
                                   isUnpaid
@@ -655,6 +674,107 @@ export function InvoiceListPage({ mode }: InvoiceListPageProps) {
 
       {/* Printable Invoice Modal */}
       <PrintableInvoiceModal invoice={activeInvoice} onClose={() => setActiveInvoice(null)} />
+
+      {/* Mark Paid / Void Invoice Confirmation Modal */}
+      {statusActionTarget && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 print:hidden">
+          <div className="bg-[#FFFDF9] rounded-3xl border-2 border-[#E2BF71] p-6 max-w-sm w-full space-y-4 shadow-2xl">
+            <div className="flex items-start gap-3">
+              <div
+                className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 border ${
+                  statusActionTarget.type === 'paid'
+                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                    : 'bg-amber-50 text-amber-700 border-amber-200'
+                }`}
+              >
+                {statusActionTarget.type === 'paid' ? (
+                  <CheckCircle2 className="w-5 h-5" />
+                ) : (
+                  <Ban className="w-5 h-5" />
+                )}
+              </div>
+              <div>
+                <h3 className="font-serif font-bold text-base text-[#2B1726]">
+                  {statusActionTarget.type === 'paid'
+                    ? `Mark ${statusActionTarget.invoice.invoiceNumber} as Paid?`
+                    : `Void Invoice ${statusActionTarget.invoice.invoiceNumber}?`}
+                </h3>
+                <p className="text-xs text-[#5B4152] mt-1 leading-relaxed">
+                  {statusActionTarget.type === 'paid' ? (
+                    <>
+                      Confirm payment received from{' '}
+                      <strong>{statusActionTarget.invoice.customerName}</strong> for{' '}
+                      <strong className="text-[#4A0D3F]">
+                        {formatCurrency(statusActionTarget.invoice.grandTotal)}
+                      </strong>
+                      .
+                    </>
+                  ) : (
+                    <>
+                      Are you sure you want to void the invoice for{' '}
+                      <strong>{statusActionTarget.invoice.customerName}</strong> (
+                      <strong className="text-[#4A0D3F]">
+                        {formatCurrency(statusActionTarget.invoice.grandTotal)}
+                      </strong>
+                      )? Linked product/reseller stock will be restored.
+                    </>
+                  )}
+                </p>
+              </div>
+            </div>
+
+            {statusActionTarget.type === 'paid' && (
+              <div className="space-y-1.5 pt-1">
+                <label className="block text-[10.5px] font-bold uppercase tracking-wider text-[#720156]">
+                  Payment Mode Received
+                </label>
+                <div className="grid grid-cols-4 gap-1.5">
+                  {(['Cash', 'UPI', 'Card', 'Split'] as const).map((pm) => (
+                    <button
+                      key={pm}
+                      type="button"
+                      onClick={() => setConfirmPaymentMethod(pm)}
+                      className={`py-1.5 px-2 rounded-xl text-[11px] font-bold border transition-all cursor-pointer ${
+                        confirmPaymentMethod === pm
+                          ? 'bg-gradient-to-b from-[#7B0A60] to-[#4A0238] text-[#FCE8A8] border-[#E7C065]'
+                          : 'bg-white text-[#4A0D3F] border-[#E2BF71]/80 hover:border-[#720156]'
+                      }`}
+                    >
+                      {pm}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className="flex justify-end gap-2.5 pt-2">
+              <button
+                type="button"
+                disabled={isUpdatingStatus}
+                onClick={() => setStatusActionTarget(null)}
+                className="px-4 py-2 rounded-xl border border-[#E2BF71] text-xs font-semibold text-[#4A0D3F] hover:bg-[#FAF3E6] cursor-pointer disabled:opacity-60"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={isUpdatingStatus}
+                onClick={handleConfirmStatusAction}
+                className={`px-4 py-2 rounded-xl text-white text-xs font-bold cursor-pointer disabled:opacity-60 inline-flex items-center gap-1.5 ${
+                  statusActionTarget.type === 'paid'
+                    ? 'bg-emerald-700 hover:bg-emerald-800'
+                    : 'bg-amber-600 hover:bg-amber-700'
+                }`}
+              >
+                {isUpdatingStatus && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                <span>
+                  {statusActionTarget.type === 'paid' ? 'Confirm Paid' : 'Confirm Void'}
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Delete Confirmation Modal */}
       {deleteTarget && (
