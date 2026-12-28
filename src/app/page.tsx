@@ -24,7 +24,9 @@ import {
   Layers,
   CheckCircle2,
   AlertCircle,
+  Mail,
 } from 'lucide-react';
+import { toast } from 'sonner';
 import { api } from '../lib/api';
 import { useAdminAuthStore } from '../store/adminAuthStore';
 import { formatCurrency } from '../lib/utils';
@@ -40,8 +42,29 @@ export default function AdminDashboardPage() {
   const [analytics, setAnalytics] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [isTestingMail, setIsTestingMail] = useState(false);
   const [labelOrder, setLabelOrder] = useState<any>(null);
   const [isLabelModalOpen, setIsLabelModalOpen] = useState(false);
+
+  const handleTestLiveMail = async () => {
+    setIsTestingMail(true);
+    try {
+      const res = await api.post('/admin/mail-test', {});
+      if (res.data?.success) {
+        toast.success(res.data.message || 'Live test email sent!');
+      } else {
+        toast.error(res.data?.message || 'Live mail test failed');
+      }
+    } catch (error: any) {
+      toast.error(
+        error?.response?.data?.message ||
+          error?.customMessage ||
+          'Mail test failed — check Render BREVO_API_KEY'
+      );
+    } finally {
+      setIsTestingMail(false);
+    }
+  };
 
   const fetchAnalytics = useCallback(async (silent = false) => {
     try {
@@ -193,6 +216,16 @@ export default function AdminDashboardPage() {
         subtitle="One-glance summary of Online Orders, POS Product & Stitching Billing, Unpaid Receivables, Stitching Studio Pipeline, Stock, and Shop Expenses."
         actions={
           <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={handleTestLiveMail}
+              disabled={isTestingMail}
+              className="px-4 py-2.5 rounded-full bg-white/10 hover:bg-white/20 text-[#FCE8A8] border border-[#E2BF71]/70 text-xs font-bold inline-flex items-center gap-1.5 backdrop-blur-sm transition-all cursor-pointer disabled:opacity-60"
+              title="Send a live production test email from Render to nalmarafashion@gmail.com"
+            >
+              <Mail className={`w-3.5 h-3.5 ${isTestingMail ? 'animate-pulse' : ''}`} />
+              <span>{isTestingMail ? 'Testing Mail...' : 'Test Mail'}</span>
+            </button>
             <button
               type="button"
               onClick={() => fetchAnalytics(true)}
