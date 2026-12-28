@@ -59,7 +59,7 @@ export default function AdminDashboardPage() {
       toast.error(
         error?.response?.data?.message ||
           error?.customMessage ||
-          'Mail test failed — check Render BREVO_API_KEY'
+          'SMTP mail test failed — check SMTP environment variables'
       );
     } finally {
       setIsTestingMail(false);
