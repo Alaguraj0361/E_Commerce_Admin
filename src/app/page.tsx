@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
   IndianRupee,
@@ -17,8 +17,13 @@ import {
   Scissors,
   Wallet,
   PackagePlus,
+  Receipt,
+  RefreshCw,
+  Banknote,
+  Smartphone,
+  Layers,
+  CheckCircle2,
   AlertCircle,
-  ReceiptText,
 } from 'lucide-react';
 import { api } from '../lib/api';
 import { useAdminAuthStore } from '../store/adminAuthStore';
@@ -26,7 +31,7 @@ import { formatCurrency } from '../lib/utils';
 import { ShippingLabelModal } from '../components/ui/ShippingLabelModal';
 import { PremiumLoader } from '../components/ui/PremiumLoader';
 import { AdminPageBanner } from '../components/layout/AdminPageBanner';
-import type { ExpenseItem, SareePurchaseRecord } from '../types';
+import type { BillInvoice, ExpenseItem, SareePurchaseRecord } from '../types';
 
 const round2 = (value: number): number => Math.round((value + Number.EPSILON) * 100) / 100;
 
@@ -34,124 +39,101 @@ export default function AdminDashboardPage() {
   const { isAuthenticated, isLoading: authLoading } = useAdminAuthStore();
   const [analytics, setAnalytics] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const [labelOrder, setLabelOrder] = useState<any>(null);
   const [isLabelModalOpen, setIsLabelModalOpen] = useState(false);
 
+  const fetchAnalytics = useCallback(async (silent = false) => {
+    try {
+      if (silent) setIsRefreshing(true);
+      else setIsLoading(true);
+      const res = await api.get('/admin/analytics');
+      if (res.data?.success && res.data.data) {
+        setAnalytics(res.data.data);
+      }
+    } catch (error) {
+      console.error('Failed to load admin analytics:', error);
+    } finally {
+      setIsLoading(false);
+      setIsRefreshing(false);
+    }
+  }, []);
+
   useEffect(() => {
     if (authLoading || !isAuthenticated) return;
-    const fetchAnalytics = async () => {
-      try {
-        setIsLoading(true);
-        const res = await api.get('/admin/analytics');
-        let data: any = res.data?.success && res.data.data ? res.data.data : null;
-
-        // Graceful fallback if deployed backend hasn't updated /admin/analytics yet
-        if (data && data.metrics?.totalExpenses === undefined) {
-          const [expRes, purRes] = await Promise.allSettled([
-            api.get('/expenses'),
-            api.get('/expenses/saree-purchases'),
-          ]);
-
-          const expPayload =
-            expRes.status === 'fulfilled' && expRes.value.data?.success
-              ? expRes.value.data.data
-              : null;
-          const purPayload =
-            purRes.status === 'fulfilled' && purRes.value.data?.success
-              ? purRes.value.data.data
-              : null;
-
-          const expensesList: ExpenseItem[] = Array.isArray(expPayload?.expenses)
-            ? expPayload.expenses
-            : [];
-          const purchasesList: SareePurchaseRecord[] = Array.isArray(purPayload?.purchases)
-            ? purPayload.purchases
-            : [];
-
-          const todayStr = new Date().toISOString().slice(0, 10);
-          const otherExpensesTotal = Number(expPayload?.summary?.allTimeTotal) || 0;
-          const otherExpensesMonth = Number(expPayload?.summary?.thisMonthTotal) || 0;
-          const otherExpensesToday = Number(expPayload?.summary?.todayTotal) || 0;
-
-          const dressPurchaseTotal = Number(purPayload?.summary?.allTimeTotal) || 0;
-          const dressPurchaseMonth = Number(purPayload?.summary?.thisMonthTotal) || 0;
-          const dressPurchaseToday = purchasesList
-            .filter((p) => p.purchaseDate === todayStr)
-            .reduce((sum, p) => sum + (Number(p.totalAmount) || 0), 0);
-
-          const totalExpenses = round2(otherExpensesTotal + dressPurchaseTotal);
-          const thisMonthExpenses = round2(otherExpensesMonth + dressPurchaseMonth);
-          const todayExpenses = round2(otherExpensesToday + dressPurchaseToday);
-          const totalRevenue = Number(data.metrics?.totalRevenue) || 0;
-
-          const mergedChart = Array.isArray(data.salesChart)
-            ? data.salesChart.map((day: any) => {
-                const dateStr = day.date;
-                const dExp = expensesList
-                  .filter((e) => e.expenseDate === dateStr)
-                  .reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
-                const dPur = purchasesList
-                  .filter((p) => p.purchaseDate === dateStr)
-                  .reduce((sum, p) => sum + (Number(p.totalAmount) || 0), 0);
-                return {
-                  ...day,
-                  expenses: round2(dExp + dPur),
-                };
-              })
-            : [];
-
-          data = {
-            ...data,
-            metrics: {
-              ...data.metrics,
-              totalExpenses,
-              thisMonthExpenses,
-              todayExpenses,
-              otherExpensesTotal: round2(otherExpensesTotal),
-              otherExpensesMonth: round2(otherExpensesMonth),
-              dressPurchaseTotal: round2(dressPurchaseTotal),
-              dressPurchaseMonth: round2(dressPurchaseMonth),
-              dealerBalanceDue: round2(Number(purPayload?.summary?.totalBalanceDue) || 0),
-              totalPurchasedPieces: Number(purPayload?.summary?.totalSareesCount) || 0,
-              netCashFlow: round2(totalRevenue - totalExpenses),
-            },
-            salesChart: mergedChart,
-            recentExpenses: expensesList.slice(0, 5),
-            recentDressPurchases: purchasesList.slice(0, 5),
-          };
-        }
-
-        if (data) {
-          setAnalytics(data);
-        }
-      } catch (error) {
-        console.error('Failed to load admin analytics:', error);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchAnalytics();
-  }, [authLoading, isAuthenticated]);
+    fetchAnalytics(false);
+  }, [authLoading, isAuthenticated, fetchAnalytics]);
 
   if (isLoading) {
     return (
       <div className="min-h-[70vh] flex items-center justify-center p-6">
         <PremiumLoader
-          title="Loading Executive Operations Dashboard..."
-          subtitle="Compiling real-time revenue analytics, boutique expenses, order pipelines and sales performance..."
+          title="Loading Nalmara Executive Report..."
+          subtitle="Compiling Online Orders, POS Product & Stitching Billing, Stitching Studio, Stock & Expenses..."
         />
       </div>
     );
   }
 
-  const metrics = {
+  const m = {
+    // Combined Business
     totalRevenue: 0,
+    combinedRevenueTotal: 0,
+    combinedRevenueMonth: 0,
+    combinedRevenueToday: 0,
+    netCashFlow: 0,
+    thisMonthNetCashFlow: 0,
+    todayNetCashFlow: 0,
+
+    // Online
+    onlineRevenueTotal: 0,
+    onlineRevenueMonth: 0,
+    onlineRevenueToday: 0,
+    onlineOrdersMonth: 0,
+    onlineOrdersToday: 0,
     totalOrders: 0,
+    pendingOrders: 0,
+
+    // POS
+    posPaidTotal: 0,
+    posPaidMonth: 0,
+    posPaidToday: 0,
+    posProductPaidTotal: 0,
+    posProductPaidMonth: 0,
+    posProductPaidToday: 0,
+    posProductUnpaidTotal: 0,
+    posProductUnpaidCount: 0,
+    posProductCount: 0,
+    posStitchingPaidTotal: 0,
+    posStitchingPaidMonth: 0,
+    posStitchingPaidToday: 0,
+    posStitchingUnpaidTotal: 0,
+    posStitchingUnpaidCount: 0,
+    posStitchingCount: 0,
+    posUnpaidTotal: 0,
+    posUnpaidCount: 0,
+    posUnpaidMonth: 0,
+    posCashToday: 0,
+    posDigitalToday: 0,
+
+    // Stitching Studio
+    stitchingActiveJobs: 0,
+    stitchingDueToday: 0,
+    stitchingOverdue: 0,
+    stitchingReadyOrDispatched: 0,
+    stitchingAdvanceTotal: 0,
+    stitchingBalanceDue: 0,
+
+    // Inventory & Customers
     totalCustomers: 0,
     totalProducts: 0,
-    pendingOrders: 0,
     lowStockCount: 0,
+    outOfStockCount: 0,
+    resellerBoughtPieces: 0,
+    resellerSoldPieces: 0,
+    resellerInStockPieces: 0,
+
+    // Expenses & Payables
     totalExpenses: 0,
     thisMonthExpenses: 0,
     todayExpenses: 0,
@@ -159,15 +141,25 @@ export default function AdminDashboardPage() {
     otherExpensesMonth: 0,
     dressPurchaseTotal: 0,
     dressPurchaseMonth: 0,
+    wholesalePurchaseTotal: 0,
+    resellerPurchaseTotal: 0,
     dealerBalanceDue: 0,
+    tailorCostTotal: 0,
+    tailorCostMonth: 0,
+    tailorBalanceDue: 0,
+    totalPayables: 0,
     totalPurchasedPieces: 0,
-    netCashFlow: 0,
     ...(analytics?.metrics || {}),
   };
 
   const salesChart = Array.isArray(analytics?.salesChart) ? analytics.salesChart : [];
   const recentOrders = Array.isArray(analytics?.recentOrders) ? analytics.recentOrders : [];
-  const lowStockProducts = Array.isArray(analytics?.lowStockProducts) ? analytics.lowStockProducts : [];
+  const recentBills: BillInvoice[] = Array.isArray(analytics?.recentBills)
+    ? analytics.recentBills
+    : [];
+  const lowStockProducts = Array.isArray(analytics?.lowStockProducts)
+    ? analytics.lowStockProducts
+    : [];
   const recentExpenses: ExpenseItem[] = Array.isArray(analytics?.recentExpenses)
     ? analytics.recentExpenses
     : [];
@@ -177,714 +169,932 @@ export default function AdminDashboardPage() {
     ? analytics.recentDressPurchases
     : [];
 
-  const netCashFlow =
-    typeof metrics.netCashFlow === 'number'
-      ? metrics.netCashFlow
-      : round2((metrics.totalRevenue || 0) - (metrics.totalExpenses || 0));
-
-  const cashFlowVolume = Math.max((metrics.totalRevenue || 0) + (metrics.totalExpenses || 0), 1);
-  const revenueSharePct = Math.round(((metrics.totalRevenue || 0) / cashFlowVolume) * 100);
-  const expenseSharePct = 100 - revenueSharePct;
-
-  const statCards: {
-    title: string;
-    value: string | number;
-    subtext?: string;
-    href?: string;
-    icon: React.ComponentType<{ className?: string }>;
-    color: string;
-    bg: string;
-  }[] = [
-    {
-      title: 'Net Revenue',
-      value: formatCurrency(metrics.totalRevenue || 0),
-      subtext: 'Paid storefront sales',
-      href: '/orders',
-      icon: IndianRupee,
-      color: 'text-emerald-700',
-      bg: 'bg-emerald-50 border-emerald-200',
-    },
-    {
-      title: 'Total Expenses',
-      value: formatCurrency(metrics.totalExpenses || 0),
-      subtext: `Dress ${formatCurrency(metrics.dressPurchaseTotal || 0)} • Other ${formatCurrency(
-        metrics.otherExpensesTotal || 0
-      )}`,
-      href: '/expenses',
-      icon: Wallet,
-      color: 'text-rose-700',
-      bg: 'bg-rose-50 border-rose-200',
-    },
-    {
-      title: 'This Month Expenses',
-      value: formatCurrency(metrics.thisMonthExpenses || 0),
-      subtext: `Today outflow: ${formatCurrency(metrics.todayExpenses || 0)}`,
-      href: '/expenses',
-      icon: TrendingDown,
-      color: 'text-[#720156]',
-      bg: 'bg-[#FDF4FA] border-[#E2BF71]/70',
-    },
-    {
-      title: 'Total Transactions',
-      value: metrics.totalOrders,
-      subtext: 'Cumulative orders',
-      href: '/orders',
-      icon: Package,
-      color: 'text-[#9B6D1B]',
-      bg: 'bg-[#FAF3E6] border-[#E2BF71]/70',
-    },
-    {
-      title: 'Client Database',
-      value: metrics.totalCustomers,
-      subtext: 'Registered patrons',
-      href: '/customers',
-      icon: Users,
-      color: 'text-[#720156]',
-      bg: 'bg-[#FDF4FA] border-[#E2BF71]/70',
-    },
-    {
-      title: 'Active Products',
-      value: metrics.totalProducts,
-      subtext: 'Live catalog items',
-      href: '/products',
-      icon: ShoppingBag,
-      color: 'text-[#4A0D3F]',
-      bg: 'bg-[#FAF3E6] border-[#E2BF71]/70',
-    },
-    {
-      title: 'Pending Dispatch',
-      value: metrics.pendingOrders,
-      subtext: 'Awaiting fulfillment',
-      href: '/orders',
-      icon: Clock,
-      color: 'text-amber-700',
-      bg: 'bg-amber-50 border-amber-200',
-    },
-    {
-      title: 'Low Stock Alerts',
-      value: metrics.lowStockCount,
-      subtext: 'Stock 5 or below',
-      href: '/products',
-      icon: AlertTriangle,
-      color: 'text-rose-700',
-      bg: 'bg-rose-50 border-rose-200',
-    },
-  ];
-
   const maxChartVal = Math.max(
     ...salesChart.map((d: any) => Math.max(Number(d.sales) || 0, Number(d.expenses) || 0)),
     100
   );
 
+  const monthLabel = new Date().toLocaleDateString('en-IN', {
+    month: 'long',
+    year: 'numeric',
+  });
+
+  const isStitchingBill = (b: BillInvoice) =>
+    Boolean(b.stitchingOrderId || b.stitchingOrderNumber) ||
+    Boolean(b.items?.some((it) => it.itemType === 'stitching'));
+
   return (
-    <div className="space-y-8">
-      {/* Royal Plum Velvet Command Banner */}
+    <div className="space-y-7 pb-12 text-[#2B1726]">
+      {/* Executive Command Banner */}
       <AdminPageBanner
-        badge="Nalmara Fashion • Executive Suite"
-        title="Royal Operations"
-        titleHighlight="Command"
-        subtitle="Real-time boutique revenue, wholesale dress purchases, shop expenses, storefront alerts, and bespoke tailoring workflows."
+        badge={`Nalmara Fashion • Complete System Report (${monthLabel})`}
+        title="Executive Business"
+        titleHighlight="Report"
+        subtitle="One-glance summary of Online Orders, POS Product & Stitching Billing, Unpaid Receivables, Stitching Studio Pipeline, Stock, and Shop Expenses."
         actions={
-          <>
-            <Link
-              href="/products"
-              className="royal-btn-shine bg-gradient-to-r from-[#FFF6D6] via-[#F3D480] to-[#DFB24D] hover:brightness-105 text-[#3D0231] border border-[#FFFDF9] px-5 py-2.5 rounded-full text-xs font-extrabold uppercase tracking-wider transition-all shadow-[0_6px_18px_rgba(226,191,113,0.35)] flex items-center gap-1.5 active:scale-95"
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => fetchAnalytics(true)}
+              disabled={isRefreshing}
+              className="px-4 py-2.5 rounded-full bg-white/10 hover:bg-white/20 text-[#FCE8A8] border border-[#E2BF71]/70 text-xs font-bold inline-flex items-center gap-1.5 backdrop-blur-sm transition-all cursor-pointer disabled:opacity-60"
             >
-              <Plus className="w-4 h-4" /> Add Product
+              <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
+              <span>{isRefreshing ? 'Refreshing...' : 'Refresh'}</span>
+            </button>
+            <Link
+              href="/billing"
+              className="royal-btn-shine bg-gradient-to-r from-[#FFF6D6] via-[#F3D480] to-[#DFB24D] hover:brightness-105 text-[#3D0231] border border-[#FFFDF9] px-4 py-2.5 rounded-full text-xs font-extrabold uppercase tracking-wider shadow-md inline-flex items-center gap-1.5"
+            >
+              <Plus className="w-4 h-4 stroke-[2.5]" />
+              <span>New POS Bill</span>
             </Link>
             <Link
-              href="/expenses"
-              className="royal-btn-shine bg-white/10 hover:bg-white/20 text-[#FCE8A8] border border-[#E2BF71]/80 px-5 py-2.5 rounded-full text-xs font-extrabold uppercase tracking-wider transition-colors backdrop-blur-sm flex items-center gap-1.5"
+              href="/profit"
+              className="px-4 py-2.5 rounded-full bg-white/10 hover:bg-white/20 text-[#FCE8A8] border border-[#E2BF71]/70 text-xs font-bold inline-flex items-center gap-1.5 backdrop-blur-sm transition-all"
             >
-              <Wallet className="w-3.5 h-3.5" />
-              <span>Expenses</span>
-            </Link>
-            <Link
-              href="/orders"
-              className="royal-btn-shine bg-white/10 hover:bg-white/20 text-[#FCE8A8] border border-[#E2BF71]/80 px-5 py-2.5 rounded-full text-xs font-extrabold uppercase tracking-wider transition-colors backdrop-blur-sm"
-            >
-              Review Orders
+              <TrendingUp className="w-3.5 h-3.5" />
+              <span>Readymade Profit</span>
             </Link>
             <Link
               href="/stitching/dispatch"
-              className="royal-btn-shine bg-gradient-to-r from-[#FFF6D6] via-[#F3D480] to-[#DFB24D] hover:scale-[1.03] text-[#3D0231] border border-[#FFFDF9] px-5 py-2.5 rounded-full text-xs font-black uppercase tracking-wider transition-all shadow-[0_6px_18px_rgba(226,191,113,0.35)] flex items-center gap-1.5"
+              className="px-4 py-2.5 rounded-full bg-white/10 hover:bg-white/20 text-[#FCE8A8] border border-[#E2BF71]/70 text-xs font-bold inline-flex items-center gap-1.5 backdrop-blur-sm transition-all"
             >
-              <Scissors className="w-3.5 h-3.5 text-[#3D0231]" />
-              <span>Stitching Atelier</span>
+              <Scissors className="w-3.5 h-3.5" />
+              <span>Stitching Studio</span>
             </Link>
-          </>
+          </div>
         }
       />
 
-      {/* 1. Top KPI Stat Cards Grid (8 Cards) */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
-        {statCards.map((stat, i) => {
-          const Icon = stat.icon;
-          const cardContent = (
-            <div className="atelier-card-sheen h-full p-4 bg-white rounded-[22px] border-[1.5px] border-[#E2BF71] hover:border-[#C8942D] shadow-[0_14px_34px_-8px_rgba(128,88,32,0.14)] flex flex-col justify-between transition-all duration-300 hover:-translate-y-1">
-              <div className="flex items-start justify-between gap-2 mb-2.5">
-                <span className="text-[10px] sm:text-[10.5px] font-bold uppercase tracking-wider text-[#6F4B62] leading-snug">
-                  {stat.title}
-                </span>
-                <div className={`p-1.5 sm:p-2 rounded-xl border ${stat.bg} ${stat.color} flex-shrink-0`}>
-                  <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                </div>
-              </div>
-              <div>
-                <span className="text-lg sm:text-xl font-sans font-bold tabular-nums text-[#4A0D3F] tracking-tight block">
-                  {stat.value}
-                </span>
-                {stat.subtext && (
-                  <span className="text-[10px] font-medium text-[#9B6D1B] mt-1 block truncate">
-                    {stat.subtext}
-                  </span>
-                )}
-              </div>
-            </div>
-          );
-
-          return stat.href ? (
-            <Link key={i} href={stat.href} className="block h-full">
-              {cardContent}
-            </Link>
-          ) : (
-            <div key={i} className="h-full">
-              {cardContent}
-            </div>
-          );
-        })}
-      </div>
-
-      {/* 2. Boutique Expenses Overview */}
-      <section className="space-y-3.5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+      {/* ================================================================= */}
+      {/* SECTION 1: TOP FINANCIAL PULSE (4 HERO REPORT CARDS)              */}
+      {/* ================================================================= */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        {/* 1. Total Business Income */}
+        <div className="atelier-card-sheen bg-white rounded-[22px] p-5 border-[1.5px] border-emerald-300 shadow-[0_14px_34px_-10px_rgba(6,95,70,0.14)] flex flex-col justify-between">
           <div>
-            <span className="text-[10.5px] uppercase font-bold tracking-[0.18em] text-[#9B6D1B]">
-              Financial Outflow Summary
-            </span>
-            <h2 className="text-xl font-serif font-bold text-[#4A0D3F]">
-              Boutique Expenses Overview
-            </h2>
+            <div className="flex items-center justify-between">
+              <span className="text-[10.5px] font-bold uppercase tracking-wider text-emerald-800">
+                This Month Income
+              </span>
+              <div className="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-700">
+                <IndianRupee className="w-4 h-4" />
+              </div>
+            </div>
+            <p className="mt-2.5 text-3xl font-sans font-extrabold tabular-nums text-emerald-800">
+              {formatCurrency(m.combinedRevenueMonth)}
+            </p>
+            <p className="mt-1 text-[11px] font-semibold text-[#5B4152]">
+              Today: <strong className="text-emerald-700">{formatCurrency(m.combinedRevenueToday)}</strong> • All-Time:{' '}
+              <strong className="text-[#4A0D3F]">{formatCurrency(m.combinedRevenueTotal)}</strong>
+            </p>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <Link
-              href="/expenses/saree-purchases"
-              className="text-xs font-bold text-[#720156] hover:text-[#4A0D3F] bg-white border border-[#E2BF71] px-3.5 py-1.5 rounded-full inline-flex items-center gap-1 transition-colors"
-            >
-              <span>Dress Purchase</span>
-              <ArrowUpRight className="w-3.5 h-3.5 text-[#C8942D]" />
-            </Link>
-            <Link
-              href="/expenses"
-              className="text-xs font-bold text-[#720156] hover:text-[#4A0D3F] bg-white border border-[#E2BF71] px-3.5 py-1.5 rounded-full inline-flex items-center gap-1 transition-colors"
-            >
-              <span>Other Expenses</span>
-              <ArrowUpRight className="w-3.5 h-3.5 text-[#C8942D]" />
-            </Link>
+          <div className="mt-3 pt-2.5 border-t border-emerald-100 grid grid-cols-3 gap-1 text-[10px]">
+            <div>
+              <span className="text-[#6F4B62] block">Online</span>
+              <strong className="text-[#2B1726] tabular-nums">{formatCurrency(m.onlineRevenueMonth)}</strong>
+            </div>
+            <div>
+              <span className="text-[#6F4B62] block">POS Prod</span>
+              <strong className="text-[#2B1726] tabular-nums">{formatCurrency(m.posProductPaidMonth)}</strong>
+            </div>
+            <div>
+              <span className="text-[#6F4B62] block">POS Stitch</span>
+              <strong className="text-[#2B1726] tabular-nums">{formatCurrency(m.posStitchingPaidMonth)}</strong>
+            </div>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {/* Card 1: Dress Purchase Expenses */}
-          <div className="atelier-card-sheen p-5 bg-white rounded-[22px] border-[1.5px] border-[#E2BF71] shadow-[0_14px_34px_-8px_rgba(128,88,32,0.14)] flex flex-col justify-between gap-4">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <span className="text-[10.5px] font-bold uppercase tracking-wider text-[#9B6D1B]">
-                  Wholesale Stock Spend
-                </span>
-                <h3 className="font-serif font-bold text-lg text-[#4A0D3F] mt-0.5">
-                  Dress Purchase Expenses
-                </h3>
-              </div>
-              <div className="w-10 h-10 rounded-xl bg-[#FAF3E6] border border-[#E2BF71] flex items-center justify-center text-[#720156] shrink-0">
-                <PackagePlus className="w-5 h-5" />
+        {/* 2. Total Business Expenses */}
+        <div className="atelier-card-sheen bg-white rounded-[22px] p-5 border-[1.5px] border-rose-200 shadow-[0_14px_34px_-10px_rgba(159,18,57,0.12)] flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between">
+              <span className="text-[10.5px] font-bold uppercase tracking-wider text-rose-800">
+                This Month Expenses
+              </span>
+              <div className="w-9 h-9 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-center text-rose-700">
+                <Wallet className="w-4 h-4" />
               </div>
             </div>
-
-            <div className="space-y-2">
-              <div className="flex items-baseline justify-between gap-2">
-                <span className="text-2xl font-sans font-bold tabular-nums text-[#720156]">
-                  {formatCurrency(metrics.dressPurchaseTotal || 0)}
-                </span>
-                <span className="text-[11px] font-semibold text-[#6F4B62] tabular-nums">
-                  {metrics.totalPurchasedPieces || 0} pcs bought
-                </span>
-              </div>
-
-              <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#EEDDBB]/70 text-[11px]">
-                <span className="text-[#5B4152] font-medium tabular-nums">
-                  This Month:{' '}
-                  <strong className="text-[#4A0D3F]">
-                    {formatCurrency(metrics.dressPurchaseMonth || 0)}
-                  </strong>
-                </span>
-
-                {(metrics.dealerBalanceDue || 0) > 0 ? (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-rose-50 border border-rose-200 text-rose-700 font-bold text-[10px] tabular-nums">
-                    <AlertCircle className="w-3 h-3" />
-                    <span>Dealer Due: {formatCurrency(metrics.dealerBalanceDue)}</span>
-                  </span>
-                ) : (
-                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 font-bold text-[10px]">
-                    All Dealers Settled
-                  </span>
-                )}
-              </div>
-            </div>
-
-            <Link
-              href="/expenses/saree-purchases"
-              className="text-xs font-bold text-[#720156] hover:text-[#4A0D3F] inline-flex items-center gap-1 pt-1"
-            >
-              <span>Manage Purchases</span>
-              <ArrowUpRight className="w-3.5 h-3.5 text-[#C8942D]" />
-            </Link>
+            <p className="mt-2.5 text-3xl font-sans font-extrabold tabular-nums text-rose-700">
+              {formatCurrency(m.thisMonthExpenses)}
+            </p>
+            <p className="mt-1 text-[11px] font-semibold text-[#5B4152]">
+              Today: <strong className="text-rose-700">{formatCurrency(m.todayExpenses)}</strong> • All-Time:{' '}
+              <strong className="text-[#4A0D3F]">{formatCurrency(m.totalExpenses)}</strong>
+            </p>
           </div>
-
-          {/* Card 2: Other Shop Expenses */}
-          <div className="atelier-card-sheen p-5 bg-white rounded-[22px] border-[1.5px] border-[#E2BF71] shadow-[0_14px_34px_-8px_rgba(128,88,32,0.14)] flex flex-col justify-between gap-4">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <span className="text-[10.5px] font-bold uppercase tracking-wider text-[#9B6D1B]">
-                  Operational Petty Cash
-                </span>
-                <h3 className="font-serif font-bold text-lg text-[#4A0D3F] mt-0.5">
-                  Other Shop Expenses
-                </h3>
-              </div>
-              <div className="w-10 h-10 rounded-xl bg-[#FAF3E6] border border-[#E2BF71] flex items-center justify-center text-[#720156] shrink-0">
-                <ReceiptText className="w-5 h-5" />
-              </div>
+          <div className="mt-3 pt-2.5 border-t border-rose-100 grid grid-cols-3 gap-1 text-[10px]">
+            <div>
+              <span className="text-[#6F4B62] block">Dress</span>
+              <strong className="text-[#2B1726] tabular-nums">{formatCurrency(m.dressPurchaseMonth)}</strong>
             </div>
-
-            <div className="space-y-2">
-              <div className="flex items-baseline justify-between gap-2">
-                <span className="text-2xl font-sans font-bold tabular-nums text-[#4A0D3F]">
-                  {formatCurrency(metrics.otherExpensesTotal || 0)}
-                </span>
-                <span className="text-[11px] font-semibold text-[#6F4B62]">Rent, Wages &amp; Bills</span>
-              </div>
-
-              <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#EEDDBB]/70 text-[11px]">
-                <span className="text-[#5B4152] font-medium tabular-nums">
-                  This Month:{' '}
-                  <strong className="text-[#4A0D3F]">
-                    {formatCurrency(metrics.otherExpensesMonth || 0)}
-                  </strong>
-                </span>
-                <span className="text-[#9B6D1B] font-semibold tabular-nums">
-                  Today Total: {formatCurrency(metrics.todayExpenses || 0)}
-                </span>
-              </div>
+            <div>
+              <span className="text-[#6F4B62] block">Tailor</span>
+              <strong className="text-[#2B1726] tabular-nums">{formatCurrency(m.tailorCostMonth)}</strong>
             </div>
-
-            <Link
-              href="/expenses"
-              className="text-xs font-bold text-[#720156] hover:text-[#4A0D3F] inline-flex items-center gap-1 pt-1"
-            >
-              <span>Manage Expenses</span>
-              <ArrowUpRight className="w-3.5 h-3.5 text-[#C8942D]" />
-            </Link>
+            <div>
+              <span className="text-[#6F4B62] block">Other</span>
+              <strong className="text-[#2B1726] tabular-nums">{formatCurrency(m.otherExpensesMonth)}</strong>
+            </div>
           </div>
+        </div>
 
-          {/* Card 3: Net Cash Flow (Revenue vs Expenses) */}
-          <div className="atelier-card-sheen p-5 bg-white rounded-[22px] border-[1.5px] border-[#E2BF71] shadow-[0_14px_34px_-8px_rgba(128,88,32,0.14)] flex flex-col justify-between gap-4">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <span className="text-[10.5px] font-bold uppercase tracking-wider text-[#9B6D1B]">
-                  Revenue vs Outflow
-                </span>
-                <h3 className="font-serif font-bold text-lg text-[#4A0D3F] mt-0.5">
-                  Net Cash Flow
-                </h3>
-              </div>
+        {/* 3. Net Cash Flow (Income - Expenses) */}
+        <div className="atelier-card-sheen bg-white rounded-[22px] p-5 border-[1.5px] border-[#E2BF71] shadow-[0_14px_34px_-10px_rgba(128,88,32,0.15)] flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between">
+              <span className="text-[10.5px] font-bold uppercase tracking-wider text-[#720156]">
+                This Month Net Cash
+              </span>
               <div
-                className={`w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 ${
-                  netCashFlow >= 0
+                className={`w-9 h-9 rounded-xl border flex items-center justify-center ${
+                  m.thisMonthNetCashFlow >= 0
                     ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
                     : 'bg-rose-50 border-rose-200 text-rose-700'
                 }`}
               >
-                {netCashFlow >= 0 ? (
-                  <TrendingUp className="w-5 h-5" />
+                {m.thisMonthNetCashFlow >= 0 ? (
+                  <TrendingUp className="w-4 h-4" />
                 ) : (
-                  <TrendingDown className="w-5 h-5" />
+                  <TrendingDown className="w-4 h-4" />
                 )}
               </div>
             </div>
-
-            <div className="space-y-2.5">
-              <div className="flex items-baseline justify-between gap-2">
-                <span
-                  className={`text-2xl font-sans font-bold tabular-nums ${
-                    netCashFlow >= 0 ? 'text-emerald-700' : 'text-rose-700'
-                  }`}
-                >
-                  {netCashFlow < 0 ? `- ${formatCurrency(Math.abs(netCashFlow))}` : formatCurrency(netCashFlow)}
-                </span>
-                <span
-                  className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                    netCashFlow >= 0
-                      ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                      : 'bg-rose-50 text-rose-700 border border-rose-200'
-                  }`}
-                >
-                  {netCashFlow >= 0 ? 'Surplus' : 'Net Outflow'}
-                </span>
-              </div>
-
-              {/* Revenue vs Expenses Progress Bar */}
-              <div className="space-y-1.5">
-                <div className="h-2.5 w-full rounded-full bg-rose-100 overflow-hidden flex border border-[#E2BF71]/50">
-                  <div
-                    className="h-full bg-gradient-to-r from-[#4A0D3F] via-[#720156] to-[#E2BF71] transition-all duration-500"
-                    style={{ width: `${Math.min(100, Math.max(0, revenueSharePct))}%` }}
-                  />
-                  <div
-                    className="h-full bg-gradient-to-r from-rose-500 to-amber-500 transition-all duration-500"
-                    style={{ width: `${Math.min(100, Math.max(0, expenseSharePct))}%` }}
-                  />
-                </div>
-                <div className="flex items-center justify-between text-[10.5px] font-semibold tabular-nums">
-                  <span className="text-[#4A0D3F]">
-                    Rev: {formatCurrency(metrics.totalRevenue || 0)}
-                  </span>
-                  <span className="text-rose-700">
-                    Exp: {formatCurrency(metrics.totalExpenses || 0)}
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-3 pt-1">
-              <Link
-                href="/expenses/saree-purchases"
-                className="text-xs font-bold text-[#720156] hover:text-[#4A0D3F] inline-flex items-center gap-0.5"
-              >
-                <span>Purchases</span>
-                <ArrowUpRight className="w-3 h-3 text-[#C8942D]" />
-              </Link>
-              <span className="text-[#E2BF71]">•</span>
-              <Link
-                href="/expenses"
-                className="text-xs font-bold text-[#720156] hover:text-[#4A0D3F] inline-flex items-center gap-0.5"
-              >
-                <span>Other Expenses</span>
-                <ArrowUpRight className="w-3 h-3 text-[#C8942D]" />
-              </Link>
-            </div>
+            <p
+              className={`mt-2.5 text-3xl font-sans font-extrabold tabular-nums ${
+                m.thisMonthNetCashFlow >= 0 ? 'text-emerald-800' : 'text-rose-700'
+              }`}
+            >
+              {m.thisMonthNetCashFlow >= 0 ? '+' : ''}
+              {formatCurrency(m.thisMonthNetCashFlow)}
+            </p>
+            <p className="mt-1 text-[11px] font-semibold text-[#5B4152]">
+              Today Net:{' '}
+              <strong className={m.todayNetCashFlow >= 0 ? 'text-emerald-700' : 'text-rose-700'}>
+                {m.todayNetCashFlow >= 0 ? '+' : ''}
+                {formatCurrency(m.todayNetCashFlow)}
+              </strong>
+            </p>
+          </div>
+          <div className="mt-3 pt-2.5 border-t border-[#EEDDBB] flex items-center justify-between text-[11px]">
+            <span className="text-[#6F4B62] font-medium">All-Time Net</span>
+            <strong
+              className={`tabular-nums ${
+                m.netCashFlow >= 0 ? 'text-emerald-700' : 'text-rose-700'
+              }`}
+            >
+              {m.netCashFlow >= 0 ? '+' : ''}
+              {formatCurrency(m.netCashFlow)}
+            </strong>
           </div>
         </div>
-      </section>
 
-      {/* 3. 7-Day Sales vs Expenses Volume Graph */}
-      <div className="atelier-card-sheen p-5 sm:p-7 bg-white rounded-[24px] border-[1.5px] border-[#E2BF71] shadow-[0_14px_34px_-8px_rgba(128,88,32,0.14)] space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        {/* 4. Unpaid Receivables & Payable Dues */}
+        <div className="atelier-card-sheen bg-white rounded-[22px] p-5 border-[1.5px] border-purple-300 shadow-[0_14px_34px_-10px_rgba(107,33,168,0.14)] flex flex-col justify-between">
           <div>
-            <span className="text-[11px] uppercase font-bold tracking-[0.18em] text-[#9B6D1B]">
-              Cash Flow Analytics
-            </span>
-            <h3 className="text-xl font-serif font-bold text-[#4A0D3F] mt-0.5">
-              Weekly Revenue vs Expenses Trajectory
-            </h3>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="flex items-center gap-3 px-3.5 py-1.5 rounded-full bg-[#FFFDF8] border border-[#E2BF71]/80 text-xs font-semibold">
-              <span className="inline-flex items-center gap-1.5 text-[#4A0D3F]">
-                <span className="w-2.5 h-2.5 rounded-full bg-gradient-to-tr from-[#4A0D3F] to-[#E2BF71]" />
-                <span>Revenue</span>
+            <div className="flex items-center justify-between">
+              <span className="text-[10.5px] font-bold uppercase tracking-wider text-purple-800">
+                Unpaid Customer Bills
               </span>
-              <span className="inline-flex items-center gap-1.5 text-rose-700">
-                <span className="w-2.5 h-2.5 rounded-full bg-gradient-to-tr from-rose-600 to-amber-400" />
-                <span>Expenses</span>
-              </span>
-            </div>
-
-            <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full flex items-center gap-1.5">
-              <TrendingUp className="w-3.5 h-3.5" /> 7-Day Pulse
-            </span>
-          </div>
-        </div>
-
-        <div className="h-60 flex items-end justify-between gap-2 sm:gap-4 pt-8 border-b border-[#E2BF71]/50">
-          {salesChart.map((day: any, idx: number) => {
-            const salesVal = Number(day.sales) || 0;
-            const expVal = Number(day.expenses) || 0;
-            const salesHeight = salesVal > 0 ? Math.max(12, (salesVal / maxChartVal) * 100) : 6;
-            const expHeight = expVal > 0 ? Math.max(12, (expVal / maxChartVal) * 100) : 6;
-
-            return (
-              <div key={idx} className="flex-1 flex flex-col items-center gap-2 group relative">
-                <div className="opacity-0 group-hover:opacity-100 transition-opacity text-center whitespace-nowrap pointer-events-none">
-                  <span className="block text-[10px] font-sans tabular-nums font-bold text-[#4A0D3F]">
-                    R: {formatCurrency(salesVal)}
-                  </span>
-                  <span className="block text-[10px] font-sans tabular-nums font-bold text-rose-700">
-                    E: {formatCurrency(expVal)}
-                  </span>
-                </div>
-
-                <div className="w-full h-36 flex items-end justify-center gap-1 sm:gap-1.5">
-                  <div
-                    className="w-1/2 max-w-[26px] bg-gradient-to-t from-[#4A0D3F] via-[#720156] to-[#E2BF71] group-hover:from-[#3D0231] group-hover:to-[#FCE8A8] rounded-t-lg transition-all duration-300 shadow-xs"
-                    style={{ height: `${salesHeight}%` }}
-                    title={`Revenue: ${formatCurrency(salesVal)}`}
-                  />
-                  <div
-                    className="w-1/2 max-w-[26px] bg-gradient-to-t from-rose-700 via-rose-500 to-amber-300 group-hover:brightness-110 rounded-t-lg transition-all duration-300 shadow-xs"
-                    style={{ height: `${expHeight}%` }}
-                    title={`Expenses: ${formatCurrency(expVal)}`}
-                  />
-                </div>
-
-                <span className="text-[10px] font-mono font-semibold text-[#6F4B62] truncate w-full text-center">
-                  {(day?.date || '').slice(5)}
-                </span>
+              <div className="w-9 h-9 rounded-xl bg-purple-100 border border-purple-300 flex items-center justify-center text-purple-800">
+                <Clock className="w-4 h-4" />
               </div>
-            );
-          })}
+            </div>
+            <p className="mt-2.5 text-3xl font-sans font-extrabold tabular-nums text-purple-800">
+              {formatCurrency(m.posUnpaidTotal)}
+            </p>
+            <p className="mt-1 text-[11px] font-semibold text-purple-700">
+              {m.posUnpaidCount} unpaid POS bills • This month: {formatCurrency(m.posUnpaidMonth)}
+            </p>
+          </div>
+          <div className="mt-3 pt-2.5 border-t border-purple-100 flex items-center justify-between text-[11px]">
+            <span className="text-[#6F4B62] font-medium">Dealer + Tailor Due</span>
+            <strong className="text-rose-700 tabular-nums">
+              {formatCurrency(m.totalPayables)}
+            </strong>
+          </div>
         </div>
       </div>
 
-      {/* 4. Recent Transactions + Low Stock Alerts */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
-        {/* Recent Orders */}
-        <div className="p-6 bg-white rounded-[24px] border-[1.5px] border-[#E2BF71] shadow-[0_14px_34px_-8px_rgba(128,88,32,0.14)] space-y-4">
-          <div className="flex items-center justify-between border-b border-[#EEDDBB]/70 pb-3">
-            <h3 className="font-serif font-bold text-lg text-[#4A0D3F]">Recent Transactions</h3>
-            <Link
-              href="/orders"
-              className="text-xs font-bold text-[#720156] hover:text-[#4A0D3F] flex items-center gap-1"
-            >
-              All Orders <ArrowUpRight className="w-3.5 h-3.5 text-[#C8942D]" />
-            </Link>
-          </div>
-
-          <div className="divide-y divide-[#EEDDBB]/70 text-xs">
-            {recentOrders.map((order: any) => (
-              <div key={order._id} className="py-3.5 flex items-center justify-between gap-2">
-                <div>
-                  <span className="font-mono font-bold text-[#4A0D3F] block">
-                    {order.orderNumber}
-                  </span>
-                  <span className="text-[#6F4B62]">
-                    {order.shippingAddress?.fullName || 'Customer'} • {order.items?.length || 0} artifacts
-                  </span>
-                </div>
-                <div className="flex items-center gap-3">
-                  <div className="text-right">
-                    <span className="font-bold tabular-nums text-[#4A0D3F] block">
-                      {formatCurrency(order.total)}
-                    </span>
-                    <span
-                      className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${
-                        order.paymentStatus === 'Paid'
-                          ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
-                          : 'bg-purple-100 text-purple-800 border-purple-300'
-                      }`}
-                    >
-                      {order.paymentStatus}
-                    </span>
-                  </div>
-                  <button
-                    onClick={() => {
-                      setLabelOrder(order);
-                      setIsLabelModalOpen(true);
-                    }}
-                    className="royal-btn-shine px-3 py-1.5 rounded-xl bg-gradient-to-r from-[#580142] to-[#3D0231] hover:brightness-110 text-[#FCE8A8] border border-[#E2BF71]/80 font-bold transition-all flex items-center gap-1 shadow-xs active:scale-95 text-xs"
-                    title="Generate & Print Shipping Label"
-                  >
-                    <Printer className="w-3.5 h-3.5 text-[#FCE8A8]" />
-                    <span>Label</span>
-                  </button>
-                </div>
-              </div>
-            ))}
+      {/* ================================================================= */}
+      {/* SECTION 2: COMPLETE SYSTEM REPORT BY DEPARTMENT (6 MODULE CARDS)  */}
+      {/* ================================================================= */}
+      <div>
+        <div className="flex items-center justify-between mb-3">
+          <div>
+            <h2 className="font-serif text-lg sm:text-xl font-bold text-[#4A0D3F]">
+              Department-Wise System Summary
+            </h2>
+            <p className="text-xs text-[#6F4B62]">
+              Clear live breakdown of every module in Nalmara Fashion — tap any card to open full details.
+            </p>
           </div>
         </div>
 
-        {/* Low Stock Watch */}
-        <div className="p-6 bg-white rounded-[24px] border-[1.5px] border-[#E2BF71] shadow-[0_14px_34px_-8px_rgba(128,88,32,0.14)] space-y-4">
-          <div className="flex items-center justify-between border-b border-[#EEDDBB]/70 pb-3">
-            <div className="flex items-center gap-2 text-[#4A0D3F] font-serif font-bold text-lg">
-              <AlertTriangle className="w-5 h-5 text-rose-600" /> Low Inventory Watch
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+          {/* Module 1: Online Storefront Orders */}
+          <div className="bg-white rounded-[22px] p-5 border-[1.5px] border-[#E2BF71] shadow-[0_12px_28px_-8px_rgba(128,88,32,0.12)] space-y-3.5">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-[#FAF3E6] border border-[#E2BF71] flex items-center justify-center text-[#720156]">
+                  <ShoppingBag className="w-4 h-4" />
+                </div>
+                <div>
+                  <h3 className="font-serif font-bold text-sm text-[#4A0D3F]">
+                    Online Storefront Orders
+                  </h3>
+                  <p className="text-[10.5px] text-[#6F4B62]">www.nalmarafashion.com</p>
+                </div>
+              </div>
+              <Link
+                href="/orders"
+                className="text-[11px] font-bold text-[#720156] hover:underline inline-flex items-center gap-0.5"
+              >
+                Open <ArrowUpRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+            <div className="grid grid-cols-2 gap-2.5 text-xs">
+              <div className="rounded-xl bg-[#FFFDF8] border border-[#EEDDBB] p-2.5">
+                <span className="text-[10px] text-[#6F4B62] block">Paid Revenue (All)</span>
+                <strong className="text-sm text-[#4A0D3F] tabular-nums">
+                  {formatCurrency(m.onlineRevenueTotal)}
+                </strong>
+              </div>
+              <div className="rounded-xl bg-[#FFFDF8] border border-[#EEDDBB] p-2.5">
+                <span className="text-[10px] text-[#6F4B62] block">This Month</span>
+                <strong className="text-sm text-emerald-700 tabular-nums">
+                  {formatCurrency(m.onlineRevenueMonth)} ({m.onlineOrdersMonth})
+                </strong>
+              </div>
+              <div className="rounded-xl bg-[#FFFDF8] border border-[#EEDDBB] p-2.5">
+                <span className="text-[10px] text-[#6F4B62] block">Total Orders / Customers</span>
+                <strong className="text-sm text-[#2B1726]">
+                  {m.totalOrders} orders • {m.totalCustomers} users
+                </strong>
+              </div>
+              <div className="rounded-xl bg-purple-50 border border-purple-200 p-2.5">
+                <span className="text-[10px] text-purple-800 block font-semibold">Pending Dispatch</span>
+                <strong className="text-sm text-purple-900">{m.pendingOrders} orders</strong>
+              </div>
+            </div>
+          </div>
+
+          {/* Module 2: POS Product Invoices (NFP) */}
+          <div className="bg-white rounded-[22px] p-5 border-[1.5px] border-[#E2BF71] shadow-[0_12px_28px_-8px_rgba(128,88,32,0.12)] space-y-3.5">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-[#FAF3E6] border border-[#E2BF71] flex items-center justify-center text-[#720156]">
+                  <Receipt className="w-4 h-4" />
+                </div>
+                <div>
+                  <h3 className="font-serif font-bold text-sm text-[#4A0D3F]">
+                    POS Product Billing
+                  </h3>
+                  <p className="text-[10.5px] text-[#6F4B62]">Counter Readymade &amp; Reseller Bills</p>
+                </div>
+              </div>
+              <Link
+                href="/billing/product-invoices"
+                className="text-[11px] font-bold text-[#720156] hover:underline inline-flex items-center gap-0.5"
+              >
+                Open <ArrowUpRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+            <div className="grid grid-cols-2 gap-2.5 text-xs">
+              <div className="rounded-xl bg-[#FFFDF8] border border-[#EEDDBB] p-2.5">
+                <span className="text-[10px] text-[#6F4B62] block">This Month Paid</span>
+                <strong className="text-sm text-emerald-700 tabular-nums">
+                  {formatCurrency(m.posProductPaidMonth)}
+                </strong>
+              </div>
+              <div className="rounded-xl bg-[#FFFDF8] border border-[#EEDDBB] p-2.5">
+                <span className="text-[10px] text-[#6F4B62] block">Today Paid</span>
+                <strong className="text-sm text-[#4A0D3F] tabular-nums">
+                  {formatCurrency(m.posProductPaidToday)}
+                </strong>
+              </div>
+              <div className="rounded-xl bg-[#FFFDF8] border border-[#EEDDBB] p-2.5">
+                <span className="text-[10px] text-[#6F4B62] block">All-Time Paid ({m.posProductCount} bills)</span>
+                <strong className="text-sm text-[#2B1726] tabular-nums">
+                  {formatCurrency(m.posProductPaidTotal)}
+                </strong>
+              </div>
+              <div className="rounded-xl bg-purple-50 border border-purple-200 p-2.5">
+                <span className="text-[10px] text-purple-800 block font-semibold">
+                  Unpaid ({m.posProductUnpaidCount} bills)
+                </span>
+                <strong className="text-sm text-purple-900 tabular-nums">
+                  {formatCurrency(m.posProductUnpaidTotal)}
+                </strong>
+              </div>
+            </div>
+          </div>
+
+          {/* Module 3: POS Stitching Invoices (NF) */}
+          <div className="bg-white rounded-[22px] p-5 border-[1.5px] border-[#E2BF71] shadow-[0_12px_28px_-8px_rgba(128,88,32,0.12)] space-y-3.5">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-[#FAF3E6] border border-[#E2BF71] flex items-center justify-center text-[#720156]">
+                  <Scissors className="w-4 h-4" />
+                </div>
+                <div>
+                  <h3 className="font-serif font-bold text-sm text-[#4A0D3F]">
+                    POS Stitching Billing
+                  </h3>
+                  <p className="text-[10.5px] text-[#6F4B62]">Blouse, Aari &amp; Tailoring Invoices</p>
+                </div>
+              </div>
+              <Link
+                href="/billing/stitching-invoices"
+                className="text-[11px] font-bold text-[#720156] hover:underline inline-flex items-center gap-0.5"
+              >
+                Open <ArrowUpRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+            <div className="grid grid-cols-2 gap-2.5 text-xs">
+              <div className="rounded-xl bg-[#FFFDF8] border border-[#EEDDBB] p-2.5">
+                <span className="text-[10px] text-[#6F4B62] block">This Month Paid</span>
+                <strong className="text-sm text-emerald-700 tabular-nums">
+                  {formatCurrency(m.posStitchingPaidMonth)}
+                </strong>
+              </div>
+              <div className="rounded-xl bg-[#FFFDF8] border border-[#EEDDBB] p-2.5">
+                <span className="text-[10px] text-[#6F4B62] block">Today Paid</span>
+                <strong className="text-sm text-[#4A0D3F] tabular-nums">
+                  {formatCurrency(m.posStitchingPaidToday)}
+                </strong>
+              </div>
+              <div className="rounded-xl bg-[#FFFDF8] border border-[#EEDDBB] p-2.5">
+                <span className="text-[10px] text-[#6F4B62] block">All-Time Paid ({m.posStitchingCount} bills)</span>
+                <strong className="text-sm text-[#2B1726] tabular-nums">
+                  {formatCurrency(m.posStitchingPaidTotal)}
+                </strong>
+              </div>
+              <div className="rounded-xl bg-purple-50 border border-purple-200 p-2.5">
+                <span className="text-[10px] text-purple-800 block font-semibold">
+                  Unpaid ({m.posStitchingUnpaidCount} bills)
+                </span>
+                <strong className="text-sm text-purple-900 tabular-nums">
+                  {formatCurrency(m.posStitchingUnpaidTotal)}
+                </strong>
+              </div>
+            </div>
+          </div>
+
+          {/* Module 4: Stitching Studio Live Jobs */}
+          <div className="bg-white rounded-[22px] p-5 border-[1.5px] border-[#E2BF71] shadow-[0_12px_28px_-8px_rgba(128,88,32,0.12)] space-y-3.5">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-[#FAF3E6] border border-[#E2BF71] flex items-center justify-center text-[#720156]">
+                  <Clock className="w-4 h-4" />
+                </div>
+                <div>
+                  <h3 className="font-serif font-bold text-sm text-[#4A0D3F]">
+                    Stitching Studio Pipeline
+                  </h3>
+                  <p className="text-[10.5px] text-[#6F4B62]">Active Tailoring &amp; Dispatch Jobs</p>
+                </div>
+              </div>
+              <Link
+                href="/stitching/dispatch"
+                className="text-[11px] font-bold text-[#720156] hover:underline inline-flex items-center gap-0.5"
+              >
+                Open <ArrowUpRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+            <div className="grid grid-cols-2 gap-2.5 text-xs">
+              <div className="rounded-xl bg-[#FFFDF8] border border-[#EEDDBB] p-2.5">
+                <span className="text-[10px] text-[#6F4B62] block">Active Jobs in Progress</span>
+                <strong className="text-sm text-[#4A0D3F]">{m.stitchingActiveJobs} jobs</strong>
+              </div>
+              <div className="rounded-xl bg-amber-50 border border-amber-200 p-2.5">
+                <span className="text-[10px] text-amber-800 block font-semibold">Due Today</span>
+                <strong className="text-sm text-amber-900">{m.stitchingDueToday} jobs</strong>
+              </div>
+              <div
+                className={`rounded-xl border p-2.5 ${
+                  m.stitchingOverdue > 0
+                    ? 'bg-rose-50 border-rose-200'
+                    : 'bg-emerald-50 border-emerald-200'
+                }`}
+              >
+                <span
+                  className={`text-[10px] block font-semibold ${
+                    m.stitchingOverdue > 0 ? 'text-rose-700' : 'text-emerald-700'
+                  }`}
+                >
+                  Overdue Jobs
+                </span>
+                <strong
+                  className={`text-sm ${
+                    m.stitchingOverdue > 0 ? 'text-rose-800' : 'text-emerald-800'
+                  }`}
+                >
+                  {m.stitchingOverdue} jobs
+                </strong>
+              </div>
+              <div className="rounded-xl bg-[#FFFDF8] border border-[#EEDDBB] p-2.5">
+                <span className="text-[10px] text-[#6F4B62] block">Pending Job Balance</span>
+                <strong className="text-sm text-[#720156] tabular-nums">
+                  {formatCurrency(m.stitchingBalanceDue)}
+                </strong>
+              </div>
+            </div>
+          </div>
+
+          {/* Module 5: Catalog & Reseller Stock */}
+          <div className="bg-white rounded-[22px] p-5 border-[1.5px] border-[#E2BF71] shadow-[0_12px_28px_-8px_rgba(128,88,32,0.12)] space-y-3.5">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-[#FAF3E6] border border-[#E2BF71] flex items-center justify-center text-[#720156]">
+                  <Layers className="w-4 h-4" />
+                </div>
+                <div>
+                  <h3 className="font-serif font-bold text-sm text-[#4A0D3F]">
+                    Inventory &amp; Reseller Stock
+                  </h3>
+                  <p className="text-[10.5px] text-[#6F4B62]">Catalog &amp; Reseller Pieces</p>
+                </div>
+              </div>
+              <Link
+                href="/products"
+                className="text-[11px] font-bold text-[#720156] hover:underline inline-flex items-center gap-0.5"
+              >
+                Products <ArrowUpRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+            <div className="grid grid-cols-2 gap-2.5 text-xs">
+              <div className="rounded-xl bg-[#FFFDF8] border border-[#EEDDBB] p-2.5">
+                <span className="text-[10px] text-[#6F4B62] block">Active Catalog Products</span>
+                <strong className="text-sm text-[#4A0D3F]">{m.totalProducts} items</strong>
+              </div>
+              <div className="rounded-xl bg-rose-50 border border-rose-200 p-2.5">
+                <span className="text-[10px] text-rose-700 block font-semibold">Low / Out of Stock</span>
+                <strong className="text-sm text-rose-800">
+                  {m.lowStockCount} low • {m.outOfStockCount} out
+                </strong>
+              </div>
+              <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-2.5">
+                <span className="text-[10px] text-emerald-800 block font-semibold">Reseller In Stock</span>
+                <strong className="text-sm text-emerald-900">
+                  {m.resellerInStockPieces} pcs left
+                </strong>
+              </div>
+              <div className="rounded-xl bg-[#FFFDF8] border border-[#EEDDBB] p-2.5">
+                <span className="text-[10px] text-[#6F4B62] block">Reseller Bought / Sold</span>
+                <strong className="text-sm text-[#2B1726]">
+                  {m.resellerBoughtPieces} bought • {m.resellerSoldPieces} sold
+                </strong>
+              </div>
+            </div>
+          </div>
+
+          {/* Module 6: Expenses & Payables Breakdown */}
+          <div className="bg-white rounded-[22px] p-5 border-[1.5px] border-[#E2BF71] shadow-[0_12px_28px_-8px_rgba(128,88,32,0.12)] space-y-3.5">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-center text-rose-700">
+                  <PackagePlus className="w-4 h-4" />
+                </div>
+                <div>
+                  <h3 className="font-serif font-bold text-sm text-[#4A0D3F]">
+                    Expenses &amp; Supplier Dues
+                  </h3>
+                  <p className="text-[10.5px] text-[#6F4B62]">Dress, Tailor &amp; Shop Outflow</p>
+                </div>
+              </div>
+              <Link
+                href="/expenses"
+                className="text-[11px] font-bold text-[#720156] hover:underline inline-flex items-center gap-0.5"
+              >
+                Open <ArrowUpRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+            <div className="grid grid-cols-2 gap-2.5 text-xs">
+              <div className="rounded-xl bg-[#FFFDF8] border border-[#EEDDBB] p-2.5">
+                <span className="text-[10px] text-[#6F4B62] block">Dress Purchases (All)</span>
+                <strong className="text-sm text-[#4A0D3F] tabular-nums">
+                  {formatCurrency(m.dressPurchaseTotal)}
+                </strong>
+              </div>
+              <div className="rounded-xl bg-[#FFFDF8] border border-[#EEDDBB] p-2.5">
+                <span className="text-[10px] text-[#6F4B62] block">Tailor &amp; Aari Wages</span>
+                <strong className="text-sm text-[#4A0D3F] tabular-nums">
+                  {formatCurrency(m.tailorCostTotal)}
+                </strong>
+              </div>
+              <div className="rounded-xl bg-[#FFFDF8] border border-[#EEDDBB] p-2.5">
+                <span className="text-[10px] text-[#6F4B62] block">Other Shop Expenses</span>
+                <strong className="text-sm text-[#2B1726] tabular-nums">
+                  {formatCurrency(m.otherExpensesTotal)}
+                </strong>
+              </div>
+              <div className="rounded-xl bg-rose-50 border border-rose-200 p-2.5">
+                <span className="text-[10px] text-rose-700 block font-semibold">Balance Payable</span>
+                <strong className="text-sm text-rose-800 tabular-nums">
+                  {formatCurrency(m.totalPayables)}
+                </strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* ================================================================= */}
+      {/* SECTION 3: 7-DAY COMBINED SALES VS EXPENSES + TODAY PAYMENT SPLIT */}
+      {/* ================================================================= */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        {/* 7-Day Combined Chart */}
+        <div className="lg:col-span-8 bg-white rounded-[24px] p-5 sm:p-6 border-[1.5px] border-[#E2BF71] shadow-[0_14px_34px_-10px_rgba(128,88,32,0.14)]">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
+            <div>
+              <h3 className="font-serif text-base sm:text-lg font-bold text-[#4A0D3F]">
+                Last 7 Days: Combined Income vs Expenses
+              </h3>
+              <p className="text-[11px] text-[#6F4B62]">
+                Includes Online Paid Orders + POS Product &amp; Stitching Paid Bills vs Total Outflow
+              </p>
+            </div>
+            <div className="flex items-center gap-3 text-[11px] font-bold">
+              <span className="inline-flex items-center gap-1.5 text-emerald-700">
+                <span className="w-2.5 h-2.5 rounded-full bg-emerald-600" /> Income
+              </span>
+              <span className="inline-flex items-center gap-1.5 text-rose-700">
+                <span className="w-2.5 h-2.5 rounded-full bg-rose-500" /> Expenses
+              </span>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-7 gap-2 sm:gap-3 items-end h-48 pt-4">
+            {salesChart.map((day: any) => {
+              const salesH = Math.max(4, Math.round(((Number(day.sales) || 0) / maxChartVal) * 100));
+              const expH = Math.max(4, Math.round(((Number(day.expenses) || 0) / maxChartVal) * 100));
+              const label = new Date(`${day.date}T00:00:00`).toLocaleDateString('en-IN', {
+                day: '2-digit',
+                month: 'short',
+              });
+              return (
+                <div key={day.date} className="flex flex-col items-center h-full justify-end gap-1.5">
+                  <div className="w-full flex items-end justify-center gap-1 h-36">
+                    <div
+                      title={`Income: ${formatCurrency(day.sales)} (Online: ${formatCurrency(
+                        day.onlineSales || 0
+                      )}, POS: ${formatCurrency(day.posSales || 0)})`}
+                      className="w-3 sm:w-5 rounded-t-lg bg-gradient-to-t from-emerald-700 to-emerald-400 transition-all"
+                      style={{ height: `${salesH}%` }}
+                    />
+                    <div
+                      title={`Expenses: ${formatCurrency(day.expenses)}`}
+                      className="w-3 sm:w-5 rounded-t-lg bg-gradient-to-t from-rose-700 to-rose-400 transition-all"
+                      style={{ height: `${expH}%` }}
+                    />
+                  </div>
+                  <span className="text-[10px] font-bold text-[#5B4152] whitespace-nowrap">
+                    {label}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Today's Counter Collection Split & Alerts */}
+        <div className="lg:col-span-4 bg-white rounded-[24px] p-5 sm:p-6 border-[1.5px] border-[#E2BF71] shadow-[0_14px_34px_-10px_rgba(128,88,32,0.14)] flex flex-col justify-between space-y-4">
+          <div className="space-y-3">
+            <h3 className="font-serif text-base sm:text-lg font-bold text-[#4A0D3F]">
+              Today&apos;s Counter Snapshot
+            </h3>
+
+            <div className="rounded-2xl bg-emerald-50 border border-emerald-200 p-3.5 flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <Banknote className="w-5 h-5 text-emerald-700" />
+                <div>
+                  <span className="text-[10.5px] font-bold uppercase text-emerald-800 block">
+                    Cash Today (POS)
+                  </span>
+                  <span className="text-[10px] text-emerald-700">In counter cash drawer</span>
+                </div>
+              </div>
+              <strong className="text-lg font-sans font-extrabold tabular-nums text-emerald-800">
+                {formatCurrency(m.posCashToday)}
+              </strong>
+            </div>
+
+            <div className="rounded-2xl bg-[#FAF3E6] border border-[#E2BF71] p-3.5 flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <Smartphone className="w-5 h-5 text-[#720156]" />
+                <div>
+                  <span className="text-[10.5px] font-bold uppercase text-[#720156] block">
+                    UPI / Card / Split Today
+                  </span>
+                  <span className="text-[10px] text-[#6F4B62]">Bank &amp; digital receipts</span>
+                </div>
+              </div>
+              <strong className="text-lg font-sans font-extrabold tabular-nums text-[#720156]">
+                {formatCurrency(m.posDigitalToday)}
+              </strong>
+            </div>
+
+            <div className="rounded-2xl bg-[#FFFDF8] border border-[#EEDDBB] p-3.5 space-y-1.5 text-xs">
+              <div className="flex justify-between">
+                <span className="text-[#6F4B62]">Online Orders Today</span>
+                <strong className="text-[#4A0D3F] tabular-nums">
+                  {formatCurrency(m.onlineRevenueToday)} ({m.onlineOrdersToday})
+                </strong>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-[#6F4B62]">Expenses Today</span>
+                <strong className="text-rose-700 tabular-nums">
+                  -{formatCurrency(m.todayExpenses)}
+                </strong>
+              </div>
+            </div>
+          </div>
+
+          <div className="pt-2 border-t border-[#EEDDBB] flex items-center justify-between text-xs">
+            <span className="font-bold text-[#4A0D3F]">Wholesale vs Reseller</span>
+            <span className="text-[11px] font-semibold text-[#6F4B62] tabular-nums">
+              {formatCurrency(m.wholesalePurchaseTotal)} / {formatCurrency(m.resellerPurchaseTotal)}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* ================================================================= */}
+      {/* SECTION 4: LIVE ACTIVITY PANELS (POS BILLS + ONLINE ORDERS)       */}
+      {/* ================================================================= */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        {/* Recent POS Invoices */}
+        <div className="bg-white rounded-[24px] p-5 sm:p-6 border-[1.5px] border-[#E2BF71] shadow-[0_14px_34px_-10px_rgba(128,88,32,0.14)] space-y-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <h3 className="font-serif text-base sm:text-lg font-bold text-[#4A0D3F]">
+                Recent POS Invoices
+              </h3>
+              <p className="text-[11px] text-[#6F4B62]">Latest Product &amp; Stitching counter bills</p>
+            </div>
+            <Link
+              href="/billing/product-invoices"
+              className="text-xs font-bold text-[#720156] hover:underline inline-flex items-center gap-0.5"
+            >
+              View All <ArrowUpRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+
+          {recentBills.length === 0 ? (
+            <p className="text-xs text-[#6F4B62] py-8 text-center">No POS invoices recorded yet.</p>
+          ) : (
+            <div className="divide-y divide-[#F2E7CF]">
+              {recentBills.map((bill) => {
+                const isUnpaid = bill.paymentStatus === 'Pending';
+                const isVoided = bill.paymentStatus === 'Voided';
+                const isStitch = isStitchingBill(bill);
+                return (
+                  <div
+                    key={bill._id}
+                    className="py-3 flex items-center justify-between gap-3 text-xs"
+                  >
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <span className="font-mono font-bold text-[#4A0D3F]">
+                          {bill.invoiceNumber}
+                        </span>
+                        <span className="px-1.5 py-0.5 rounded bg-[#FAF3E6] border border-[#E2BF71]/60 text-[9.5px] font-bold text-[#720156]">
+                          {isStitch ? 'Stitching' : 'Product'}
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-[#5B4152] truncate mt-0.5">
+                        {bill.customerName}
+                        {bill.customerPhone ? ` • ${bill.customerPhone}` : ''}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <span
+                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase border ${
+                          isVoided
+                            ? 'bg-rose-50 text-rose-700 border-rose-200'
+                            : isUnpaid
+                              ? 'bg-purple-100 text-purple-800 border-purple-300'
+                              : 'bg-emerald-50 text-emerald-800 border-emerald-300'
+                        }`}
+                      >
+                        {isUnpaid ? 'Unpaid' : bill.paymentStatus}
+                      </span>
+                      <strong className="font-sans font-bold tabular-nums text-sm text-[#4A0D3F]">
+                        {formatCurrency(bill.grandTotal)}
+                      </strong>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        {/* Recent Online Orders */}
+        <div className="bg-white rounded-[24px] p-5 sm:p-6 border-[1.5px] border-[#E2BF71] shadow-[0_14px_34px_-10px_rgba(128,88,32,0.14)] space-y-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <h3 className="font-serif text-base sm:text-lg font-bold text-[#4A0D3F]">
+                Recent Online Orders
+              </h3>
+              <p className="text-[11px] text-[#6F4B62]">Storefront customer orders &amp; shipping labels</p>
+            </div>
+            <Link
+              href="/orders"
+              className="text-xs font-bold text-[#720156] hover:underline inline-flex items-center gap-0.5"
+            >
+              View All <ArrowUpRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+
+          {recentOrders.length === 0 ? (
+            <p className="text-xs text-[#6F4B62] py-8 text-center">No online orders yet.</p>
+          ) : (
+            <div className="divide-y divide-[#F2E7CF]">
+              {recentOrders.map((order: any) => {
+                const custName =
+                  order.shippingAddress?.fullName ||
+                  (order.user ? `${order.user.firstName || ''} ${order.user.lastName || ''}`.trim() : '') ||
+                  'Customer';
+                return (
+                  <div
+                    key={order._id}
+                    className="py-3 flex items-center justify-between gap-3 text-xs"
+                  >
+                    <div className="min-w-0">
+                      <p className="font-mono font-bold text-[#4A0D3F]">#{order.orderNumber}</p>
+                      <p className="text-[11px] text-[#5B4152] truncate mt-0.5">
+                        {custName} • {order.orderStatus}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <span
+                        className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+                          order.paymentStatus === 'Paid'
+                            ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
+                            : 'bg-purple-100 text-purple-800 border-purple-300'
+                        }`}
+                      >
+                        {order.paymentStatus}
+                      </span>
+                      <strong className="font-sans font-bold tabular-nums text-sm text-[#4A0D3F]">
+                        {formatCurrency(order.total)}
+                      </strong>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setLabelOrder(order);
+                          setIsLabelModalOpen(true);
+                        }}
+                        className="p-1.5 rounded-lg bg-[#FAF3E6] hover:bg-[#720156] text-[#720156] hover:text-[#FCE8A8] border border-[#E2BF71] transition-colors cursor-pointer"
+                        title="Print shipping label"
+                      >
+                        <Printer className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* ================================================================= */}
+      {/* SECTION 5: LOW STOCK ALERTS + RECENT DRESS PURCHASES & EXPENSES   */}
+      {/* ================================================================= */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        {/* Low Stock Products */}
+        <div className="bg-white rounded-[24px] p-5 sm:p-6 border-[1.5px] border-[#E2BF71] shadow-[0_14px_34px_-10px_rgba(128,88,32,0.14)] space-y-3.5">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <AlertTriangle className="w-4 h-4 text-rose-600" />
+              <h3 className="font-serif text-base font-bold text-[#4A0D3F]">
+                Low Stock Alerts ({lowStockProducts.length})
+              </h3>
             </div>
             <Link
               href="/products"
-              className="text-xs font-bold text-[#720156] hover:text-[#4A0D3F] flex items-center gap-1"
+              className="text-xs font-bold text-[#720156] hover:underline inline-flex items-center gap-0.5"
             >
-              Manage Catalog <ArrowUpRight className="w-3.5 h-3.5 text-[#C8942D]" />
+              Manage Stock <ArrowUpRight className="w-3.5 h-3.5" />
             </Link>
           </div>
-
-          <div className="divide-y divide-[#EEDDBB]/70 text-xs">
-            {lowStockProducts.length === 0 ? (
-              <p className="text-[#6F4B62] py-8 text-center font-serif italic">
-                All inventory thresholds are satisfied.
-              </p>
-            ) : (
-              lowStockProducts.map((prod: any) => (
-                <div key={prod._id} className="py-3.5 flex items-center justify-between">
-                  <div>
-                    <h4 className="font-semibold text-[#4A0D3F] line-clamp-1">{prod.name}</h4>
-                    <span className="font-mono text-[#6F4B62] text-[11px]">{prod.sku}</span>
+          {lowStockProducts.length === 0 ? (
+            <div className="py-6 text-center text-xs text-emerald-700 font-semibold flex items-center justify-center gap-1.5">
+              <CheckCircle2 className="w-4 h-4" /> All active products have healthy stock!
+            </div>
+          ) : (
+            <div className="divide-y divide-[#F2E7CF] max-h-64 overflow-y-auto">
+              {lowStockProducts.slice(0, 6).map((prod: any) => (
+                <div
+                  key={prod._id}
+                  className="py-2.5 flex items-center justify-between gap-2 text-xs"
+                >
+                  <div className="min-w-0">
+                    <p className="font-semibold text-[#2B1726] truncate">{prod.name}</p>
+                    <p className="text-[10.5px] text-[#6F4B62] font-mono">{prod.sku}</p>
                   </div>
-                  <span className="bg-rose-50 text-rose-700 border border-rose-200 font-bold px-2.5 py-1 rounded-full text-xs">
-                    {prod.stock} left in stock
+                  <span
+                    className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 border ${
+                      prod.stock <= 0
+                        ? 'bg-rose-100 text-rose-800 border-rose-300'
+                        : 'bg-amber-50 text-amber-800 border-amber-300'
+                    }`}
+                  >
+                    {prod.stock <= 0 ? 'Out of Stock' : `${prod.stock} left`}
                   </span>
                 </div>
-              ))
-            )}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
-      </div>
 
-      {/* 5. Recent Expenses & Dress Purchases Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
-        {/* Recent Dress Purchases */}
-        <div className="p-6 bg-white rounded-[24px] border-[1.5px] border-[#E2BF71] shadow-[0_14px_34px_-8px_rgba(128,88,32,0.14)] space-y-4">
-          <div className="flex items-center justify-between border-b border-[#EEDDBB]/70 pb-3">
+        {/* Recent Dress Purchases & Shop Expenses */}
+        <div className="bg-white rounded-[24px] p-5 sm:p-6 border-[1.5px] border-[#E2BF71] shadow-[0_14px_34px_-10px_rgba(128,88,32,0.14)] space-y-3.5">
+          <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <PackagePlus className="w-4 h-4 text-[#720156]" />
-              <h3 className="font-serif font-bold text-lg text-[#4A0D3F]">
-                Recent Dress Purchases
+              <AlertCircle className="w-4 h-4 text-[#720156]" />
+              <h3 className="font-serif text-base font-bold text-[#4A0D3F]">
+                Recent Dress Purchases &amp; Expenses
               </h3>
             </div>
             <Link
               href="/expenses/saree-purchases"
-              className="text-xs font-bold text-[#720156] hover:text-[#4A0D3F] flex items-center gap-1"
+              className="text-xs font-bold text-[#720156] hover:underline inline-flex items-center gap-0.5"
             >
-              All Purchases <ArrowUpRight className="w-3.5 h-3.5 text-[#C8942D]" />
+              View Ledger <ArrowUpRight className="w-3.5 h-3.5" />
             </Link>
           </div>
-
-          {recentDressPurchases.length === 0 ? (
-            <div className="py-8 text-center space-y-3">
-              <p className="text-[#6F4B62] text-xs font-serif italic">
-                No dress purchases recorded yet.
-              </p>
-              <Link
-                href="/expenses/saree-purchases"
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-gradient-to-r from-[#7B0A60] to-[#4A0238] text-[#FCE8A8] border border-[#E2BF71] text-xs font-bold uppercase tracking-wider"
+          <div className="divide-y divide-[#F2E7CF] max-h-64 overflow-y-auto">
+            {recentDressPurchases.slice(0, 3).map((pur) => (
+              <div
+                key={pur._id}
+                className="py-2.5 flex items-center justify-between gap-2 text-xs"
               >
-                <Plus className="w-3.5 h-3.5" />
-                <span>Add Dress Purchase</span>
-              </Link>
-            </div>
-          ) : (
-            <div className="divide-y divide-[#EEDDBB]/70 text-xs">
-              {recentDressPurchases.map((pur) => (
-                <div key={pur._id} className="py-3.5 flex items-center justify-between gap-3">
-                  <div className="min-w-0">
-                    <span className="font-bold text-[#4A0D3F] block truncate">
-                      {pur.dealerName}
+                <div className="min-w-0">
+                  <p className="font-semibold text-[#2B1726] truncate">
+                    {pur.dealerName}{' '}
+                    <span className="text-[10px] font-bold text-[#720156]">
+                      ({pur.purchaseType || 'Wholesale'})
                     </span>
-                    <span className="text-[11px] text-[#6F4B62] tabular-nums">
-                      {pur.purchaseDate} • {pur.totalQuantity} pcs
-                      {pur.billNumber ? ` • Bill: ${pur.billNumber}` : ''}
-                    </span>
-                  </div>
-
-                  <div className="text-right shrink-0">
-                    <div className="flex items-center justify-end gap-2">
-                      <span
-                        className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
-                          pur.paymentStatus === 'Paid'
-                            ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
-                            : pur.paymentStatus === 'Partial'
-                              ? 'bg-amber-50 text-amber-900 border-amber-300'
-                              : 'bg-purple-100 text-purple-800 border-purple-300'
-                        }`}
-                      >
-                        {pur.paymentStatus}
-                      </span>
-                      <span className="font-bold tabular-nums text-[#720156]">
-                        {formatCurrency(pur.totalAmount)}
-                      </span>
-                    </div>
-                    {pur.balanceDue > 0 && (
-                      <span className="block text-[10px] font-bold text-rose-700 tabular-nums mt-0.5">
-                        Due: {formatCurrency(pur.balanceDue)}
-                      </span>
-                    )}
-                  </div>
+                  </p>
+                  <p className="text-[10.5px] text-[#6F4B62]">
+                    {pur.purchaseDate} • {pur.totalQuantity} pcs
+                  </p>
                 </div>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {/* Recent Other Expenses */}
-        <div className="p-6 bg-white rounded-[24px] border-[1.5px] border-[#E2BF71] shadow-[0_14px_34px_-8px_rgba(128,88,32,0.14)] space-y-4">
-          <div className="flex items-center justify-between border-b border-[#EEDDBB]/70 pb-3">
-            <div className="flex items-center gap-2">
-              <Wallet className="w-4 h-4 text-[#720156]" />
-              <h3 className="font-serif font-bold text-lg text-[#4A0D3F]">
-                Recent Other Expenses
-              </h3>
-            </div>
-            <Link
-              href="/expenses"
-              className="text-xs font-bold text-[#720156] hover:text-[#4A0D3F] flex items-center gap-1"
-            >
-              All Expenses <ArrowUpRight className="w-3.5 h-3.5 text-[#C8942D]" />
-            </Link>
+                <div className="flex items-center gap-2 shrink-0">
+                  <span
+                    className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+                      pur.paymentStatus === 'Paid'
+                        ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
+                        : pur.paymentStatus === 'Partial'
+                          ? 'bg-amber-50 text-amber-900 border-amber-300'
+                          : 'bg-purple-100 text-purple-800 border-purple-300'
+                    }`}
+                  >
+                    {pur.paymentStatus}
+                  </span>
+                  <strong className="font-bold tabular-nums text-[#720156]">
+                    {formatCurrency(pur.totalAmount)}
+                  </strong>
+                </div>
+              </div>
+            ))}
+            {recentExpenses.slice(0, 3).map((exp) => (
+              <div
+                key={exp._id}
+                className="py-2.5 flex items-center justify-between gap-2 text-xs"
+              >
+                <div className="min-w-0">
+                  <p className="font-semibold text-[#2B1726] truncate">{exp.title}</p>
+                  <p className="text-[10.5px] text-[#6F4B62]">
+                    {exp.expenseDate} • {exp.category}
+                  </p>
+                </div>
+                <strong className="font-bold tabular-nums text-rose-700 shrink-0">
+                  -{formatCurrency(exp.amount)}
+                </strong>
+              </div>
+            ))}
           </div>
-
-          {recentExpenses.length === 0 ? (
-            <div className="py-8 text-center space-y-3">
-              <p className="text-[#6F4B62] text-xs font-serif italic">
-                No other expenses recorded yet.
-              </p>
-              <Link
-                href="/expenses"
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-gradient-to-r from-[#7B0A60] to-[#4A0238] text-[#FCE8A8] border border-[#E2BF71] text-xs font-bold uppercase tracking-wider"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                <span>Add Expense</span>
-              </Link>
-            </div>
-          ) : (
-            <div className="divide-y divide-[#EEDDBB]/70 text-xs">
-              {recentExpenses.map((exp) => (
-                <div key={exp._id} className="py-3.5 flex items-center justify-between gap-3">
-                  <div className="min-w-0">
-                    <span className="font-bold text-[#4A0D3F] block truncate">{exp.title}</span>
-                    <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
-                      <span className="px-2 py-0.5 rounded-full bg-[#FAF0DD] border border-[#E2BF71]/70 text-[10px] font-bold text-[#720156]">
-                        {exp.category}
-                      </span>
-                      <span className="text-[11px] text-[#6F4B62] tabular-nums">
-                        {exp.expenseDate}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="text-right shrink-0">
-                    <span className="font-bold tabular-nums text-[#720156] block">
-                      {formatCurrency(exp.amount)}
-                    </span>
-                    <span className="text-[10px] font-semibold text-[#9B6D1B]">
-                      {exp.paymentMethod}
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
         </div>
       </div>
 
       {/* Shipping Label Modal */}
-      <ShippingLabelModal
-        order={labelOrder}
-        isOpen={isLabelModalOpen}
-        onClose={() => {
-          setIsLabelModalOpen(false);
-          setLabelOrder(null);
-        }}
-      />
+      {isLabelModalOpen && labelOrder && (
+        <ShippingLabelModal
+          order={labelOrder}
+          isOpen={isLabelModalOpen}
+          onClose={() => {
+            setIsLabelModalOpen(false);
+            setLabelOrder(null);
+          }}
+        />
+      )}
     </div>
   );
 }
