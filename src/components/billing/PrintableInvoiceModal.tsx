@@ -1,8 +1,10 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { Printer, X } from 'lucide-react';
+import { Download, Loader2, Printer, X } from 'lucide-react';
+import { toast } from 'sonner';
 import { formatCurrency, sanitizeFileName } from '../../lib/utils';
+import { downloadThermalReceiptPng } from '../../lib/thermalReceiptPng';
 import { BillInvoice } from '../../types';
 
 interface PrintableInvoiceModalProps {
@@ -12,6 +14,20 @@ interface PrintableInvoiceModalProps {
 
 export function PrintableInvoiceModal({ invoice, onClose }: PrintableInvoiceModalProps) {
   const [printFormat, setPrintFormat] = useState<'a4' | 'thermal'>('a4');
+  const [isDownloadingPng, setIsDownloadingPng] = useState(false);
+
+  const handleDownloadThermalPng = async () => {
+    if (!invoice) return;
+    setIsDownloadingPng(true);
+    try {
+      await downloadThermalReceiptPng(invoice);
+      toast.success(`Downloaded 80mm PNG (${invoice.invoiceNumber})`);
+    } catch {
+      toast.error('Could not generate 80mm PNG receipt');
+    } finally {
+      setIsDownloadingPng(false);
+    }
+  };
 
   useEffect(() => {
     if (!invoice) return;
@@ -58,7 +74,21 @@ export function PrintableInvoiceModal({ invoice, onClose }: PrintableInvoiceModa
             </button>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              disabled={isDownloadingPng}
+              onClick={handleDownloadThermalPng}
+              className="px-3.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-[#FCE8A8] border border-[#E2BF71]/80 text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5 shadow-sm transition-all cursor-pointer disabled:opacity-60"
+              title="Download 80mm thermal printer PNG image"
+            >
+              {isDownloadingPng ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <Download className="w-3.5 h-3.5" />
+              )}
+              <span>80mm PNG</span>
+            </button>
             <button
               type="button"
               onClick={() => {

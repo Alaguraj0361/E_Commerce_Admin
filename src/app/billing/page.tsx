@@ -29,10 +29,12 @@ import {
   Layers,
   Truck,
   PencilLine,
+  Download,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { api } from '../../lib/api';
 import { formatCurrency, sanitizeFileName } from '../../lib/utils';
+import { downloadThermalReceiptPng } from '../../lib/thermalReceiptPng';
 import { useAdminAuthStore } from '../../store/adminAuthStore';
 import { useStitchingStore } from '../../store/stitchingStore';
 import { AdminPageBanner } from '../../components/layout/AdminPageBanner';
@@ -156,6 +158,20 @@ export default function BillingPOSPage() {
   // Printable Invoice Modal State
   const [activeInvoice, setActiveInvoice] = useState<BillInvoice | null>(null);
   const [printFormat, setPrintFormat] = useState<'a4' | 'thermal'>('a4');
+  const [isDownloadingPng, setIsDownloadingPng] = useState(false);
+
+  const handleDownloadActiveThermalPng = async () => {
+    if (!activeInvoice) return;
+    setIsDownloadingPng(true);
+    try {
+      await downloadThermalReceiptPng(activeInvoice);
+      toast.success(`Downloaded 80mm PNG (${activeInvoice.invoiceNumber})`);
+    } catch {
+      toast.error('Could not generate 80mm PNG receipt');
+    } finally {
+      setIsDownloadingPng(false);
+    }
+  };
 
   useEffect(() => {
     if (!activeInvoice) return;
@@ -2655,7 +2671,21 @@ export default function BillingPOSPage() {
                 </button>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  disabled={isDownloadingPng}
+                  onClick={handleDownloadActiveThermalPng}
+                  className="px-3.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-[#FCE8A8] border border-[#E2BF71]/80 text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5 shadow-sm transition-all cursor-pointer disabled:opacity-60"
+                  title="Download 80mm thermal printer PNG image"
+                >
+                  {isDownloadingPng ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <Download className="w-3.5 h-3.5" />
+                  )}
+                  <span>80mm PNG</span>
+                </button>
                 <button
                   type="button"
                   onClick={() => {
