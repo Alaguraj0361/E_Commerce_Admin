@@ -147,7 +147,7 @@ function DispatchContent() {
   const [additionalInformation, setAdditionalInformation] = useState('');
   const [liningType, setLiningType] = useState('Pure Mulmul Cotton (Pre-Washed)');
   const [fabricProvidedBy, setFabricProvidedBy] = useState<'Customer Provided' | 'Store Fabric' | 'Purchased with Saree'>('Customer Provided');
-  const [assignedTailor, setAssignedTailor] = useState('Master Murugan (Atelier 1)');
+  const [assignedTailor, setAssignedTailor] = useState('Murugalakshmi');
   const [priority, setPriority] = useState<'Normal' | 'Express (48h)' | 'Urgent Wedding VIP'>('Normal');
   const [status, setStatus] = useState<StitchingDispatchOrder['status']>('Order Confirmed');
   const [advancePaid, setAdvancePaid] = useState<number>(0);
@@ -270,7 +270,7 @@ function DispatchContent() {
     setAdditionalInformation('');
     setLiningType('Pure Mulmul Cotton (Pre-Washed)');
     setFabricProvidedBy('Customer Provided');
-    setAssignedTailor('Master Murugan (Atelier 1)');
+    setAssignedTailor('Murugalakshmi');
     setPriority('Normal');
     setStatus('Order Confirmed');
     setAdvancePaid(0);
@@ -310,7 +310,7 @@ function DispatchContent() {
     setAdditionalInformation(order.additionalInformation || '');
     setLiningType(order.liningType || 'Pure Mulmul Cotton (Pre-Washed)');
     setFabricProvidedBy(order.fabricProvidedBy || 'Customer Provided');
-    setAssignedTailor(order.assignedTailor || 'Master Murugan (Atelier 1)');
+    setAssignedTailor(order.assignedTailor || 'Murugalakshmi');
     setPriority(order.priority || 'Normal');
     setStatus(order.status);
     setAdvancePaid(order.advancePaid || 0);
@@ -2162,7 +2162,7 @@ function DispatchContent() {
                     type="text"
                     value={assignedTailor}
                     onChange={(e) => setAssignedTailor(e.target.value)}
-                    placeholder="e.g. Master Murugan (Atelier 1)"
+                    placeholder="e.g. Murugalakshmi"
                     className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E8DCC8] text-xs text-[#2B1726]"
                   />
                 </div>

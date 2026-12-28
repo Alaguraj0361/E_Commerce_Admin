@@ -1389,7 +1389,7 @@ export default function TailorCostsPage() {
                         ? 'e.g. Meena Aari Works'
                         : workerType === 'Saree Pre-Pleating'
                           ? 'e.g. Lakshmi Saree Draping'
-                          : 'e.g. Master Murugan'
+                          : 'e.g. Murugalakshmi'
                     }
                     className="w-full px-3 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E8DCC8] font-medium"
                   />
