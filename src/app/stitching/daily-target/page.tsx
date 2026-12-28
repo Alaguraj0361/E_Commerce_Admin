@@ -932,7 +932,7 @@ export default function DailyTargetPage() {
                             <span>{order.customerPhone}</span>
                             <a
                               href={`https://wa.me/${order.customerPhone.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(
-                                `Namaste ${order.customerName}, Nalmara Fashion Atelier update for your order ${order.stitchingOrderNumber} (${order.categoryName}). Current stage: ${order.status}. Target date: ${order.estimatedDispatchDate}.`
+                                `Vanakkam ${order.customerName}, Nalmara Fashion Atelier update for your order ${order.stitchingOrderNumber} (${order.categoryName}). Current stage: ${order.status}. Target date: ${order.estimatedDispatchDate}.`
                               )}`}
                               target="_blank"
                               rel="noopener noreferrer"
@@ -955,7 +955,7 @@ export default function DailyTargetPage() {
                     {order.customerPhone ? (
                       <a
                         href={`https://wa.me/${order.customerPhone.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(
-                          `Namaste ${order.customerName}, Nalmara Fashion Atelier update for your order ${order.stitchingOrderNumber} (${order.categoryName}). Current stage: ${order.status}. Target date: ${order.estimatedDispatchDate}.`
+                          `Vanakkam ${order.customerName}, Nalmara Fashion Atelier update for your order ${order.stitchingOrderNumber} (${order.categoryName}). Current stage: ${order.status}. Target date: ${order.estimatedDispatchDate}.`
                         )}`}
                         target="_blank"
                         rel="noopener noreferrer"

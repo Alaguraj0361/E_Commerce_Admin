@@ -1291,7 +1291,7 @@ function DispatchContent() {
                               <span className="font-medium text-[#5B4152]">{order.customerPhone}</span>
                               <a
                                 href={`https://wa.me/${order.customerPhone.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(
-                                  `Namaste ${order.customerName}, this is Nalmara Fashion Atelier regarding your ${order.categoryName} order (${order.stitchingOrderNumber}). Current status: ${order.status}. Estimated dispatch date: ${order.estimatedDispatchDate}.`
+                                  `Vanakkam ${order.customerName}, this is Nalmara Fashion Atelier regarding your ${order.categoryName} order (${order.stitchingOrderNumber}). Current status: ${order.status}. Estimated dispatch date: ${order.estimatedDispatchDate}.`
                                 )}`}
                                 target="_blank"
                                 rel="noopener noreferrer"
@@ -1750,7 +1750,7 @@ function DispatchContent() {
                 {viewingOrder.customerPhone ? (
                   <a
                     href={`https://wa.me/${viewingOrder.customerPhone.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(
-                      `Namaste ${viewingOrder.customerName}, this is Nalmara Fashion Atelier Thoothukudi regarding your ${viewingOrder.categoryName} order (${viewingOrder.stitchingOrderNumber}). Status: ${viewingOrder.status}. Estimated dispatch date: ${viewingOrder.estimatedDispatchDate}. Thank you!`
+                      `Vanakkam ${viewingOrder.customerName}, this is Nalmara Fashion Atelier Thoothukudi regarding your ${viewingOrder.categoryName} order (${viewingOrder.stitchingOrderNumber}). Status: ${viewingOrder.status}. Estimated dispatch date: ${viewingOrder.estimatedDispatchDate}. Thank you!`
                     )}`}
                     target="_blank"
                     rel="noopener noreferrer"

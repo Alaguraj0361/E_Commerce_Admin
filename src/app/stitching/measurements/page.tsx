@@ -499,7 +499,7 @@ function MeasurementsContent() {
                             <span className="font-medium text-[#5B4152]">{m.customerPhone}</span>
                             <a
                               href={`https://wa.me/${m.customerPhone.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(
-                                `Namaste ${m.customerName}, this is Nalmara Fashion Atelier regarding your recorded bespoke measurements for ${m.categoryName} (${m.measurementCode}).`
+                                `Vanakkam ${m.customerName}, this is Nalmara Fashion Atelier regarding your recorded bespoke measurements for ${m.categoryName} (${m.measurementCode}).`
                               )}`}
                               target="_blank"
                               rel="noopener noreferrer"

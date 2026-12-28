@@ -727,7 +727,7 @@ export default function OverdueOrdersPage() {
                             <span>{order.customerPhone}</span>
                             <a
                               href={`https://wa.me/${order.customerPhone.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(
-                                `Namaste ${order.customerName}, apologies for the delay on your Nalmara Fashion Atelier order ${order.stitchingOrderNumber} (${order.categoryName}). Current stage: ${order.status}. We are prioritizing completion urgently.`
+                                `Vanakkam ${order.customerName}, apologies for the delay on your Nalmara Fashion Atelier order ${order.stitchingOrderNumber} (${order.categoryName}). Current stage: ${order.status}. We are prioritizing completion urgently.`
                               )}`}
                               target="_blank"
                               rel="noopener noreferrer"
@@ -752,7 +752,7 @@ export default function OverdueOrdersPage() {
                     {order.customerPhone ? (
                       <a
                         href={`https://wa.me/${order.customerPhone.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(
-                          `Namaste ${order.customerName}, apologies for the delay on your Nalmara Fashion Atelier order ${order.stitchingOrderNumber} (${order.categoryName}). Current stage: ${order.status}. We are prioritizing completion urgently.`
+                          `Vanakkam ${order.customerName}, apologies for the delay on your Nalmara Fashion Atelier order ${order.stitchingOrderNumber} (${order.categoryName}). Current stage: ${order.status}. We are prioritizing completion urgently.`
                         )}`}
                         target="_blank"
                         rel="noopener noreferrer"
