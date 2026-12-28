@@ -16,9 +16,10 @@ import {
 } from 'lucide-react';
 import { api } from '@/lib/api';
 import { toast } from 'sonner';
-import { SingleImageUpload } from '@/components/ui/ImageUpload';
+import { MultiImageUpload } from '@/components/ui/ImageUpload';
 import { PremiumLoader } from '@/components/ui/PremiumLoader';
 import { AdminPageBanner } from '@/components/layout/AdminPageBanner';
+import { ProductImage } from '@/types';
 
 interface StitchingServiceOption {
   slug: string;
@@ -73,6 +74,7 @@ interface StitchingGalleryRecord {
   serviceName: string;
   modelName: string;
   imageUrl: string;
+  galleryImages?: string[];
   isActive: boolean;
   displayOrder: number;
   createdAt?: string;
@@ -91,10 +93,16 @@ export default function AdminStitchingGalleryPage() {
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
   const [togglingId, setTogglingId] = useState<string | null>(null);
 
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<{
+    serviceSlug: string;
+    modelName: string;
+    images: ProductImage[];
+    isActive: boolean;
+    displayOrder: number;
+  }>({
     serviceSlug: ALL_SERVICES[0].slug,
     modelName: '',
-    imageUrl: '',
+    images: [],
     isActive: true,
     displayOrder: 0,
   });
@@ -144,7 +152,7 @@ export default function AdminStitchingGalleryPage() {
       serviceSlug:
         selectedServiceFilter !== 'all' ? selectedServiceFilter : ALL_SERVICES[0].slug,
       modelName: '',
-      imageUrl: '',
+      images: [],
       isActive: true,
       displayOrder: 0,
     });
@@ -153,10 +161,20 @@ export default function AdminStitchingGalleryPage() {
 
   const handleOpenEditModal = (item: StitchingGalleryRecord) => {
     setEditingItem(item);
+    const urls =
+      Array.isArray(item.galleryImages) && item.galleryImages.length > 0
+        ? item.galleryImages
+        : item.imageUrl
+          ? [item.imageUrl]
+          : [];
     setFormData({
       serviceSlug: item.serviceSlug,
       modelName: item.modelName,
-      imageUrl: item.imageUrl,
+      images: urls.map((url, idx) => ({
+        url,
+        alt: `${item.modelName} view ${idx + 1}`,
+        isMain: idx === 0,
+      })),
       isActive: item.isActive !== false,
       displayOrder: item.displayOrder || 0,
     });
@@ -174,17 +192,28 @@ export default function AdminStitchingGalleryPage() {
       toast.error('Please enter a model name');
       return;
     }
-    if (!formData.imageUrl.trim()) {
-      toast.error('Please upload a gallery image');
+    if (formData.images.length === 0) {
+      toast.error('Please upload at least one gallery photo');
       return;
     }
+
+    // Place the Main/Cover image first so it always shows as the first image on the Stitching page
+    const mainImg = formData.images.find((img) => img.isMain) || formData.images[0];
+    const orderedUrls = [
+      mainImg.url.trim(),
+      ...formData.images
+        .filter((img) => img !== mainImg)
+        .map((img) => img.url.trim())
+        .filter(Boolean),
+    ].filter(Boolean);
 
     setIsSaving(true);
     const payload = {
       serviceSlug: matchedService.slug,
       serviceName: matchedService.name,
       modelName: formData.modelName.trim(),
-      imageUrl: formData.imageUrl.trim(),
+      imageUrl: orderedUrls[0],
+      galleryImages: orderedUrls,
       isActive: formData.isActive,
       displayOrder: Number(formData.displayOrder) || 0,
     };
@@ -352,6 +381,12 @@ export default function AdminStitchingGalleryPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
           {filteredItems.map((item) => {
             const isActive = item.isActive !== false;
+            const photoCount =
+              Array.isArray(item.galleryImages) && item.galleryImages.length > 0
+                ? item.galleryImages.length
+                : 1;
+            const coverUrl =
+              (Array.isArray(item.galleryImages) && item.galleryImages[0]) || item.imageUrl;
             return (
               <div
                 key={item._id}
@@ -360,7 +395,7 @@ export default function AdminStitchingGalleryPage() {
                 <div className="relative h-60 bg-[#FAF3E6] overflow-hidden border-b border-[#E2BF71]/50">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src={item.imageUrl}
+                    src={coverUrl}
                     alt={item.modelName}
                     className="w-full h-full object-cover object-top"
                   />
@@ -368,6 +403,13 @@ export default function AdminStitchingGalleryPage() {
                   <span className="absolute top-3 left-3 max-w-[70%] truncate px-3 py-1 rounded-full bg-[#3D0231]/90 border border-[#E7C065]/80 text-[10px] font-bold tracking-wide text-[#FCE8A8] shadow-sm">
                     {item.serviceName}
                   </span>
+
+                  {photoCount > 1 && (
+                    <span className="absolute bottom-3 left-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#24011A]/85 border border-[#E7C065]/75 text-[10px] font-bold text-[#FCE8A8] shadow-sm">
+                      <Images className="w-3 h-3" />
+                      <span>{photoCount} Photos</span>
+                    </span>
+                  )}
 
                   <button
                     type="button"
@@ -498,13 +540,19 @@ export default function AdminStitchingGalleryPage() {
                 />
               </div>
 
-              {/* 3. Gallery Image Upload Option */}
-              <SingleImageUpload
-                label="Gallery Image *"
-                helperText="Upload the stitching model photo from your device or paste an image URL"
-                value={formData.imageUrl}
-                onChange={(url) => setFormData({ ...formData, imageUrl: url })}
-              />
+              {/* 3. Multi-Angle Gallery Photos Upload (Front, Back, Side, Close-up) */}
+              <div className="space-y-1">
+                <MultiImageUpload
+                  label="Dress / Blouse Photos (Upload Multiple Positions / Angles) *"
+                  productName={formData.modelName || 'Stitching Model'}
+                  maxImages={10}
+                  images={formData.images}
+                  onChange={(imgs) => setFormData({ ...formData, images: imgs })}
+                />
+                <p className="text-[11px] text-[#6F4B62]">
+                  The <strong>Main (★)</strong> photo displays first on the Stitching page. Clicking it opens a slider with all uploaded angles.
+                </p>
+              </div>
 
               {/* Display Order & Active Toggle */}
               <div className="grid grid-cols-2 gap-4 items-center pt-1">
