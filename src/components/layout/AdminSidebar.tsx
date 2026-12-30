@@ -28,6 +28,8 @@ import {
   TrendingUp,
   Layers,
   FileText,
+  Inbox,
+  MailQuestion,
 } from 'lucide-react';
 import { useAdminAuthStore } from '../../store/adminAuthStore';
 import { useStitchingStore } from '../../store/stitchingStore';
@@ -79,6 +81,7 @@ const navGroups: { label: string; items: NavItem[] }[] = [
     items: [
       { name: 'Daily Target', href: '/stitching/daily-target', icon: Target, badge: 'Target' },
       { name: 'Overdue Orders', href: '/stitching/overdue', icon: AlertTriangle, badge: 'Late' },
+      { name: 'Website Requests', href: '/stitching/requests', icon: Inbox, badge: 'Web' },
       { name: 'Stitching & Dispatch', href: '/stitching/dispatch', icon: Scissors, badge: 'Atelier' },
       { name: 'Customer Measurements', href: '/stitching/measurements', icon: Ruler },
       { name: 'Stitching Categories', href: '/stitching/categories', icon: Sliders },
@@ -88,6 +91,7 @@ const navGroups: { label: string; items: NavItem[] }[] = [
   {
     label: 'Growth & Care',
     items: [
+      { name: 'Contact Enquiries', href: '/enquiries', icon: MailQuestion, badge: 'Inbox' },
       { name: 'Promotions & Coupons', href: '/coupons', icon: Tag },
       { name: 'Customer Database', href: '/customers', icon: Users },
       { name: 'Review Moderation', href: '/reviews', icon: MessageSquareQuote },
