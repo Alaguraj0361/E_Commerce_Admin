@@ -18,6 +18,7 @@ import {
   Users,
   Lock,
   Power,
+  MessageCircle,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { api } from '../../lib/api';
@@ -25,6 +26,7 @@ import { formatDate } from '../../lib/utils';
 import { ALL_ROLES, ROLE_META } from '../../lib/rbac';
 import { useAdminAuthStore } from '../../store/adminAuthStore';
 import { AdminPageBanner } from '../../components/layout/AdminPageBanner';
+import { BulkWhatsAppModal } from '../../components/customers/BulkWhatsAppModal';
 import { User, UserRole } from '../../types';
 
 export default function UsersAndRolesPage() {
@@ -61,6 +63,7 @@ export default function UsersAndRolesPage() {
   // Delete State
   const [deleteTarget, setDeleteTarget] = useState<User | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [isBulkWhatsAppOpen, setIsBulkWhatsAppOpen] = useState(false);
 
   const fetchUsers = useCallback(async () => {
     try {
@@ -232,13 +235,23 @@ export default function UsersAndRolesPage() {
         countBadge={`${users.length} Accounts`}
         subtitle="Create and manage Cashier, Tailor, Manager, Admin, and Customer accounts. Customer accounts are strictly blocked from accessing the Admin Panel."
         actions={
-          <button
-            onClick={openCreateModal}
-            className="royal-btn-shine px-5 py-2.5 rounded-full bg-gradient-to-r from-[#FFF6D6] via-[#F3D480] to-[#DFB24D] text-[#3D0231] text-xs font-extrabold uppercase tracking-wider flex items-center gap-2 shadow-[0_6px_20px_rgba(226,191,113,0.4)] hover:scale-[1.03] transition-all cursor-pointer border border-[#FFFDF9]"
-          >
-            <Plus className="w-4 h-4 text-[#3D0231] stroke-[2.5]" />
-            <span>Create User</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => setIsBulkWhatsAppOpen(true)}
+              className="px-4 py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold uppercase tracking-wider flex items-center gap-2 shadow-[0_6px_18px_rgba(16,185,129,0.35)] hover:scale-[1.02] transition-all cursor-pointer border border-emerald-300/80"
+            >
+              <MessageCircle className="w-4 h-4" />
+              <span>Bulk WhatsApp ({counts.customer ?? 0})</span>
+            </button>
+            <button
+              onClick={openCreateModal}
+              className="royal-btn-shine px-5 py-2.5 rounded-full bg-gradient-to-r from-[#FFF6D6] via-[#F3D480] to-[#DFB24D] text-[#3D0231] text-xs font-extrabold uppercase tracking-wider flex items-center gap-2 shadow-[0_6px_20px_rgba(226,191,113,0.4)] hover:scale-[1.03] transition-all cursor-pointer border border-[#FFFDF9]"
+            >
+              <Plus className="w-4 h-4 text-[#3D0231] stroke-[2.5]" />
+              <span>Create User</span>
+            </button>
+          </div>
         }
       />
 
@@ -737,6 +750,12 @@ export default function UsersAndRolesPage() {
           </div>
         </div>
       )}
+      {/* Bulk WhatsApp Broadcast Modal for Storefront Customers */}
+      <BulkWhatsAppModal
+        isOpen={isBulkWhatsAppOpen}
+        onClose={() => setIsBulkWhatsAppOpen(false)}
+        customers={users}
+      />
     </div>
   );
 }

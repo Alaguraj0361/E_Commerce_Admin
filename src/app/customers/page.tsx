@@ -19,6 +19,7 @@ import {
   ShieldAlert,
   ShieldCheck,
   CheckCircle2,
+  MessageCircle,
 } from 'lucide-react';
 import { api } from '../../lib/api';
 import { formatDate } from '../../lib/utils';
@@ -26,6 +27,7 @@ import { User } from '../../types';
 import { toast } from 'sonner';
 import { PremiumLoader } from '../../components/ui/PremiumLoader';
 import { AdminPageBanner } from '../../components/layout/AdminPageBanner';
+import { BulkWhatsAppModal } from '../../components/customers/BulkWhatsAppModal';
 
 export default function AdminCustomersPage() {
   const [customers, setCustomers] = useState<User[]>([]);
@@ -36,6 +38,7 @@ export default function AdminCustomersPage() {
   // Delete States
   const [deleteConfirmUser, setDeleteConfirmUser] = useState<User | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [isBulkWhatsAppOpen, setIsBulkWhatsAppOpen] = useState(false);
 
   const fetchCustomers = async () => {
     try {
@@ -112,14 +115,24 @@ export default function AdminCustomersPage() {
         countBadge={`${customers.length} Profiles`}
         subtitle="Manage registered buyer profiles, view contact phone records, audit email verifications, and safely manage customer data."
         actions={
-          <button
-            onClick={fetchCustomers}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-full border border-[#E2BF71]/75 bg-white/10 hover:bg-white/20 text-[#FCE8A8] transition-all font-semibold text-xs backdrop-blur-sm"
-            title="Refresh Directory"
-          >
-            <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
-            <span>Refresh</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => setIsBulkWhatsAppOpen(true)}
+              className="px-4 py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold uppercase tracking-wider flex items-center gap-2 shadow-[0_6px_18px_rgba(16,185,129,0.35)] hover:scale-[1.02] transition-all cursor-pointer border border-emerald-300/80"
+            >
+              <MessageCircle className="w-4 h-4" />
+              <span>Bulk WhatsApp ({customers.length})</span>
+            </button>
+            <button
+              onClick={fetchCustomers}
+              className="flex items-center gap-2 px-4 py-2.5 rounded-full border border-[#E2BF71]/75 bg-white/10 hover:bg-white/20 text-[#FCE8A8] transition-all font-semibold text-xs backdrop-blur-sm cursor-pointer"
+              title="Refresh Directory"
+            >
+              <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
+              <span>Refresh</span>
+            </button>
+          </div>
         }
       />
 
@@ -369,6 +382,12 @@ export default function AdminCustomersPage() {
           </div>
         </div>
       )}
+      {/* 6. BULK WHATSAPP MODAL */}
+      <BulkWhatsAppModal
+        isOpen={isBulkWhatsAppOpen}
+        onClose={() => setIsBulkWhatsAppOpen(false)}
+        customers={customers}
+      />
     </div>
   );
 }
